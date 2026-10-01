@@ -52,9 +52,11 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 | Vai trò | Tên hiển thị | Quyền |
 |---|---|---|
 | `admin` | Quản trị viên | Thấy mọi homestay; có thêm mục **Người dùng** |
-| `owner` | Chủ homestay | Chỉ thấy homestay được gán cho mình (từ #18) |
+| `owner` | Chủ homestay | Chỉ thấy homestay được gán cho mình |
 
-Một tài khoản có thể quản lý **nhiều homestay**, và một homestay có thể có **nhiều tài khoản** (ví dụ vợ chồng, lễ tân) — liên kết qua bảng `place_memberships` (#18).
+Một tài khoản có thể quản lý **nhiều homestay**, và một homestay có thể có **nhiều tài khoản** (ví dụ vợ chồng, lễ tân) — liên kết qua bảng `place_memberships`.
+
+**Phạm vi truy cập:** chủ homestay chỉ thấy homestay được gán, cùng phòng, kênh OTA và đặt phòng của các homestay đó. Mở đường link tới dữ liệu của homestay khác → **404** (như thể không tồn tại), để không lộ thông tin của người khác. Bỏ gán homestay → mất quyền ngay ở lần tải trang tiếp theo.
 
 ## 5. Tạo tài khoản
 
@@ -62,6 +64,12 @@ Cho đến khi có trang Người dùng (#23), tạo tài khoản trong Rails co
 
 ```ruby
 User.create!(email_address: "lan@example.com", name: "Chị Lan", password: "mật-khẩu-tạm", role: "owner")
+```
+
+Gán homestay cho tài khoản (bỏ gán: thay `<<` bằng `.delete`):
+
+```ruby
+User.find_by!(email_address: "lan@example.com").places << Place.find_by!(slug: "tomo-homestay")
 ```
 
 Đặt lại mật khẩu cho chủ nhà:
@@ -80,7 +88,7 @@ User.find_by!(email_address: "lan@example.com").sessions.destroy_all
 
 | Mục | Trạng thái | Ai thấy |
 |---|---|---|
-| Tổng quan | Đã có (đang là trang trống "Chưa có homestay nào") | Mọi người |
+| Tổng quan | Đã có: danh sách homestay của bạn (tên, địa chỉ); số phòng trống ở #20 | Mọi người |
 | Lịch phòng | Sắp có — #21 | Mọi người |
 | Kênh OTA | Sắp có — #22 | Mọi người |
 | Người dùng | Sắp có — #23 | Chỉ quản trị viên |
@@ -92,7 +100,7 @@ Mục chưa làm hiện **mờ** với nhãn **"Sắp có"** và không bấm đ
 | Issue | Nội dung |
 |---|---|
 | #17 | Đăng nhập, khung giao diện ✅ |
-| #18 | Gán homestay cho tài khoản; chủ nhà chỉ thấy homestay của mình (ngoài phạm vi → 404) |
+| #18 | Gán homestay cho tài khoản; chủ nhà chỉ thấy homestay của mình (ngoài phạm vi → 404) ✅ |
 | #20 | Tổng quan: danh sách homestay, số phòng trống hôm nay, lỗi đồng bộ; quản lý phòng |
 | #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA |
 | #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) |
