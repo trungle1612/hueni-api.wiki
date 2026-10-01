@@ -5,6 +5,7 @@ Trang này giải thích cách hueni-api lấy lịch đặt phòng từ các k�
 Mã nguồn chính:
 - [`app/models/calendar_feed.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/calendar_feed.rb) — kiểm tra URL, tải, đọc và cập nhật lịch
 - [`app/jobs/sync_calendar_feed_job.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/jobs/sync_calendar_feed_job.rb) — job chạy đồng bộ cho một feed
+- [`app/jobs/sync_calendar_feeds_job.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/jobs/sync_calendar_feeds_job.rb) — job chạy mỗi giờ, tạo job đồng bộ cho từng feed
 - [`test/models/calendar_feed_sync_test.rb`](https://github.com/trungle1612/hueni-api/blob/main/test/models/calendar_feed_sync_test.rb) — các tình huống đã được kiểm thử
 
 ## 1. Calendar feed là gì?
@@ -58,7 +59,8 @@ Xoá một feed sẽ xoá luôn các booking lấy từ feed đó.
 
 ```mermaid
 flowchart TD
-    A[SyncCalendarFeedJob feed_id] --> B[1. Tải feed]
+    H[Mỗi giờ: SyncCalendarFeedsJob] --> A[SyncCalendarFeedJob feed_id]
+    A --> B[1. Tải feed]
     B -->|lỗi| E[Ghi last_error, last_error_at<br/>KHÔNG đổi booking nào]
     B --> C[2. Đọc iCal]
     C -->|lỗi| E
@@ -124,7 +126,7 @@ Lý do: nếu OTA tạm lỗi mà ta coi như "lịch rỗng", toàn bộ bookin
 ## 7. Chạy đồng bộ
 
 - `SyncCalendarFeedJob.perform_later(feed.id)` — đồng bộ một feed. Nếu feed đã bị xoá thì job bỏ qua.
-- **Tự động mỗi giờ**: chưa có — làm ở issue #15 (Solid Queue recurring).
+- **Tự động mỗi giờ** (chỉ trên production): Solid Queue chạy `SyncCalendarFeedsJob` theo lịch trong [`config/recurring.yml`](https://github.com/trungle1612/hueni-api/blob/main/config/recurring.yml). Job này xếp hàng **một `SyncCalendarFeedJob` cho mỗi feed**, nên một feed chậm hoặc lỗi không làm chậm các feed khác. Môi trường development / test không tự đồng bộ, để máy dev không gọi tới OTA thật.
 - **Nút "Đồng bộ ngay"** trong trang quản trị: issue #22.
 
 Chạy tay trong console:
