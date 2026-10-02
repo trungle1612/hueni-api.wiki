@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **quản trị viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **đăng nhập, phân quyền theo homestay, Tổng quan, quản lý phòng, Lịch phòng và Kênh OTA đã xong** (#17, #18, #20, #21, #22). Người dùng làm ở #23 (xem [mục 7](#7-lộ-trình)).
+> Trạng thái: **mọi trang quản trị đã xong** (#17, #18, #20–#23). Tiếp theo: đăng nhập bằng Zalo (xem [mục 7](#7-lộ-trình)).
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -10,6 +10,7 @@ Mã nguồn chính:
 - [`app/models/user.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/user.rb) — tài khoản, vai trò
 - [`app/views/layouts/application.html.erb`](https://github.com/trungle1612/hueni-api/blob/main/app/views/layouts/application.html.erb) — khung giao diện (menu, thanh tab)
 - [`app/helpers/application_helper.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/helpers/application_helper.rb) — danh sách mục menu
+- [`app/controllers/admin/users_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/users_controller.rb) — người dùng, tạo mật khẩu
 - [`app/controllers/admin/calendar_feeds_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendar_feeds_controller.rb) — kênh OTA
 - [`app/controllers/admin/calendars_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendars_controller.rb), [`app/controllers/admin/bookings_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/bookings_controller.rb) — lịch phòng, đặt phòng
 
@@ -31,15 +32,15 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 
 ## 2. Đăng nhập
 
-- Đăng nhập bằng **email + mật khẩu** tại `/session/new`.
+- Đăng nhập bằng **số điện thoại + mật khẩu** tại `/session/new`.
 - **Không có trang đăng ký.** Tài khoản do quản trị viên tạo (xem [mục 5](#5-tạo-tài-khoản)).
-- Email không phân biệt hoa/thường, khoảng trắng thừa được bỏ đi — gõ `" LAN@Example.com "` vẫn đăng nhập được.
-- Sai email hoặc mật khẩu → quay lại trang đăng nhập với thông báo **"Email hoặc mật khẩu không đúng."**
+- Số điện thoại gõ kiểu nào cũng được: `0912345678`, `0912 345 678`, `0912.345.678`, `+84 912 345 678` đều là cùng một số. hueni lưu dạng **10 chữ số bắt đầu bằng 0** (chỉ nhận số Việt Nam).
+- Sai số điện thoại hoặc mật khẩu → quay lại trang đăng nhập với thông báo **"Số điện thoại hoặc mật khẩu không đúng."**
 - **Chống dò mật khẩu:** tối đa **10 lần thử trong 3 phút** cho mỗi địa chỉ IP; vượt quá → "Thử lại sau ít phút."
 - Mở một trang quản trị khi chưa đăng nhập → chuyển tới trang đăng nhập; đăng nhập xong sẽ **quay lại đúng trang vừa mở**.
 - Mật khẩu tối thiểu **8 ký tự**, lưu dạng mã hoá (bcrypt) — không ai đọc được mật khẩu gốc.
 
-**Quên mật khẩu:** chưa có chức năng tự đặt lại (sẽ làm ở #23 cùng email mời). Tạm thời quản trị viên đặt lại giúp (xem mục 5).
+**Quên mật khẩu:** trang đăng nhập ghi *"Quên mật khẩu? Liên hệ quản trị viên để đặt lại."* Quản trị viên bấm **Tạo mật khẩu mới** trong trang Người dùng (xem [mục 6e](#6e-người-dùng)). Chưa có email — sau này đăng nhập bằng Zalo.
 
 ## 3. Phiên đăng nhập
 
@@ -47,7 +48,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - Phiên **không tự hết hạn** — chủ nhà mở điện thoại là dùng được ngay, không phải đăng nhập lại.
 - **Đăng xuất** chỉ kết thúc phiên của **thiết bị đang dùng**; các thiết bị khác vẫn đăng nhập.
 - Xoá tài khoản → mọi phiên của tài khoản đó mất hiệu lực ngay.
-- Mất điện thoại: quản trị viên xoá phiên của thiết bị đó (tạm thời qua console; giao diện quản lý ở #23).
+- Mất điện thoại: quản trị viên bấm **Tạo mật khẩu mới** cho tài khoản đó → mọi thiết bị bị đăng xuất, mật khẩu cũ hết dùng được.
 
 ## 4. Vai trò
 
@@ -62,29 +63,15 @@ Một tài khoản có thể quản lý **nhiều homestay**, và một homestay
 
 ## 5. Tạo tài khoản
 
-Cho đến khi có trang Người dùng (#23), tạo tài khoản trong Rails console:
+Quản trị viên tạo tài khoản trong trang **Người dùng** (xem [mục 6e](#6e-người-dùng)). Không có trang đăng ký.
+
+Tài khoản quản trị viên đầu tiên (khi database còn trống) tạo trong Rails console:
 
 ```ruby
-User.create!(email_address: "lan@example.com", name: "Chị Lan", password: "mật-khẩu-tạm", role: "owner")
+User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", password: User.generate_password.tap { puts it })
 ```
 
-Gán homestay cho tài khoản (bỏ gán: thay `<<` bằng `.delete`):
-
-```ruby
-User.find_by!(email_address: "lan@example.com").places << Place.find_by!(slug: "tomo-homestay")
-```
-
-Đặt lại mật khẩu cho chủ nhà:
-
-```ruby
-User.find_by!(email_address: "lan@example.com").update!(password: "mật-khẩu-mới")
-```
-
-Đăng xuất mọi thiết bị của một tài khoản:
-
-```ruby
-User.find_by!(email_address: "lan@example.com").sessions.destroy_all
-```
+**Dữ liệu mẫu trên máy dev:** `bin/rails db:seed` tạo 3 homestay có phòng, đặt phòng, kênh OTA (dữ liệu bịa) và 2 tài khoản, mật khẩu `password123`: `0900 000 001` (quản trị viên), `0900 000 002` (chủ homestay). Chạy lại bao nhiêu lần cũng được; đặt phòng được làm mới quanh ngày hôm nay.
 
 ## 6. Menu
 
@@ -93,9 +80,8 @@ User.find_by!(email_address: "lan@example.com").sessions.destroy_all
 | Tổng quan | Đã có: homestay của bạn, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
 | Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
-| Người dùng | Sắp có — #23 | Chỉ quản trị viên |
+| Người dùng | Đã có: tạo tài khoản, gán homestay, tạo mật khẩu mới (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
 
-Mục chưa làm hiện **mờ** với nhãn **"Sắp có"** và không bấm được.
 
 ## 6b. Tổng quan và quản lý phòng
 
@@ -174,6 +160,24 @@ Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng;
 
 **Thêm kênh:** chọn kênh (Airbnb / Booking.com / iCal khác), dán link `.ics`, bấm **Thêm và đồng bộ** → hueni đồng bộ ngay để biết link dùng được không: **"Đã thêm và đồng bộ."** hoặc **"Đã thêm, nhưng đồng bộ lỗi: …"** (kênh vẫn được lưu, sửa link thì xoá rồi thêm lại). Từ chối: link không phải `http(s)`, trỏ vào mạng nội bộ, hoặc **đã thêm** cho phòng này → **"Link iCal không hợp lệ"** / **"Link iCal đã tồn tại"**.
 
+## 6e. Người dùng
+
+Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404).
+
+| Danh sách | Thêm người dùng | Mật khẩu vừa tạo |
+|---|---|---|
+| ![Người dùng](images/users-phone.png) | ![Thêm người dùng](images/user-new-phone.png) | ![Mật khẩu vừa tạo](images/user-password-phone.png) |
+
+**Danh sách:** tên, vai trò, số điện thoại và homestay của từng người. Chủ homestay chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì.
+
+**Thêm người dùng:** nhập tên, **số điện thoại** (dùng để đăng nhập), vai trò, đánh dấu các homestay. Bấm **Tạo tài khoản** → hueni **tự tạo mật khẩu** 12 ký tự (không có các ký tự dễ nhầm như `0 O I l`) và hiện **một lần duy nhất** trong khung xanh. Chạm vào mật khẩu để chọn, sao chép và gửi cho chủ nhà qua Zalo cùng số đăng nhập. Tải lại trang là mật khẩu biến mất — quên chép thì bấm **Tạo mật khẩu mới**.
+
+**Sửa:** chạm vào một người để đổi tên, số điện thoại, vai trò, homestay. Quản trị viên **không đổi được vai trò của chính mình** (tránh tự khoá mình khỏi trang này).
+
+**Tạo mật khẩu mới** (có hỏi lại): mật khẩu cũ hết dùng được, người đó bị **đăng xuất khỏi mọi thiết bị**, mật khẩu mới hiện một lần như trên. Không có nút này cho tài khoản của chính bạn.
+
+**Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), người dùng tự đổi mật khẩu, gửi mật khẩu qua email / Zalo.
+
 ## 7. Lộ trình
 
 | Issue | Nội dung |
@@ -183,8 +187,8 @@ Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng;
 | #20 | Tổng quan: danh sách homestay, số phòng trống hôm nay, lỗi đồng bộ; quản lý phòng ✅ |
 | #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA ✅ |
 | #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) ✅ |
-| #23 | Người dùng: tạo tài khoản, mời qua email, quên mật khẩu |
-| sau này | Đăng nhập bằng Zalo |
+| #23 | Người dùng: tạo tài khoản, gán homestay, tạo mật khẩu mới; đăng nhập bằng số điện thoại ✅ (sau khi merge) |
+| sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
 
