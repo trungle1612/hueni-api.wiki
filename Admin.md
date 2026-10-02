@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **quản trị viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **đăng nhập, phân quyền theo homestay, Tổng quan và quản lý phòng đã xong** (#17, #18, #20). Lịch phòng, kênh OTA và người dùng làm ở #21 → #23 (xem [mục 7](#7-lộ-trình)).
+> Trạng thái: **đăng nhập, phân quyền theo homestay, Tổng quan, quản lý phòng và Lịch phòng đã xong** (#17, #18, #20, #21). Kênh OTA và người dùng làm ở #22 → #23 (xem [mục 7](#7-lộ-trình)).
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -10,6 +10,7 @@ Mã nguồn chính:
 - [`app/models/user.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/user.rb) — tài khoản, vai trò
 - [`app/views/layouts/application.html.erb`](https://github.com/trungle1612/hueni-api/blob/main/app/views/layouts/application.html.erb) — khung giao diện (menu, thanh tab)
 - [`app/helpers/application_helper.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/helpers/application_helper.rb) — danh sách mục menu
+- [`app/controllers/admin/calendars_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendars_controller.rb), [`app/controllers/admin/bookings_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/bookings_controller.rb) — lịch phòng, đặt phòng
 
 ## 1. Giao diện
 
@@ -89,7 +90,7 @@ User.find_by!(email_address: "lan@example.com").sessions.destroy_all
 | Mục | Trạng thái | Ai thấy |
 |---|---|---|
 | Tổng quan | Đã có: homestay của bạn, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
-| Lịch phòng | Sắp có — #21 | Mọi người |
+| Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Sắp có — #22 | Mọi người |
 | Người dùng | Sắp có — #23 | Chỉ quản trị viên |
 
@@ -117,11 +118,42 @@ Mục chưa làm hiện **mờ** với nhãn **"Sắp có"** và không bấm đ
 | Đã tắt | Phòng đang tắt |
 
 - **công tắc Mở/Tắt**: tắt phòng → không tính vào "Phòng trống" trên hueni.me **ngay lập tức**. Không xoá phòng (để giữ lịch sử đặt phòng).
-- nút **Sửa** và **+ Thêm phòng** mở trang form riêng.
+- nút **Sửa** và **+ Thêm phòng** mở trang form riêng; nút **Lịch** mở [Lịch phòng](#6c-lịch-phòng) của homestay.
 
 **Nhập giá**: gõ kiểu Việt Nam đều được — `450000`, `450.000`, `450,000`, `450 000 ₫`. Gõ sai như `450k` hay `-100` sẽ báo lỗi **"Giá mỗi đêm không phải là số"** thay vì lưu sai. Để trống = chưa có giá.
 
 Lỗi nhập liệu hiện bằng tiếng Việt, ví dụ **"Tên phòng không thể để trống"**.
+
+## 6c. Lịch phòng
+
+| Lịch phòng | Đặt phòng mới | Sửa đặt phòng |
+|---|---|---|
+| ![Lịch phòng](images/calendar-phone.png) | ![Đặt phòng mới](images/booking-new-phone.png) | ![Sửa đặt phòng](images/booking-edit-phone.png) |
+
+Mở từ mục **Lịch phòng** trên menu (vào homestay đầu tiên theo tên) hoặc nút **Lịch** trên trang homestay. Ai quản lý nhiều homestay sẽ thấy ô chọn homestay ở đầu trang.
+
+**Timeline:** mỗi hàng là một **phòng đang mở**, mỗi cột là một ngày; hiện **14 ngày**, bắt đầu từ hôm nay. Nút **‹ ›** lùi/tới 14 ngày, **Hôm nay** quay về hôm nay. Trên điện thoại vuốt ngang để xem thêm ngày — tên phòng luôn đứng yên bên trái.
+
+Mỗi đặt phòng là một **thanh** kéo dài từ ngày nhận phòng tới **trước** ngày trả phòng (ngày trả phòng là phòng trống, khách khác nhận được):
+
+| Thanh | Nghĩa | Bấm vào |
+|---|---|---|
+| Đỏ đậm | **Đã xác nhận** | Sửa / huỷ |
+| Vàng, viền nét đứt | **Giữ chỗ** | Sửa / xác nhận / huỷ |
+| Xám, ghi "Airbnb" / "Booking.com" | Đặt phòng từ OTA (đồng bộ iCal) | **Chỉ xem**, không sửa được |
+| Viền đỏ, phòng có ⚠ | **Trùng lịch** | — |
+
+Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống thì tên OTA. Đặt phòng **đã huỷ** không hiện trên lịch.
+
+**Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng**. Chọn **Giữ chỗ** hoặc **Đã xác nhận**; tên khách, số điện thoại, ghi chú không bắt buộc.
+
+**Sửa:** chạm vào thanh → form sửa. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang, có hỏi lại) chuyển đặt phòng sang **đã huỷ** — không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay.
+
+**Không cho đặt trùng:** đặt phòng (giữ chỗ hoặc đã xác nhận) không được trùng ngày với đặt phòng khác **cùng phòng**, kể cả đặt phòng từ OTA → báo lỗi **"Phòng đã có người đặt trong khoảng ngày này"**.
+
+**Trùng lịch với OTA:** đặt phòng từ Airbnb / Booking.com **không thể từ chối** (OTA đã bán đêm đó). Nếu khách OTA đặt trùng ngày với một đặt phòng nhập tay, cả hai thanh có **viền đỏ**, phòng có dấu **⚠**, và đầu trang báo ví dụ *"⚠ Limdim: Airbnb 02/10–06/10 trùng với “Anh Minh”"*. Chủ nhà xử lý bằng cách đổi ngày, đổi phòng (huỷ rồi đặt lại) hoặc huỷ đặt phòng nhập tay.
+
+Mọi thay đổi (đặt, xác nhận, huỷ) cập nhật **"Phòng trống" trên hueni.me ngay lập tức**.
 
 ## 7. Lộ trình
 
@@ -130,7 +162,7 @@ Lỗi nhập liệu hiện bằng tiếng Việt, ví dụ **"Tên phòng không
 | #17 | Đăng nhập, khung giao diện ✅ |
 | #18 | Gán homestay cho tài khoản; chủ nhà chỉ thấy homestay của mình (ngoài phạm vi → 404) ✅ |
 | #20 | Tổng quan: danh sách homestay, số phòng trống hôm nay, lỗi đồng bộ; quản lý phòng ✅ (sau khi merge) |
-| #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA |
+| #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA ✅ (sau khi merge) |
 | #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) |
 | #23 | Người dùng: tạo tài khoản, mời qua email, quên mật khẩu |
 | sau này | Đăng nhập bằng Zalo |
