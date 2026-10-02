@@ -75,7 +75,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 Vai trò hiện bằng nhãn **"Chủ"** / **"Nhân viên"** trên thẻ homestay ở Tổng quan và cạnh tên homestay.
 
 **Phạm vi truy cập:**
-- Mở link tới homestay **mình không thuộc về** → **404** (như thể không tồn tại), để không lộ thông tin của người khác.
+- Mở link tới homestay **mình không thuộc về** (hoặc dữ liệu đã bị xoá) → trang **"Không tìm thấy"** (404, như thể không tồn tại), để không lộ thông tin của người khác.
 - Nhân viên mở trang chỉ dành cho chủ (ví dụ link cũ tới trang Sửa phòng) → trang **"Bạn không có quyền"** (403).
 - Bỏ gán homestay → mất quyền ngay ở lần tải trang tiếp theo.
 - Mỗi homestay luôn có **ít nhất một chủ**: không thể xoá hay hạ vai trò người chủ cuối cùng → **"Homestay cần ít nhất một chủ."**
