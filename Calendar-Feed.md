@@ -116,7 +116,7 @@ Nguyên tắc: **lỗi thì không thay đổi booking nào.**
 
 Lý do: nếu OTA tạm lỗi mà ta coi như "lịch rỗng", toàn bộ booking sẽ bị xoá và phòng hiện "trống" sai trên hueni.me. Giữ nguyên dữ liệu cũ an toàn hơn; lần đồng bộ sau sẽ cập nhật.
 
-`last_error_at` sẽ được hiển thị trên trang quản trị (#20) để chủ nhà biết feed đang lỗi.
+Lỗi hiện trên trang quản trị: thẻ **"Lỗi đồng bộ (n)"** ở Tổng quan, trang **Kênh OTA** và thẻ kênh trong trang Sửa phòng (xem [[Trang quản trị|Admin]] mục 6d).
 
 ## 6. Quy tắc ngày
 
@@ -127,7 +127,9 @@ Lý do: nếu OTA tạm lỗi mà ta coi như "lịch rỗng", toàn bộ bookin
 
 - `SyncCalendarFeedJob.perform_later(feed.id)` — đồng bộ một feed. Nếu feed đã bị xoá thì job bỏ qua.
 - **Tự động mỗi giờ** (chỉ trên production): Solid Queue chạy `SyncCalendarFeedsJob` theo lịch trong [`config/recurring.yml`](https://github.com/trungle1612/hueni-api/blob/main/config/recurring.yml). Job này xếp hàng **một `SyncCalendarFeedJob` cho mỗi feed**, nên một feed chậm hoặc lỗi không làm chậm các feed khác. Môi trường development / test không tự đồng bộ, để máy dev không gọi tới OTA thật.
-- **Nút "Đồng bộ ngay"** trong trang quản trị: issue #22.
+- **Thêm kênh** trong trang Sửa phòng: lưu xong là **đồng bộ ngay** (trong cùng request) để chủ nhà biết link có dùng được không.
+- **Nút "Đồng bộ ngay"** trong trang Sửa phòng: đồng bộ ngay trong request rồi báo kết quả. Mỗi feed **tối đa 1 lần / phút**, tính từ lần đồng bộ gần nhất (thành công hay lỗi, kể cả lần tự động mỗi giờ).
+- Thêm / xoá / đồng bộ kênh: xem [[Trang quản trị|Admin]] mục 6d.
 
 Chạy tay trong console:
 
@@ -139,5 +141,6 @@ CalendarFeed.find(1).sync   # => true nếu thành công, false nếu lỗi (xem
 
 - **Trễ tối đa ~1 giờ**: booking mới trên OTA chỉ xuất hiện sau lần đồng bộ kế tiếp. Mọi công cụ dùng iCal đều vậy.
 - **Một chiều**: hold / booking nhập tay trên hueni chưa được đẩy sang OTA → OTA vẫn có thể bán trùng. Sẽ giải quyết bằng feed iCal xuất ra (#31).
-- **Xung đột**: booking iCal không thể bị từ chối (OTA đã bán). Nếu trùng ngày với hold / booking tay, lịch quản trị sẽ đánh dấu xung đột (#21).
+- **Xung đột**: booking iCal không thể bị từ chối (OTA đã bán). Nếu trùng ngày với hold / booking tay, lịch quản trị đánh dấu xung đột (xem [[Trang quản trị|Admin]] mục 6c).
+- **"Đồng bộ ngay" chạy trong request**: link OTA chậm có thể làm trang chờ tới ~15 giây mỗi lần kết nối. Bấm hai lần thật nhanh (trước khi lần đầu xong) vẫn có thể đồng bộ hai lần — vô hại, chỉ tốn một request.
 - Link feed lưu dạng chữ thường trong database (chưa mã hoá). Cần mã hoá nếu file database hoặc bản backup được chia sẻ.

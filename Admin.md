@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **quản trị viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **đăng nhập, phân quyền theo homestay, Tổng quan, quản lý phòng và Lịch phòng đã xong** (#17, #18, #20, #21). Kênh OTA và người dùng làm ở #22 → #23 (xem [mục 7](#7-lộ-trình)).
+> Trạng thái: **đăng nhập, phân quyền theo homestay, Tổng quan, quản lý phòng, Lịch phòng và Kênh OTA đã xong** (#17, #18, #20, #21, #22). Người dùng làm ở #23 (xem [mục 7](#7-lộ-trình)).
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -10,6 +10,7 @@ Mã nguồn chính:
 - [`app/models/user.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/user.rb) — tài khoản, vai trò
 - [`app/views/layouts/application.html.erb`](https://github.com/trungle1612/hueni-api/blob/main/app/views/layouts/application.html.erb) — khung giao diện (menu, thanh tab)
 - [`app/helpers/application_helper.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/helpers/application_helper.rb) — danh sách mục menu
+- [`app/controllers/admin/calendar_feeds_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendar_feeds_controller.rb) — kênh OTA
 - [`app/controllers/admin/calendars_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendars_controller.rb), [`app/controllers/admin/bookings_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/bookings_controller.rb) — lịch phòng, đặt phòng
 
 ## 1. Giao diện
@@ -91,7 +92,7 @@ User.find_by!(email_address: "lan@example.com").sessions.destroy_all
 |---|---|---|
 | Tổng quan | Đã có: homestay của bạn, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
 | Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
-| Kênh OTA | Sắp có — #22 | Mọi người |
+| Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Người dùng | Sắp có — #23 | Chỉ quản trị viên |
 
 Mục chưa làm hiện **mờ** với nhãn **"Sắp có"** và không bấm được.
@@ -155,6 +156,24 @@ Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống
 
 Mọi thay đổi (đặt, xác nhận, huỷ) cập nhật **"Phòng trống" trên hueni.me ngay lập tức**.
 
+## 6d. Kênh OTA
+
+| Kênh OTA (menu) | Sửa phòng → Kênh OTA |
+|---|---|
+| ![Kênh OTA](images/feeds-phone.png) | ![Kênh OTA trong trang Sửa phòng](images/room-feeds-phone.png) |
+
+Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng; hueni tự đồng bộ **mỗi giờ** (chi tiết: [[Calendar Feed|Calendar-Feed]]).
+
+**Menu Kênh OTA** — mọi phòng, chia theo homestay; phòng có kênh **lỗi** đứng đầu. Mỗi phòng ghi từng kênh và lần đồng bộ gần nhất, nhãn **"n lỗi"** / **OK** / **"Chưa có kênh"**. Chạm vào phòng → trang Sửa phòng.
+
+**Trang Sửa phòng → mục Kênh OTA** — mỗi kênh một thẻ:
+- tên kênh và **tên miền** của link (`www.airbnb.com/…`). Phần còn lại của link **không bao giờ hiện**, vì chứa mã truy cập bí mật;
+- **"Đã đồng bộ 5 phút trước"**, **"Lỗi 2 giờ trước"** (kèm nội dung lỗi và lần thành công cuối) hoặc **"Chưa đồng bộ"**;
+- nút **↻ Đồng bộ ngay**: đồng bộ ngay và báo **"Đã đồng bộ."** hoặc **"Đồng bộ lỗi: …"**. Mỗi kênh **tối đa 1 lần / phút** → **"Vừa đồng bộ, thử lại sau 1 phút."**;
+- nút **Xoá** (có hỏi lại): xoá kênh **và mọi đặt phòng lấy từ kênh đó**; phòng trống lại trên hueni.me ngay.
+
+**Thêm kênh:** chọn kênh (Airbnb / Booking.com / iCal khác), dán link `.ics`, bấm **Thêm và đồng bộ** → hueni đồng bộ ngay để biết link dùng được không: **"Đã thêm và đồng bộ."** hoặc **"Đã thêm, nhưng đồng bộ lỗi: …"** (kênh vẫn được lưu, sửa link thì xoá rồi thêm lại). Từ chối: link không phải `http(s)`, trỏ vào mạng nội bộ, hoặc **đã thêm** cho phòng này → **"Link iCal không hợp lệ"** / **"Link iCal đã tồn tại"**.
+
 ## 7. Lộ trình
 
 | Issue | Nội dung |
@@ -163,7 +182,7 @@ Mọi thay đổi (đặt, xác nhận, huỷ) cập nhật **"Phòng trống" t
 | #18 | Gán homestay cho tài khoản; chủ nhà chỉ thấy homestay của mình (ngoài phạm vi → 404) ✅ |
 | #20 | Tổng quan: danh sách homestay, số phòng trống hôm nay, lỗi đồng bộ; quản lý phòng ✅ |
 | #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA ✅ |
-| #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) |
+| #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) ✅ (sau khi merge) |
 | #23 | Người dùng: tạo tài khoản, mời qua email, quên mật khẩu |
 | sau này | Đăng nhập bằng Zalo |
 
