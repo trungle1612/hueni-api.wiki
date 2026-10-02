@@ -10,7 +10,8 @@ Mã nguồn chính:
 - [`app/models/user.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/user.rb) — tài khoản, vai trò
 - [`app/views/layouts/application.html.erb`](https://github.com/trungle1612/hueni-api/blob/main/app/views/layouts/application.html.erb) — khung giao diện (menu, thanh tab)
 - [`app/helpers/application_helper.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/helpers/application_helper.rb) — danh sách mục menu
-- [`app/controllers/admin/users_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/users_controller.rb) — người dùng, tạo mật khẩu
+- [`app/controllers/admin/users_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/users_controller.rb) — người dùng
+- [`app/controllers/password_setups_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/password_setups_controller.rb) — trang đặt mật khẩu từ link
 - [`app/controllers/admin/calendar_feeds_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendar_feeds_controller.rb) — kênh OTA
 - [`app/controllers/admin/calendars_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendars_controller.rb), [`app/controllers/admin/bookings_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/bookings_controller.rb) — lịch phòng, đặt phòng
 
@@ -40,7 +41,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - Mở một trang quản trị khi chưa đăng nhập → chuyển tới trang đăng nhập; đăng nhập xong sẽ **quay lại đúng trang vừa mở**.
 - Mật khẩu tối thiểu **8 ký tự**, lưu dạng mã hoá (bcrypt) — không ai đọc được mật khẩu gốc.
 
-**Quên mật khẩu:** trang đăng nhập ghi *"Quên mật khẩu? Liên hệ quản trị viên để đặt lại."* Quản trị viên bấm **Tạo mật khẩu mới** trong trang Người dùng (xem [mục 6e](#6e-người-dùng)). Chưa có email — sau này đăng nhập bằng Zalo.
+**Quên mật khẩu:** trang đăng nhập ghi *"Quên mật khẩu? Liên hệ quản trị viên để đặt lại."* Quản trị viên bấm **Tạo link đặt lại mật khẩu** trong trang Người dùng và gửi link qua Zalo (xem [mục 6e](#6e-người-dùng)). Chưa có email — sau này đăng nhập bằng Zalo.
 
 ## 3. Phiên đăng nhập
 
@@ -48,7 +49,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - Phiên **không tự hết hạn** — chủ nhà mở điện thoại là dùng được ngay, không phải đăng nhập lại.
 - **Đăng xuất** chỉ kết thúc phiên của **thiết bị đang dùng**; các thiết bị khác vẫn đăng nhập.
 - Xoá tài khoản → mọi phiên của tài khoản đó mất hiệu lực ngay.
-- Mất điện thoại: quản trị viên bấm **Tạo mật khẩu mới** cho tài khoản đó → mọi thiết bị bị đăng xuất, mật khẩu cũ hết dùng được.
+- Mất điện thoại: quản trị viên bấm **Tạo link đặt lại mật khẩu** cho tài khoản đó → mọi thiết bị bị đăng xuất, mật khẩu cũ hết dùng được.
 
 ## 4. Vai trò
 
@@ -68,7 +69,7 @@ Quản trị viên tạo tài khoản trong trang **Người dùng** (xem [mục
 Tài khoản quản trị viên đầu tiên (khi database còn trống) tạo trong Rails console:
 
 ```ruby
-User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", password: User.generate_password.tap { puts it })
+User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", password: "mật-khẩu-tạm-đủ-dài")
 ```
 
 **Dữ liệu mẫu trên máy dev:** `bin/rails db:seed` tạo 3 homestay có phòng, đặt phòng, kênh OTA (dữ liệu bịa) và 2 tài khoản, mật khẩu `password123`: `0900 000 001` (quản trị viên), `0900 000 002` (chủ homestay). Chạy lại bao nhiêu lần cũng được; đặt phòng được làm mới quanh ngày hôm nay.
@@ -80,7 +81,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Tổng quan | Đã có: homestay của bạn, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
 | Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
-| Người dùng | Đã có: tạo tài khoản, gán homestay, tạo mật khẩu mới (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
+| Người dùng | Đã có: tạo tài khoản, gán homestay, link đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
 
 
 ## 6b. Tổng quan và quản lý phòng
@@ -164,19 +165,25 @@ Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng;
 
 Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404).
 
-| Danh sách | Thêm người dùng | Mật khẩu vừa tạo |
-|---|---|---|
-| ![Người dùng](images/users-phone.png) | ![Thêm người dùng](images/user-new-phone.png) | ![Mật khẩu vừa tạo](images/user-password-phone.png) |
+| Danh sách | Thêm người dùng | Link đặt mật khẩu | Chủ nhà mở link |
+|---|---|---|---|
+| ![Người dùng](images/users-phone.png) | ![Thêm người dùng](images/user-new-phone.png) | ![Link đặt mật khẩu](images/user-link-phone.png) | ![Đặt mật khẩu](images/password-setup-phone.png) |
 
 **Danh sách:** tên, vai trò, số điện thoại và homestay của từng người. Chủ homestay chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì.
 
-**Thêm người dùng:** nhập tên, **số điện thoại** (dùng để đăng nhập), vai trò, đánh dấu các homestay. Bấm **Tạo tài khoản** → hueni **tự tạo mật khẩu** 12 ký tự (không có các ký tự dễ nhầm như `0 O I l`) và hiện **một lần duy nhất** trong khung xanh. Chạm vào mật khẩu để chọn, sao chép và gửi cho chủ nhà qua Zalo cùng số đăng nhập. Tải lại trang là mật khẩu biến mất — quên chép thì bấm **Tạo mật khẩu mới**.
+**Thêm người dùng:** nhập tên, **số điện thoại** (dùng để đăng nhập), vai trò, đánh dấu các homestay → **Tạo tài khoản**. Quản trị viên **không đặt mật khẩu** và không bao giờ biết mật khẩu của người khác. Thay vào đó:
+
+1. hueni hiện một **link đặt mật khẩu** (`…/dat-mat-khau/…`) trong khung xanh, **chỉ một lần**. Chạm để chọn, sao chép, gửi qua **Zalo**.
+2. Chủ nhà chạm vào link → trang **Đặt mật khẩu** (thấy tên và số điện thoại của mình) → nhập mật khẩu tự chọn hai lần (ít nhất 8 ký tự) → **Lưu mật khẩu** → **đăng nhập luôn**. Điện thoại sẽ hỏi lưu mật khẩu.
+3. Lần sau đăng nhập bằng số điện thoại + mật khẩu đó. Thường chỉ cần một lần trên mỗi thiết bị — phiên đăng nhập không tự hết hạn.
+
+**Link an toàn hơn gửi mật khẩu:** link chỉ dùng được **một lần** (đặt xong là hết hiệu lực) và **hết hạn sau 7 ngày**. Tin nhắn Zalo bị lộ sau đó cũng vô dụng. Link hết hạn / đã dùng → trang báo *"Link đã hết hạn hoặc đã được dùng"*, nhờ quản trị viên gửi link mới. Quên chép link → bấm **Tạo link đặt lại mật khẩu**.
 
 **Sửa:** chạm vào một người để đổi tên, số điện thoại, vai trò, homestay. Quản trị viên **không đổi được vai trò của chính mình** (tránh tự khoá mình khỏi trang này).
 
-**Tạo mật khẩu mới** (có hỏi lại): mật khẩu cũ hết dùng được, người đó bị **đăng xuất khỏi mọi thiết bị**, mật khẩu mới hiện một lần như trên. Không có nút này cho tài khoản của chính bạn.
+**Tạo link đặt lại mật khẩu** (có hỏi lại) — dùng khi chủ nhà quên mật khẩu, mất điện thoại hoặc lộ mật khẩu: mật khẩu cũ và mọi link cũ **hết dùng được ngay**, người đó bị **đăng xuất khỏi mọi thiết bị**, và hueni hiện link mới như trên. Không có nút này cho tài khoản của chính bạn.
 
-**Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), người dùng tự đổi mật khẩu, gửi mật khẩu qua email / Zalo.
+**Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), người dùng tự đổi mật khẩu khi đang đăng nhập, gửi link tự động qua Zalo.
 
 ## 7. Lộ trình
 
@@ -187,7 +194,7 @@ Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404
 | #20 | Tổng quan: danh sách homestay, số phòng trống hôm nay, lỗi đồng bộ; quản lý phòng ✅ |
 | #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA ✅ |
 | #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) ✅ |
-| #23 | Người dùng: tạo tài khoản, gán homestay, tạo mật khẩu mới; đăng nhập bằng số điện thoại ✅ (sau khi merge) |
+| #23 | Người dùng: tạo tài khoản, gán homestay, link đặt mật khẩu; đăng nhập bằng số điện thoại ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
