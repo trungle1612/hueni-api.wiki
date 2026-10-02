@@ -10,6 +10,7 @@ Mã nguồn chính:
 - [`app/models/user.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/user.rb) — tài khoản, vai trò
 - [`app/views/layouts/application.html.erb`](https://github.com/trungle1612/hueni-api/blob/main/app/views/layouts/application.html.erb) — khung giao diện (menu, thanh tab)
 - [`app/helpers/application_helper.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/helpers/application_helper.rb) — danh sách mục menu
+- [`app/controllers/admin/members_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/members_controller.rb) — thành viên của homestay
 - [`app/controllers/admin/users_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/users_controller.rb) — người dùng
 - [`app/controllers/password_setups_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/password_setups_controller.rb) — trang đặt mật khẩu từ link
 - [`app/controllers/admin/calendar_feeds_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendar_feeds_controller.rb) — kênh OTA
@@ -53,14 +54,35 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 
 ## 4. Vai trò
 
-| Vai trò | Tên hiển thị | Quyền |
+**Tài khoản** có một trong hai vai trò:
+
+| Vai trò tài khoản | Tên hiển thị | Quyền |
 |---|---|---|
-| `admin` | Quản trị viên | Thấy mọi homestay; có thêm mục **Người dùng** |
-| `owner` | Chủ homestay | Chỉ thấy homestay được gán cho mình |
+| `admin` | Quản trị viên | Thấy và quản lý **mọi** homestay; có thêm mục **Người dùng** |
+| `user` | Thành viên | Chỉ thấy homestay mình là thành viên; quyền tuỳ **vai trò tại từng homestay** |
 
-Một tài khoản có thể quản lý **nhiều homestay**, và một homestay có thể có **nhiều tài khoản** (ví dụ vợ chồng, lễ tân) — liên kết qua bảng `place_memberships`.
+**Tại mỗi homestay**, một thành viên là **Chủ** hoặc **Nhân viên** (bảng `place_memberships`). Một người có thể là chủ ở homestay này và nhân viên ở homestay khác; một homestay có thể có nhiều chủ và nhiều nhân viên.
 
-**Phạm vi truy cập:** chủ homestay chỉ thấy homestay được gán, cùng phòng, kênh OTA và đặt phòng của các homestay đó. Mở đường link tới dữ liệu của homestay khác → **404** (như thể không tồn tại), để không lộ thông tin của người khác. Bỏ gán homestay → mất quyền ngay ở lần tải trang tiếp theo.
+| | Chủ | Nhân viên |
+|---|---|---|
+| Tổng quan, Lịch phòng | ✅ | ✅ |
+| Đặt / sửa / huỷ đặt phòng, xem SĐT và ghi chú của khách | ✅ | ✅ |
+| Phòng: thêm, sửa, giá, bật/tắt | ✅ | ❌ chỉ xem, **không thấy giá** |
+| Kênh OTA: thêm, xoá | ✅ | ❌ |
+| Kênh OTA: **Đồng bộ ngay** | ✅ | ✅ (trong trang Kênh OTA) |
+| Thành viên: thêm, đổi vai trò, xoá, link đặt mật khẩu | ✅ | ❌ |
+
+Vai trò hiện bằng nhãn **"Chủ"** / **"Nhân viên"** trên thẻ homestay ở Tổng quan và cạnh tên homestay.
+
+**Phạm vi truy cập:**
+- Mở link tới homestay **mình không thuộc về** → **404** (như thể không tồn tại), để không lộ thông tin của người khác.
+- Nhân viên mở trang chỉ dành cho chủ (ví dụ link cũ tới trang Sửa phòng) → trang **"Bạn không có quyền"** (403).
+- Bỏ gán homestay → mất quyền ngay ở lần tải trang tiếp theo.
+- Mỗi homestay luôn có **ít nhất một chủ**: không thể xoá hay hạ vai trò người chủ cuối cùng → **"Homestay cần ít nhất một chủ."**
+
+| Nhân viên xem trang homestay | Nhân viên mở trang của chủ |
+|---|---|
+| ![Trang homestay của nhân viên](images/place-staff-phone.png) | ![Bạn không có quyền](images/forbidden-phone.png) |
 
 ## 5. Tạo tài khoản
 
@@ -72,7 +94,7 @@ Tài khoản quản trị viên đầu tiên (khi database còn trống) tạo t
 User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", password: "mật-khẩu-tạm-đủ-dài")
 ```
 
-**Dữ liệu mẫu trên máy dev:** `bin/rails db:seed` tạo 3 homestay có phòng, đặt phòng, kênh OTA (dữ liệu bịa) và 2 tài khoản, mật khẩu `password123`: `0900 000 001` (quản trị viên), `0900 000 002` (chủ homestay). Chạy lại bao nhiêu lần cũng được; đặt phòng được làm mới quanh ngày hôm nay.
+**Dữ liệu mẫu trên máy dev:** `bin/rails db:seed` tạo 3 homestay có phòng, đặt phòng, kênh OTA (dữ liệu bịa) và 3 tài khoản, mật khẩu `password123`: `0900 000 001` (quản trị viên), `0900 000 002` (chủ 3 homestay), `0900 000 003` (nhân viên ở homestay đầu tiên). Chạy lại bao nhiêu lần cũng được; đặt phòng được làm mới quanh ngày hôm nay.
 
 ## 6. Menu
 
@@ -151,7 +173,7 @@ Mọi thay đổi (đặt, xác nhận, huỷ) cập nhật **"Phòng trống" t
 
 Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng; hueni tự đồng bộ **mỗi giờ** (chi tiết: [[Calendar Feed|Calendar-Feed]]).
 
-**Menu Kênh OTA** — mọi phòng, chia theo homestay; phòng có kênh **lỗi** đứng đầu. Mỗi phòng ghi từng kênh và lần đồng bộ gần nhất, nhãn **"n lỗi"** / **OK** / **"Chưa có kênh"**. Chạm vào phòng → trang Sửa phòng.
+**Menu Kênh OTA** — mọi phòng, chia theo homestay; phòng có kênh **lỗi** đứng đầu. Mỗi phòng ghi từng kênh và lần đồng bộ gần nhất, nhãn **"n lỗi"** / **OK** / **"Chưa có kênh"**. Mỗi kênh có nút **↻ Đồng bộ ngay** (cả chủ và nhân viên). Chủ chạm vào tên phòng → trang Sửa phòng để thêm / xoá kênh.
 
 **Trang Sửa phòng → mục Kênh OTA** — mỗi kênh một thẻ:
 - tên kênh và **tên miền** của link (`www.airbnb.com/…`). Phần còn lại của link **không bao giờ hiện**, vì chứa mã truy cập bí mật;
@@ -169,9 +191,9 @@ Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404
 |---|---|---|---|
 | ![Người dùng](images/users-phone.png) | ![Thêm người dùng](images/user-new-phone.png) | ![Link đặt mật khẩu](images/user-link-phone.png) | ![Đặt mật khẩu](images/password-setup-phone.png) |
 
-**Danh sách:** tên, vai trò, số điện thoại và homestay của từng người. Chủ homestay chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì.
+**Danh sách:** tên, vai trò, số điện thoại và homestay kèm vai trò, ví dụ *"tomo homestay (Chủ), Hiu Hill (Nhân viên)"*. Chủ homestay chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì.
 
-**Thêm người dùng:** nhập tên, **số điện thoại** (dùng để đăng nhập), vai trò, đánh dấu các homestay → **Tạo tài khoản**. Quản trị viên **không đặt mật khẩu** và không bao giờ biết mật khẩu của người khác. Thay vào đó:
+**Thêm người dùng:** nhập tên, **số điện thoại** (dùng để đăng nhập), vai trò tài khoản, và chọn **vai trò tại từng homestay** (— / Chủ / Nhân viên) → **Tạo tài khoản**. Quản trị viên **không đặt mật khẩu** và không bao giờ biết mật khẩu của người khác. Thay vào đó:
 
 1. hueni hiện một **link đặt mật khẩu** (`…/dat-mat-khau/…`) trong khung xanh, **chỉ một lần**. Chạm để chọn, sao chép, gửi qua **Zalo**.
 2. Chủ nhà chạm vào link → trang **Đặt mật khẩu** (thấy tên và số điện thoại của mình) → nhập mật khẩu tự chọn hai lần (ít nhất 8 ký tự) → **Lưu mật khẩu** → **đăng nhập luôn**. Điện thoại sẽ hỏi lưu mật khẩu.
@@ -179,11 +201,31 @@ Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404
 
 **Link an toàn hơn gửi mật khẩu:** link chỉ dùng được **một lần** (đặt xong là hết hiệu lực) và **hết hạn sau 7 ngày**. Tin nhắn Zalo bị lộ sau đó cũng vô dụng. Link hết hạn / đã dùng → trang báo *"Link đã hết hạn hoặc đã được dùng"*, nhờ quản trị viên gửi link mới. Quên chép link → bấm **Tạo link đặt lại mật khẩu**.
 
-**Sửa:** chạm vào một người để đổi tên, số điện thoại, vai trò, homestay. Quản trị viên **không đổi được vai trò của chính mình** (tránh tự khoá mình khỏi trang này).
+**Sửa:** chạm vào một người để đổi tên, số điện thoại, vai trò, vai trò tại từng homestay. Bỏ người chủ cuối cùng của một homestay → báo lỗi, không lưu gì. Quản trị viên **không đổi được vai trò của chính mình** (tránh tự khoá mình khỏi trang này).
 
 **Tạo link đặt lại mật khẩu** (có hỏi lại) — dùng khi chủ nhà quên mật khẩu, mất điện thoại hoặc lộ mật khẩu: mật khẩu cũ và mọi link cũ **hết dùng được ngay**, người đó bị **đăng xuất khỏi mọi thiết bị**, và hueni hiện link mới như trên. Không có nút này cho tài khoản của chính bạn.
 
 **Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), người dùng tự đổi mật khẩu khi đang đăng nhập, gửi link tự động qua Zalo.
+
+## 6f. Thành viên
+
+Chủ homestay tự quản lý người làm việc ở homestay của mình — không cần nhờ quản trị viên.
+
+| Mục Thành viên (trang homestay) | Thêm thành viên |
+|---|---|
+| ![Thành viên](images/members-phone.png) | ![Thêm thành viên](images/member-new-phone.png) |
+
+**Mục Thành viên** ở cuối trang homestay (chỉ chủ và quản trị viên thấy): tên, số điện thoại, nhãn **Chủ** / **Nhân viên**, nút **Sửa**.
+
+**Thêm thành viên:** tên, số điện thoại, chọn **Chủ** hoặc **Nhân viên** → **Thêm và lấy link**. hueni tạo tài khoản và hiện **link đặt mật khẩu** một lần (giống mục 6e): gửi qua Zalo, người đó tự chọn mật khẩu. Số điện thoại **đã có tài khoản** → *"Số điện thoại này đã được dùng. Nhờ quản trị viên thêm vào homestay."* (không cho biết tài khoản của ai).
+
+**Sửa một thành viên:**
+- **Đổi vai trò** Chủ ↔ Nhân viên.
+- **Xoá khỏi homestay** (có hỏi lại): người đó mất quyền với homestay này, **tài khoản vẫn giữ**.
+- **Tạo link đặt lại mật khẩu**: chỉ hiện với người **chỉ thuộc các homestay bạn là chủ** — không thể đặt lại mật khẩu cho người còn làm ở homestay của chủ khác, cho quản trị viên, hay cho chính mình.
+- Bạn có thể tự hạ mình xuống nhân viên hoặc rời homestay, **nếu còn một chủ khác**.
+
+**Chưa có:** chủ sửa tên / số điện thoại của thành viên (nhờ quản trị viên), thêm một tài khoản đã có vào homestay (nhờ quản trị viên), "ai đặt" trên đặt phòng, "Tài khoản của tôi".
 
 ## 7. Lộ trình
 
@@ -195,6 +237,7 @@ Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404
 | #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA ✅ |
 | #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) ✅ |
 | #23 | Người dùng: tạo tài khoản, gán homestay, link đặt mật khẩu; đăng nhập bằng số điện thoại ✅ |
+| #44 | Vai trò theo homestay: Chủ / Nhân viên; chủ tự thêm thành viên ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
