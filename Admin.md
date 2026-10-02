@@ -194,7 +194,7 @@ Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404
 | #20 | Tổng quan: danh sách homestay, số phòng trống hôm nay, lỗi đồng bộ; quản lý phòng ✅ |
 | #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA ✅ |
 | #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) ✅ |
-| #23 | Người dùng: tạo tài khoản, gán homestay, link đặt mật khẩu; đăng nhập bằng số điện thoại ✅ (sau khi merge) |
+| #23 | Người dùng: tạo tài khoản, gán homestay, link đặt mật khẩu; đăng nhập bằng số điện thoại ✅ |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
