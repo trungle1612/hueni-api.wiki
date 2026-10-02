@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **quản trị viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **đăng nhập + khung giao diện đã xong** (issue #17). Các trang nội dung sẽ lần lượt được làm ở #18 → #23 (xem [mục 7](#7-lộ-trình)).
+> Trạng thái: **đăng nhập, phân quyền theo homestay, Tổng quan và quản lý phòng đã xong** (#17, #18, #20). Lịch phòng, kênh OTA và người dùng làm ở #21 → #23 (xem [mục 7](#7-lộ-trình)).
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -88,12 +88,40 @@ User.find_by!(email_address: "lan@example.com").sessions.destroy_all
 
 | Mục | Trạng thái | Ai thấy |
 |---|---|---|
-| Tổng quan | Đã có: danh sách homestay của bạn (tên, địa chỉ); số phòng trống ở #20 | Mọi người |
+| Tổng quan | Đã có: homestay của bạn, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
 | Lịch phòng | Sắp có — #21 | Mọi người |
 | Kênh OTA | Sắp có — #22 | Mọi người |
 | Người dùng | Sắp có — #23 | Chỉ quản trị viên |
 
 Mục chưa làm hiện **mờ** với nhãn **"Sắp có"** và không bấm được.
+
+## 6b. Tổng quan và quản lý phòng
+
+| Tổng quan | Trang homestay | Sửa phòng |
+|---|---|---|
+| ![Tổng quan](images/dashboard-phone.png) | ![Trang homestay](images/place-phone.png) | ![Sửa phòng](images/room-form-phone.png) |
+
+**Tổng quan** — mỗi homestay một thẻ, bấm vào để mở trang homestay:
+- **"Còn X/Y phòng hôm nay"**: X phòng trống / Y phòng đang mở. **"Hết phòng hôm nay"** khi không còn phòng trống. **"Chưa có phòng"** khi homestay chưa có phòng nào đang mở.
+- **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi (xem [[Calendar Feed|Calendar-Feed]]).
+
+**Trang homestay** — danh sách phòng, mỗi phòng có:
+- số khách tối đa và giá mỗi đêm (giá **chỉ hiện trong trang quản trị**, không lên hueni.me);
+- **trạng thái hôm nay**:
+
+| Trạng thái | Nghĩa |
+|---|---|
+| Đang có khách | Có đặt phòng **đã xác nhận** phủ hôm nay (ưu tiên nếu vừa có xác nhận vừa có giữ chỗ) |
+| Giữ chỗ | Chỉ có **giữ chỗ** hôm nay |
+| Trống | Không có đặt phòng nào hôm nay |
+| Đã tắt | Phòng đang tắt |
+
+- **công tắc Mở/Tắt**: tắt phòng → không tính vào "Phòng trống" trên hueni.me **ngay lập tức**. Không xoá phòng (để giữ lịch sử đặt phòng).
+- nút **Sửa** và **+ Thêm phòng** mở trang form riêng.
+
+**Nhập giá**: gõ kiểu Việt Nam đều được — `450000`, `450.000`, `450,000`, `450 000 ₫`. Gõ sai như `450k` hay `-100` sẽ báo lỗi **"Giá mỗi đêm không phải là số"** thay vì lưu sai. Để trống = chưa có giá.
+
+Lỗi nhập liệu hiện bằng tiếng Việt, ví dụ **"Tên phòng không thể để trống"**.
 
 ## 7. Lộ trình
 
@@ -101,7 +129,7 @@ Mục chưa làm hiện **mờ** với nhãn **"Sắp có"** và không bấm đ
 |---|---|
 | #17 | Đăng nhập, khung giao diện ✅ |
 | #18 | Gán homestay cho tài khoản; chủ nhà chỉ thấy homestay của mình (ngoài phạm vi → 404) ✅ |
-| #20 | Tổng quan: danh sách homestay, số phòng trống hôm nay, lỗi đồng bộ; quản lý phòng |
+| #20 | Tổng quan: danh sách homestay, số phòng trống hôm nay, lỗi đồng bộ; quản lý phòng ✅ (sau khi merge) |
 | #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA |
 | #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) |
 | #23 | Người dùng: tạo tài khoản, mời qua email, quên mật khẩu |
