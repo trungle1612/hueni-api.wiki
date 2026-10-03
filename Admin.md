@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **quản trị viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **mọi trang quản trị đã xong** (#17, #18, #20–#23, #44). Mới: nhận/trả phòng, dọn phòng, bảng phòng (#47, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Tiếp theo: đăng nhập bằng Zalo (xem [mục 7](#7-lộ-trình)).
+> Trạng thái: **mọi trang quản trị đã xong** (#17, #18, #20–#23, #44). Mới: nhận/trả phòng, dọn phòng, bảng phòng (#47, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)); nhật ký hoạt động — ai đổi gì (#46, xem [mục 6h](#6h-hoạt-động-ai-đổi-gì)). Tiếp theo: đăng nhập bằng Zalo (xem [mục 7](#7-lộ-trình)).
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -15,6 +15,7 @@ Mã nguồn chính:
 - [`app/controllers/password_setups_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/password_setups_controller.rb) — trang đặt mật khẩu từ link
 - [`app/controllers/admin/calendar_feeds_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendar_feeds_controller.rb) — kênh OTA
 - [`app/controllers/admin/calendars_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendars_controller.rb), [`app/controllers/admin/bookings_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/bookings_controller.rb) — lịch phòng, đặt phòng
+- [`app/controllers/admin/activities_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/activities_controller.rb), [`app/helpers/admin/activity_helper.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/helpers/admin/activity_helper.rb) — nhật ký hoạt động
 
 ## 1. Giao diện
 
@@ -71,6 +72,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 | Kênh OTA: thêm, xoá | ✅ | ❌ |
 | Kênh OTA: **Đồng bộ ngay** | ✅ | ✅ (trong trang Kênh OTA) |
 | Thành viên: thêm, đổi vai trò, xoá, link đặt mật khẩu | ✅ | ❌ |
+| Hoạt động, Lịch sử (ai đổi gì) | ✅ | ❌ |
 
 Vai trò hiện bằng nhãn **"Chủ"** / **"Nhân viên"** trên thẻ homestay ở Tổng quan và cạnh tên homestay.
 
@@ -263,6 +265,37 @@ Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, v
 
 **Nhân viên** làm được hết các việc trên (check-in, check-out, dọn xong, sửa số khách).
 
+## 6h. Hoạt động: ai đổi gì
+
+| Trang Hoạt động | Lịch sử (sửa đặt phòng) | Lịch sử (sửa phòng) |
+|---|---|---|
+| ![Hoạt động](images/activity-phone.png) | ![Lịch sử đặt phòng](images/booking-history-phone.png) | ![Lịch sử phòng](images/room-history-phone.png) |
+
+Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, hay đồng bộ OTA. Nhân viên không thấy (mở link → "Bạn không có quyền").
+
+**Trang Hoạt động:** trang homestay → nút **Hoạt động**. Mới nhất ở trên, nhóm theo ngày (Hôm nay, Hôm qua, Thứ hai 28/09…), 50 dòng một trang, bấm **Xem cũ hơn** để xem tiếp. Mỗi dòng: dòng nhỏ **ai · giờ · phòng**, bên dưới là việc đã làm.
+
+**Lịch sử:** cuối trang **Sửa đặt phòng** (lịch sử của đặt phòng đó) và **Sửa phòng** (20 thay đổi gần nhất của phòng, đặt phòng và kênh OTA của phòng; **Xem tất cả hoạt động ›** mở trang Hoạt động).
+
+**Được ghi lại:**
+
+| Việc | Ví dụ |
+|---|---|
+| Đặt phòng: giữ chỗ, thêm, xác nhận, huỷ | "giữ chỗ Chị Mai 05/10–07/10", "huỷ Anh Nam 03/10–04/10" |
+| Sửa đặt phòng | "đổi ngày 05/10–07/10 → 06/10–08/10", "khách: A → B", "SĐT: — → 0905…", "số khách: 2 → 3", "sửa ghi chú" (không hiện nội dung) |
+| Check-in / Check-out / Dọn xong | "nhận phòng Chị Mai", "trả phòng Chị Mai", "dọn xong" |
+| Phòng | "thêm phòng", "đổi tên", "giá 300.000 ₫ → 350.000 ₫", "tối đa 2 → 3 khách", "tắt phòng" / "bật phòng" |
+| Kênh OTA | "thêm kênh Airbnb", "xoá kênh Airbnb" |
+| Đồng bộ OTA | "thêm đặt phòng 12/10–14/10", "đổi ngày …", "xoá đặt phòng …" — người làm là **Airbnb** / **Booking.com** |
+| Lỗi đồng bộ | "đồng bộ lỗi: HTTP 404" (đỏ), "đồng bộ lại được" |
+
+- Đồng bộ **không đổi gì** thì không ghi. Lỗi đồng bộ chỉ ghi **khi lỗi thay đổi** (không ghi mỗi giờ).
+- Bấm **Đồng bộ ngay** thì các thay đổi vẫn ghi là của Airbnb / Booking.com (OTA bán phòng, không phải người bấm).
+- Lưu sửa đặt phòng mà không đổi gì thì không ghi.
+- **Không** ghi: thành viên (thêm, đổi vai trò, xoá), và từng đặt phòng bị xoá theo khi xoá kênh OTA (dòng "xoá kênh" đã đủ).
+- Link iCal (chứa mã bí mật của OTA) **không bao giờ** được lưu vào nhật ký.
+- Nhật ký được giữ mãi. Thay đổi không có người làm (dữ liệu mẫu, console) hiện là **Hệ thống**.
+
 ## 7. Lộ trình
 
 | Issue | Nội dung |
@@ -275,6 +308,7 @@ Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, v
 | #23 | Người dùng: tạo tài khoản, gán homestay, link đặt mật khẩu; đăng nhập bằng số điện thoại ✅ |
 | #44 | Vai trò theo homestay: Chủ / Nhân viên; chủ tự thêm thành viên ✅ |
 | #47 | Hôm nay: check-in / check-out, số khách, dọn phòng; bảng phòng trên Tổng quan ✅ |
+| #46 | Hoạt động: ai đổi phòng, đặt phòng, kênh OTA; lịch sử trên trang sửa ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
