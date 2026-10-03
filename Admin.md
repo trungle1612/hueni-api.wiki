@@ -59,7 +59,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 
 | Vai trò tài khoản | Tên hiển thị | Quyền |
 |---|---|---|
-| `admin` | Quản trị viên | Thấy và quản lý **mọi** homestay; có thêm mục **Người dùng** |
+| `admin` | Quản trị viên | Thấy và quản lý **mọi** homestay; có thêm mục **Người dùng**. Riêng **Hôm nay** và **bảng phòng** trên Tổng quan chỉ gồm homestay mình là thành viên (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)) |
 | `user` | Thành viên | Chỉ thấy homestay mình là thành viên; quyền tuỳ **vai trò tại từng homestay** |
 
 **Tại mỗi homestay**, một thành viên là **Chủ** hoặc **Nhân viên** (bảng `place_memberships`). Một người có thể là chủ ở homestay này và nhân viên ở homestay khác; một homestay có thể có nhiều chủ và nhiều nhân viên.
@@ -117,7 +117,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 **Tổng quan** — trên cùng là 4 ô đếm: **Sắp đến · Đang ở · Trả phòng · Cần dọn** (mờ khi bằng 0). Tiếp theo là khối **Hôm nay** (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Bên dưới, mỗi homestay một thẻ; bấm tên homestay để mở trang homestay. Nhãn **Chủ / Nhân viên** chỉ hiện khi bạn thuộc từ 2 homestay:
 - **"Còn X/Y phòng hôm nay"**: X phòng trống / Y phòng đang mở. **"Hết phòng hôm nay"** khi không còn phòng trống. **"Chưa có phòng"** khi homestay chưa có phòng nào đang mở.
 - **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi; bấm để mở **Kênh OTA** (xem [[Calendar Feed|Calendar-Feed]]).
-- **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, vàng Giữ chỗ, xám Đã tắt) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó.
+- **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, vàng Giữ chỗ, xám Đã tắt) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó. Quản trị viên chỉ thấy bảng phòng của homestay mình là thành viên.
 
 **Trang homestay** — trên cùng là nhãn **Còn X/Y phòng hôm nay** và **Lỗi đồng bộ (n)** (bấm → Kênh OTA), rồi các nút **Lịch · Hoạt động · + Thêm phòng**. Bên dưới là danh sách phòng: phòng đang mở trước, phòng đã tắt cuối danh sách (mờ). Mỗi thẻ phòng bắt đầu bằng **dải màu theo trạng thái** (cùng màu với ô phòng ở Tổng quan) và có:
 - số khách tối đa và giá mỗi đêm (giá **chỉ hiện trong trang quản trị**, không lên hueni.me);
@@ -244,7 +244,11 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 |---|---|---|
 | ![Hôm nay](images/today-phone.png) | ![Trang homestay](images/place-phone.png) | ![Sửa đặt phòng](images/booking-edit-phone.png) |
 
-Khối **Hôm nay** ở đầu Tổng quan là danh sách việc trong ngày, gộp mọi homestay của bạn (ai có từ 2 homestay sẽ thấy tên homestay trên từng dòng). Không có việc gì thì khối này ẩn. Các nhóm xếp theo nhịp một ngày:
+Khối **Hôm nay** ở đầu Tổng quan là danh sách việc trong ngày, gộp mọi homestay của bạn (ai có từ 2 homestay sẽ thấy tên homestay trên từng dòng). Không có việc gì thì khối này ẩn.
+
+**Quản trị viên** thấy mọi homestay trong danh sách bên dưới, nhưng **Hôm nay** và bảng phòng chỉ gồm homestay mình là **thành viên** (Chủ / Nhân viên) — không phải việc của mọi homestay. Không là thành viên ở đâu → không có Hôm nay, không có bảng phòng. Quản trị viên vẫn nhận / trả phòng được ở mọi homestay từ trang homestay (để sửa nhầm, giúp chủ nhà qua điện thoại); mọi thao tác đều ghi vào **Hoạt động** ([mục 6h](#6h-hoạt-động-ai-đổi-gì)).
+
+Các nhóm xếp theo nhịp một ngày:
 
 | Nhóm | Ai | Nút |
 |---|---|---|
@@ -314,6 +318,7 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | #51 | Hoạt động dễ đọc hơn: nhãn phòng, việc in đậm, biểu tượng theo loại ✅ |
 | #53 | Tổng quan mới: ô đếm, nhóm có biểu tượng, ô phòng tô màu, nút Không đến ✅ |
 | #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ |
+| #50 | Quản trị viên: Hôm nay và bảng phòng chỉ gồm homestay mình là thành viên ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
