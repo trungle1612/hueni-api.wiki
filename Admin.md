@@ -312,8 +312,8 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | #47 | Hôm nay: check-in / check-out, số khách, dọn phòng; bảng phòng trên Tổng quan ✅ |
 | #46 | Hoạt động: ai đổi phòng, đặt phòng, kênh OTA; lịch sử trên trang sửa ✅ |
 | #51 | Hoạt động dễ đọc hơn: nhãn phòng, việc in đậm, biểu tượng theo loại ✅ |
-| #53 | Tổng quan mới: ô đếm, nhóm có biểu tượng, ô phòng tô màu, nút Không đến ✅ (sau khi merge) |
-| #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ (sau khi merge) |
+| #53 | Tổng quan mới: ô đếm, nhóm có biểu tượng, ô phòng tô màu, nút Không đến ✅ |
+| #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
