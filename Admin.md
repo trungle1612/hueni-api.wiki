@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **quản trị viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **mọi trang quản trị đã xong** (#17, #18, #20–#23). Tiếp theo: đăng nhập bằng Zalo (xem [mục 7](#7-lộ-trình)).
+> Trạng thái: **mọi trang quản trị đã xong** (#17, #18, #20–#23, #44). Mới: nhận/trả phòng, dọn phòng, bảng phòng (#47, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Tiếp theo: đăng nhập bằng Zalo (xem [mục 7](#7-lộ-trình)).
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -100,7 +100,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 
 | Mục | Trạng thái | Ai thấy |
 |---|---|---|
-| Tổng quan | Đã có: homestay của bạn, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
+| Tổng quan | Đã có: việc **Hôm nay** (trả phòng, cần dọn, sắp đến, đang ở, giữ chỗ), bảng phòng của từng homestay, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
 | Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Người dùng | Đã có: tạo tài khoản, gán homestay, link đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
@@ -110,22 +110,30 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 
 | Tổng quan | Trang homestay | Sửa phòng |
 |---|---|---|
-| ![Tổng quan](images/dashboard-phone.png) | ![Trang homestay](images/place-phone.png) | ![Sửa phòng](images/room-form-phone.png) |
+| ![Tổng quan](images/today-phone.png) | ![Trang homestay](images/place-phone.png) | ![Sửa phòng](images/room-form-phone.png) |
 
-**Tổng quan** — mỗi homestay một thẻ, bấm vào để mở trang homestay:
+**Tổng quan** — đầu trang là khối **Hôm nay** (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Bên dưới, mỗi homestay một thẻ; bấm tên homestay để mở trang homestay:
 - **"Còn X/Y phòng hôm nay"**: X phòng trống / Y phòng đang mở. **"Hết phòng hôm nay"** khi không còn phòng trống. **"Chưa có phòng"** khi homestay chưa có phòng nào đang mở.
 - **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi (xem [[Calendar Feed|Calendar-Feed]]).
+- **Bảng phòng**: mỗi phòng một ô, màu theo trạng thái hôm nay (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó.
 
 **Trang homestay** — danh sách phòng, mỗi phòng có:
 - số khách tối đa và giá mỗi đêm (giá **chỉ hiện trong trang quản trị**, không lên hueni.me);
-- **trạng thái hôm nay**:
+- **trạng thái hôm nay** (dùng chung cho bảng phòng ở Tổng quan):
 
 | Trạng thái | Nghĩa |
 |---|---|
-| Đang có khách | Có đặt phòng **đã xác nhận** phủ hôm nay (ưu tiên nếu vừa có xác nhận vừa có giữ chỗ) |
+| Trả hôm nay | Khách **đã nhận phòng** và hôm nay (hoặc đã quá) ngày trả phòng |
+| Đang có khách | Khách **đã nhận phòng** (đã bấm Check-in) |
+| Chờ khách | Có đặt phòng **đã xác nhận** phủ hôm nay nhưng khách **chưa nhận phòng** (thêm "Trễ N ngày" nếu đã qua ngày nhận phòng) |
 | Giữ chỗ | Chỉ có **giữ chỗ** hôm nay |
-| Trống | Không có đặt phòng nào hôm nay |
+| Trống | Không có ai ở / đặt hôm nay (kể cả khách đã trả phòng sớm) |
 | Đã tắt | Phòng đang tắt |
+
+> **Lưu ý:** trước #47, "Đang có khách" nghĩa là có đặt phòng đã xác nhận. Giờ phải **bấm Check-in** thì phòng mới thành "Đang có khách" — kể cả khách Airbnb / Booking.com.
+
+- khách hiện tại (tên · số khách · ngày) và dòng **"Tiếp theo: …"** cho đặt phòng kế tiếp;
+- nhãn **Chưa dọn** và các nút **Dọn xong / Check-in / Check-out** ngay trên thẻ phòng (nhân viên cũng dùng được);
 
 - **công tắc Mở/Tắt**: tắt phòng → không tính vào "Phòng trống" trên hueni.me **ngay lập tức**. Không xoá phòng (để giữ lịch sử đặt phòng).
 - nút **Sửa** và **+ Thêm phòng** mở trang form riêng; nút **Lịch** mở [Lịch phòng](#6c-lịch-phòng) của homestay.
@@ -155,9 +163,9 @@ Mỗi đặt phòng là một **thanh** kéo dài từ ngày nhận phòng tới
 
 Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống thì tên OTA. Đặt phòng **đã huỷ** không hiện trên lịch.
 
-**Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng**. Chọn **Giữ chỗ** hoặc **Đã xác nhận**; tên khách, số điện thoại, ghi chú không bắt buộc.
+**Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng**. Chọn **Giữ chỗ** hoặc **Đã xác nhận**; số khách, tên khách, số điện thoại, ghi chú không bắt buộc. **Số khách** không được vượt số khách tối đa của phòng.
 
-**Sửa:** chạm vào thanh → form sửa. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang, có hỏi lại) chuyển đặt phòng sang **đã huỷ** — không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay.
+**Sửa:** chạm vào thanh → form sửa. Đầu trang có khối nhận/trả phòng: **Check-in** khi khách đến, **Check-out** khi khách đi (kể cả trả phòng sớm), hoặc giờ đã nhận / trả phòng. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang, có hỏi lại; ẩn khi khách đã nhận phòng) chuyển đặt phòng sang **đã huỷ** — không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay.
 
 **Không cho đặt trùng:** đặt phòng (giữ chỗ hoặc đã xác nhận) không được trùng ngày với đặt phòng khác **cùng phòng**, kể cả đặt phòng từ OTA → báo lỗi **"Phòng đã có người đặt trong khoảng ngày này"**.
 
@@ -227,6 +235,34 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 
 **Chưa có:** chủ sửa tên / số điện thoại của thành viên (nhờ quản trị viên), thêm một tài khoản đã có vào homestay (nhờ quản trị viên), "ai đặt" trên đặt phòng, "Tài khoản của tôi".
 
+## 6g. Hôm nay: nhận / trả phòng, dọn phòng
+
+| Tổng quan | Trang homestay | Sửa đặt phòng |
+|---|---|---|
+| ![Hôm nay](images/today-phone.png) | ![Trang homestay](images/place-phone.png) | ![Sửa đặt phòng](images/booking-edit-phone.png) |
+
+Khối **Hôm nay** ở đầu Tổng quan là danh sách việc trong ngày, gộp mọi homestay của bạn (ai có từ 2 homestay sẽ thấy tên homestay trên từng dòng). Không có việc gì thì khối này ẩn. Các nhóm xếp theo nhịp một ngày:
+
+| Nhóm | Ai | Nút |
+|---|---|---|
+| **Trả phòng** | Khách đã nhận phòng, hôm nay là ngày trả phòng. **"Quá hạn N ngày"** (đỏ) nếu đã qua ngày trả mà chưa bấm Check-out | **Check-out** |
+| **Cần dọn** | Phòng chưa dọn | **Dọn xong** |
+| **Sắp đến** | Đặt phòng phủ hôm nay, khách chưa nhận phòng. **"Trễ N ngày"** nếu đã qua ngày nhận phòng; **"Phòng chưa dọn"** nếu phòng chưa dọn | 📞 gọi khách (nếu có số), **Check-in** |
+| **Đang ở** | Khách đã nhận phòng, chưa tới ngày trả | — (trả phòng sớm: mở đặt phòng → Check-out) |
+| **Đang giữ chỗ (N)** | Giữ chỗ chưa kết thúc, bấm để mở danh sách | — |
+
+Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, vì đặt phòng OTA chỉ xem).
+
+**Check-in / Check-out** luôn **hỏi lại** ("Anh Minh nhận phòng Limdim?") vì **không hoàn tác được**:
+- **Check-in** chỉ bấm được từ ngày nhận phòng tới trước ngày trả phòng. Giữ chỗ được check-in sẽ thành **đã xác nhận**. Phòng chưa dọn vẫn check-in được, chỉ có cảnh báo.
+- **Check-out** ghi giờ khách đi và chuyển phòng sang **Chưa dọn**. Trả phòng sớm **không** làm trống các đêm còn lại — muốn bán lại thì sửa ngày trả phòng.
+- Khách đã nhận phòng thì không huỷ được đặt phòng.
+- **Dọn xong** chuyển phòng về sạch. Trạng thái dọn phòng **không** ảnh hưởng "Phòng trống" trên hueni.me.
+
+**Khách không đến (no-show):** bấm vào đặt phòng → **Huỷ đặt phòng**, ghi chú "không đến". Phòng trống lại ngay. Nhãn "Trễ N ngày" là lời nhắc mỗi ngày cho tới khi xử lý.
+
+**Nhân viên** làm được hết các việc trên (check-in, check-out, dọn xong, sửa số khách).
+
 ## 7. Lộ trình
 
 | Issue | Nội dung |
@@ -238,6 +274,7 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 | #22 | Kênh OTA: thêm link iCal, xem lần đồng bộ, nút "Đồng bộ ngay" (xem [[Calendar Feed|Calendar-Feed]]) ✅ |
 | #23 | Người dùng: tạo tài khoản, gán homestay, link đặt mật khẩu; đăng nhập bằng số điện thoại ✅ |
 | #44 | Vai trò theo homestay: Chủ / Nhân viên; chủ tự thêm thành viên ✅ |
+| #47 | Hôm nay: check-in / check-out, số khách, dọn phòng; bảng phòng trên Tổng quan ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
