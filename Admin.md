@@ -310,7 +310,7 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | #44 | Vai trò theo homestay: Chủ / Nhân viên; chủ tự thêm thành viên ✅ |
 | #47 | Hôm nay: check-in / check-out, số khách, dọn phòng; bảng phòng trên Tổng quan ✅ |
 | #46 | Hoạt động: ai đổi phòng, đặt phòng, kênh OTA; lịch sử trên trang sửa ✅ |
-| #51 | Hoạt động dễ đọc hơn: nhãn phòng, việc in đậm, biểu tượng theo loại ✅ (sau khi merge) |
+| #51 | Hoạt động dễ đọc hơn: nhãn phòng, việc in đậm, biểu tượng theo loại ✅ |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
