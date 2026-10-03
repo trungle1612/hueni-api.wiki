@@ -114,10 +114,10 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 |---|---|---|
 | ![Tổng quan](images/today-phone.png) | ![Trang homestay](images/place-phone.png) | ![Sửa phòng](images/room-form-phone.png) |
 
-**Tổng quan** — đầu trang là khối **Hôm nay** (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Bên dưới, mỗi homestay một thẻ; bấm tên homestay để mở trang homestay:
+**Tổng quan** — trên cùng là 4 ô đếm: **Sắp đến · Đang ở · Trả phòng · Cần dọn** (mờ khi bằng 0). Tiếp theo là khối **Hôm nay** (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Bên dưới, mỗi homestay một thẻ; bấm tên homestay để mở trang homestay. Nhãn **Chủ / Nhân viên** chỉ hiện khi bạn thuộc từ 2 homestay:
 - **"Còn X/Y phòng hôm nay"**: X phòng trống / Y phòng đang mở. **"Hết phòng hôm nay"** khi không còn phòng trống. **"Chưa có phòng"** khi homestay chưa có phòng nào đang mở.
-- **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi (xem [[Calendar Feed|Calendar-Feed]]).
-- **Bảng phòng**: mỗi phòng một ô, màu theo trạng thái hôm nay (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó.
+- **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi; bấm để mở **Kênh OTA** (xem [[Calendar Feed|Calendar-Feed]]).
+- **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, vàng Giữ chỗ, xám Đã tắt) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó.
 
 **Trang homestay** — danh sách phòng, mỗi phòng có:
 - số khách tối đa và giá mỗi đêm (giá **chỉ hiện trong trang quản trị**, không lên hueni.me);
@@ -249,9 +249,9 @@ Khối **Hôm nay** ở đầu Tổng quan là danh sách việc trong ngày, g�
 |---|---|---|
 | **Trả phòng** | Khách đã nhận phòng, hôm nay là ngày trả phòng. **"Quá hạn N ngày"** (đỏ) nếu đã qua ngày trả mà chưa bấm Check-out | **Check-out** |
 | **Cần dọn** | Phòng chưa dọn | **Dọn xong** |
-| **Sắp đến** | Đặt phòng phủ hôm nay, khách chưa nhận phòng. **"Trễ N ngày"** nếu đã qua ngày nhận phòng; **"Phòng chưa dọn"** nếu phòng chưa dọn | 📞 gọi khách (nếu có số), **Check-in** |
+| **Sắp đến** | Đặt phòng phủ hôm nay, khách chưa nhận phòng. **"Trễ N ngày"** nếu đã qua ngày nhận phòng; **"Phòng chưa dọn"** nếu phòng chưa dọn | 📞 gọi khách (nếu có số), **Không đến** (khách trễ), **Check-in** |
 | **Đang ở** | Khách đã nhận phòng, chưa tới ngày trả | — (trả phòng sớm: mở đặt phòng → Check-out) |
-| **Đang giữ chỗ (N)** | Giữ chỗ chưa kết thúc, bấm để mở danh sách | — |
+| **Đang giữ chỗ (N)** | Giữ chỗ **bắt đầu trong 3 ngày tới**, bấm để mở danh sách; giữ chỗ xa hơn xem ở **Xem lịch** | — |
 
 Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, vì đặt phòng OTA chỉ xem).
 
@@ -261,9 +261,9 @@ Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, v
 - Khách đã nhận phòng thì không huỷ được đặt phòng.
 - **Dọn xong** chuyển phòng về sạch. Trạng thái dọn phòng **không** ảnh hưởng "Phòng trống" trên hueni.me.
 
-**Khách không đến (no-show):** bấm vào đặt phòng → **Huỷ đặt phòng**, ghi chú "không đến". Phòng trống lại ngay. Nhãn "Trễ N ngày" là lời nhắc mỗi ngày cho tới khi xử lý.
+**Khách không đến (no-show):** khách trễ có nút **Không đến** cạnh Check-in. Bấm (có hỏi lại) → đặt phòng bị **huỷ**, ghi chú thêm "Không đến", phòng trống lại ngay. Chỉ dùng cho đặt phòng nhập tay; khách Airbnb / Booking.com thì huỷ trên OTA. Nhãn "Trễ N ngày" là lời nhắc mỗi ngày cho tới khi xử lý.
 
-**Nhân viên** làm được hết các việc trên (check-in, check-out, dọn xong, sửa số khách).
+**Nhân viên** làm được hết các việc trên (check-in, check-out, không đến, dọn xong, sửa số khách).
 
 ## 6h. Hoạt động: ai đổi gì
 
@@ -311,6 +311,7 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | #47 | Hôm nay: check-in / check-out, số khách, dọn phòng; bảng phòng trên Tổng quan ✅ |
 | #46 | Hoạt động: ai đổi phòng, đặt phòng, kênh OTA; lịch sử trên trang sửa ✅ |
 | #51 | Hoạt động dễ đọc hơn: nhãn phòng, việc in đậm, biểu tượng theo loại ✅ |
+| #53 | Tổng quan mới: ô đếm, nhóm có biểu tượng, ô phòng tô màu, nút Không đến ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
