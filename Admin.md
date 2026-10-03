@@ -273,21 +273,22 @@ Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, v
 
 Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, hay đồng bộ OTA. Nhân viên không thấy (mở link → "Bạn không có quyền").
 
-**Trang Hoạt động:** trang homestay → nút **Hoạt động**. Mới nhất ở trên, nhóm theo ngày (Hôm nay, Hôm qua, Thứ hai 28/09…), 50 dòng một trang, bấm **Xem cũ hơn** để xem tiếp. Mỗi dòng: dòng nhỏ **ai · giờ · phòng**, bên dưới là việc đã làm.
+**Trang Hoạt động:** trang homestay → nút **Hoạt động**. Mới nhất ở trên, nhóm theo ngày (Hôm nay, Hôm qua, Thứ hai 28/09…), 50 dòng một trang, bấm **Xem cũ hơn** để xem tiếp. Mỗi dòng: **biểu tượng màu** theo loại việc · nhãn **Phòng Sen** · **việc** (chữ đậm) · chi tiết; bên dưới là **người làm**, bên phải là **giờ**.
 
-**Lịch sử:** cuối trang **Sửa đặt phòng** (lịch sử của đặt phòng đó) và **Sửa phòng** (20 thay đổi gần nhất của phòng, đặt phòng và kênh OTA của phòng; **Xem tất cả hoạt động ›** mở trang Hoạt động).
+**Lịch sử:** cuối trang **Sửa đặt phòng** (lịch sử của đặt phòng đó) và **Sửa phòng** (20 thay đổi gần nhất của phòng, đặt phòng và kênh OTA của phòng; **Xem tất cả hoạt động ›** mở trang Hoạt động). Ở đây không có nhãn phòng vì đã biết là phòng nào.
 
 **Được ghi lại:**
 
 | Việc | Ví dụ |
 |---|---|
-| Đặt phòng: giữ chỗ, thêm, xác nhận, huỷ | "giữ chỗ Chị Mai 05/10–07/10", "huỷ Anh Nam 03/10–04/10" |
-| Sửa đặt phòng | "đổi ngày 05/10–07/10 → 06/10–08/10", "khách: A → B", "SĐT: — → 0905…", "số khách: 2 → 3", "sửa ghi chú" (không hiện nội dung) |
-| Check-in / Check-out / Dọn xong | "nhận phòng Chị Mai", "trả phòng Chị Mai", "dọn xong" |
-| Phòng | "thêm phòng", "đổi tên", "giá 300.000 ₫ → 350.000 ₫", "tối đa 2 → 3 khách", "tắt phòng" / "bật phòng" |
-| Kênh OTA | "thêm kênh Airbnb", "xoá kênh Airbnb" |
-| Đồng bộ OTA | "thêm đặt phòng 12/10–14/10", "đổi ngày …", "xoá đặt phòng …" — người làm là **Airbnb** / **Booking.com** |
-| Lỗi đồng bộ | "đồng bộ lỗi: HTTP 404" (đỏ), "đồng bộ lại được" |
+| Đặt phòng | **Giữ chỗ** · Chị Mai 05/10–07/10, **Đặt phòng**, **Xác nhận**, **Huỷ** · 03/10–04/10 |
+| Sửa đặt phòng | **Sửa đặt phòng** · Chị Mai: đổi ngày 05/10–07/10 → 06/10–08/10, SĐT: — → 0905…, số khách: 2 → 3, sửa ghi chú (không hiện nội dung) |
+| Check-in / Check-out | **Nhận phòng** · Chị Mai, **Trả phòng** · Khách 04/10–05/10 (đặt phòng không có tên khách thì hiện ngày ở) |
+| Dọn phòng | **Dọn xong** |
+| Phòng | **Thêm phòng**, **Sửa phòng** · giá 300.000 ₫ → 350.000 ₫, tối đa 2 → 3 khách, **Tắt phòng** / **Bật phòng** |
+| Kênh OTA | **Thêm kênh** · Airbnb, **Xoá kênh** · Airbnb |
+| Đồng bộ OTA | **Đặt phòng** · 12/10–14/10, **Đổi ngày** · 12/10–14/10 → 13/10–15/10, **Xoá đặt phòng** — người làm là **Airbnb** / **Booking.com** |
+| Lỗi đồng bộ | **Đồng bộ lỗi** · HTTP 404 (đỏ), **Đồng bộ lại được** (xanh) |
 
 - Đồng bộ **không đổi gì** thì không ghi. Lỗi đồng bộ chỉ ghi **khi lỗi thay đổi** (không ghi mỗi giờ).
 - Bấm **Đồng bộ ngay** thì các thay đổi vẫn ghi là của Airbnb / Booking.com (OTA bán phòng, không phải người bấm).
@@ -309,6 +310,7 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | #44 | Vai trò theo homestay: Chủ / Nhân viên; chủ tự thêm thành viên ✅ |
 | #47 | Hôm nay: check-in / check-out, số khách, dọn phòng; bảng phòng trên Tổng quan ✅ |
 | #46 | Hoạt động: ai đổi phòng, đặt phòng, kênh OTA; lịch sử trên trang sửa ✅ |
+| #51 | Hoạt động dễ đọc hơn: nhãn phòng, việc in đậm, biểu tượng theo loại ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
