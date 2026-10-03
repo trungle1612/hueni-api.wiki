@@ -162,7 +162,7 @@ Mỗi đặt phòng là một **thanh** kéo dài từ ngày nhận phòng tới
 | Đỏ đậm | **Đã xác nhận** | Sửa / huỷ |
 | Vàng, viền nét đứt | **Giữ chỗ** | Sửa / xác nhận / huỷ |
 | Xám, ghi "Airbnb" / "Booking.com" | Đặt phòng từ OTA (đồng bộ iCal) | **Chỉ xem**, không sửa được |
-| Đỏ nhạt, có **✓** trước tên | **Đã trả phòng** — khách đã đi; các đêm từ ngày trả phòng trở đi đã trống, đặt khách khác được | Sửa (ghi chú, thông tin khách) |
+| Đỏ nhạt, có **✓** trước tên | **Đã trả phòng** — khách đã đi; các đêm từ ngày trả phòng trở đi đã trống, đặt khách khác được | **Chỉ xem**, không sửa được |
 | Viền đỏ, phòng có ⚠ | **Trùng lịch** | — |
 
 Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống thì tên OTA. Đặt phòng **đã huỷ** không hiện trên lịch.
@@ -245,9 +245,9 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 |---|---|---|
 | ![Hôm nay](images/today-phone.png) | ![Trang homestay](images/place-phone.png) | ![Sửa đặt phòng](images/booking-edit-phone.png) |
 
-| Nhận phòng sớm |
-|---|
-| ![Nhận phòng sớm](images/early-checkin-phone.png) |
+| Nhận phòng sớm | Đã trả phòng |
+|---|---|
+| ![Nhận phòng sớm](images/early-checkin-phone.png) | ![Đã trả phòng](images/booking-checked-out-phone.png) |
 
 Khối **Hôm nay** ở đầu Tổng quan là danh sách việc trong ngày, gộp mọi homestay của bạn (ai có từ 2 homestay sẽ thấy tên homestay trên từng dòng). Không có việc gì thì khối này ẩn.
 
@@ -268,7 +268,7 @@ Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, v
 **Check-in / Check-out** luôn **hỏi lại** ("Anh Minh nhận phòng Limdim?") vì **không hoàn tác được**:
 - **Check-in** bấm được tới trước ngày trả phòng. Giữ chỗ được check-in sẽ thành **đã xác nhận**. Phòng chưa dọn vẫn check-in được, chỉ có cảnh báo.
 - **Nhận phòng sớm:** khách tới **trước ngày nhận phòng** và phòng đang trống → trên trang homestay, phòng **Trống** có nút **Nhận phòng sớm** cho khách tiếp theo (trang sửa đặt phòng cũng có). Bấm (có hỏi lại: *"Chị Hoa nhận phòng sớm Garden? Ngày đến đổi 05/10 → 03/10"*) → **ngày nhận phòng đổi thành hôm nay** rồi check-in, nên các đêm thêm được tính là đã đặt và phòng không bị bán trùng. Chỉ được khi phòng **trống từ hôm nay tới ngày đến cũ**; nếu không báo *"Phòng chưa trống từ hôm nay"*. Đặt phòng Airbnb / Booking.com không nhận sớm được (đổi ngày trên OTA). Không có trong khối Hôm nay.
-- **Check-out** ghi giờ khách đi và chuyển phòng sang **Chưa dọn**. Trả phòng sớm **làm trống các đêm còn lại** ngay (kể cả đêm của chính hôm trả phòng): phòng trống trên hueni.me, đặt hoặc nhận sớm khách khác được. Ngày ở của đặt phòng **giữ nguyên** làm lịch sử; trên lịch thanh chuyển **đỏ nhạt có ✓**.
+- **Check-out** ghi giờ khách đi và chuyển phòng sang **Chưa dọn**. Trả phòng sớm **làm trống các đêm còn lại** ngay (kể cả đêm của chính hôm trả phòng): phòng trống trên hueni.me, đặt hoặc nhận sớm khách khác được. Ngày ở của đặt phòng **giữ nguyên** làm lịch sử; trên lịch thanh chuyển **đỏ nhạt có ✓**. Sau khi trả phòng, đặt phòng **chỉ xem, không sửa được nữa** (form bị khoá, ghi *"không sửa được nữa"*).
 - Khách đã nhận phòng thì không huỷ được đặt phòng.
 - **Dọn xong** chuyển phòng về sạch. Trạng thái dọn phòng **không** ảnh hưởng "Phòng trống" trên hueni.me.
 
