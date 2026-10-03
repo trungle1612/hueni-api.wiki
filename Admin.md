@@ -119,7 +119,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 - **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi; bấm để mở **Kênh OTA** (xem [[Calendar Feed|Calendar-Feed]]).
 - **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, vàng Giữ chỗ, xám Đã tắt) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó.
 
-**Trang homestay** — danh sách phòng, mỗi phòng có:
+**Trang homestay** — trên cùng là nhãn **Còn X/Y phòng hôm nay** và **Lỗi đồng bộ (n)** (bấm → Kênh OTA), rồi các nút **Lịch · Hoạt động · + Thêm phòng**. Bên dưới là danh sách phòng: phòng đang mở trước, phòng đã tắt cuối danh sách (mờ). Mỗi thẻ phòng bắt đầu bằng **dải màu theo trạng thái** (cùng màu với ô phòng ở Tổng quan) và có:
 - số khách tối đa và giá mỗi đêm (giá **chỉ hiện trong trang quản trị**, không lên hueni.me);
 - **trạng thái hôm nay** (dùng chung cho bảng phòng ở Tổng quan):
 
@@ -134,8 +134,9 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 
 > **Lưu ý:** trước #47, "Đang có khách" nghĩa là có đặt phòng đã xác nhận. Giờ phải **bấm Check-in** thì phòng mới thành "Đang có khách" — kể cả khách Airbnb / Booking.com.
 
-- khách hiện tại (tên · số khách · ngày) và dòng **"Tiếp theo: …"** cho đặt phòng kế tiếp;
-- nhãn **Chưa dọn** và các nút **Dọn xong / Check-in / Check-out** ngay trên thẻ phòng (nhân viên cũng dùng được);
+- khách hiện tại (tên · số khách, nút 📞 gọi), ngày ở và **"Tiếp theo: …"** cho đặt phòng kế tiếp;
+- nhãn **Trễ N ngày** / **Chưa dọn** và các nút **Dọn xong / Không đến / Check-in / Check-out** ngay trên thẻ phòng (nhân viên cũng dùng được);
+- cuối thẻ: số khách tối đa · giá, **công tắc Mở/Tắt** và nút ✏️ sửa phòng (chỉ chủ);
 
 - **công tắc Mở/Tắt**: tắt phòng → không tính vào "Phòng trống" trên hueni.me **ngay lập tức**. Không xoá phòng (để giữ lịch sử đặt phòng).
 - nút **Sửa** và **+ Thêm phòng** mở trang form riêng; nút **Lịch** mở [Lịch phòng](#6c-lịch-phòng) của homestay.
@@ -312,6 +313,7 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | #46 | Hoạt động: ai đổi phòng, đặt phòng, kênh OTA; lịch sử trên trang sửa ✅ |
 | #51 | Hoạt động dễ đọc hơn: nhãn phòng, việc in đậm, biểu tượng theo loại ✅ |
 | #53 | Tổng quan mới: ô đếm, nhóm có biểu tượng, ô phòng tô màu, nút Không đến ✅ (sau khi merge) |
+| #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
