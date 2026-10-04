@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **quản trị viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **mọi trang quản trị đã xong** (#17, #18, #20–#23, #44). Mới: nhận/trả phòng, dọn phòng, bảng phòng (#47, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)); nhật ký hoạt động — ai đổi gì (#46, xem [mục 6h](#6h-hoạt-động-ai-đổi-gì)). Tiếp theo: đăng nhập bằng Zalo (xem [mục 7](#7-lộ-trình)).
+> Trạng thái: **mọi trang quản trị đã xong** (#17, #18, #20–#23, #44). Mới: nhận/trả phòng, dọn phòng, bảng phòng (#47, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)); nhật ký hoạt động — ai đổi gì (#46, xem [mục 6h](#6h-hoạt-động-ai-đổi-gì)); báo cáo tháng cho chủ (#77, xem [mục 6i](#6i-báo-cáo)). Tiếp theo: đăng nhập bằng Zalo (xem [mục 7](#7-lộ-trình)).
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -73,6 +73,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 | Kênh OTA: **Đồng bộ ngay** | ✅ | ✅ (trong trang Kênh OTA) |
 | Thành viên: thêm, đổi vai trò, xoá, link đặt mật khẩu | ✅ | ❌ |
 | Hoạt động, Lịch sử (ai đổi gì) | ✅ | ❌ |
+| Báo cáo (công suất, doanh thu ước tính) | ✅ | ❌ không thấy mục trong menu |
 
 Vai trò hiện bằng nhãn **"Chủ"** / **"Nhân viên"** trên thẻ homestay ở Tổng quan và cạnh tên homestay.
 
@@ -105,6 +106,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Tổng quan | Đã có: việc **Hôm nay** (trả phòng, cần dọn, sắp đến, đang ở, giữ chỗ), bảng phòng của từng homestay, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
 | Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
+| Báo cáo | Đã có: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán, lượt đặt theo tháng (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) và quản trị viên |
 | Người dùng | Đã có: tạo tài khoản, gán homestay, link đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
 
 
@@ -326,6 +328,27 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 - Link iCal (chứa mã bí mật của OTA) **không bao giờ** được lưu vào nhật ký.
 - Nhật ký được giữ mãi. Thay đổi không có người làm (dữ liệu mẫu, console) hiện là **Hệ thống**.
 
+## 6i. Báo cáo
+
+![Báo cáo](images/report-phone.png)
+
+Menu **Báo cáo** (chỉ chủ và quản trị viên; nhân viên không thấy mục này, mở link → "Bạn không có quyền"). Mở homestay đầu tiên mình là chủ; đổi homestay ở ô chọn trên cùng (giữ nguyên tháng). Xem **từng tháng**, bấm **‹ ›** để sang tháng trước / sau. Mỗi ô có **▲▼ so với tháng trước** (xanh = tốt hơn, đỏ = kém hơn; tỉ lệ phần trăm so bằng **điểm**).
+
+| Số | Nghĩa |
+|---|---|
+| **Công suất phòng** | Số đêm đã bán ÷ (số ngày trong tháng × số phòng). Đêm đã bán = đêm của đặt phòng **đã xác nhận** (giữ chỗ không tính, ghi riêng dưới bảng phòng). Khách trả phòng sớm thì các đêm còn lại không tính; khách quá hạn tính tới hôm nay. |
+| **Doanh thu ước tính** | Số đêm đã bán × **giá phòng hiện tại**, gồm cả đơn OTA (chưa trừ hoa hồng). Phòng **chưa có giá** không tính vào doanh thu, ADR, RevPAR. |
+| **ADR** | Giá trung bình mỗi đêm đã bán = doanh thu ÷ số đêm đã bán. |
+| **RevPAR** | Doanh thu trên mỗi phòng-đêm = doanh thu ÷ (số ngày × số phòng có giá). |
+| **ALOS** | Số đêm trung bình của một lượt đặt đã xác nhận, nhận phòng trong tháng. |
+| **Tỉ lệ huỷ** | (Đã huỷ + OTA đã huỷ) ÷ tất cả lượt đặt nhận phòng trong tháng. |
+
+- **Theo phòng:** đêm, %, doanh thu từng phòng và dòng **Tổng**. Phòng đã tắt chỉ hiện nếu tháng đó có đêm bán.
+- **Kênh bán:** tỉ lệ đêm và doanh thu theo Trực tiếp / Airbnb / Booking.com, kèm bảng số.
+- **Lượt đặt:** đặt phòng có **ngày nhận phòng** trong tháng: đã xác nhận, giữ chỗ, đã huỷ (**gồm khách không đến**), **OTA đã huỷ** (đặt phòng OTA mà đồng bộ đã xoá, đếm từ nhật ký Hoạt động).
+- Không chia được thì hiện **—** (ví dụ tháng chưa bán đêm nào thì không có ADR).
+- Giới hạn: đổi giá phòng giữa tháng thì cả tháng tính theo giá mới; tắt phòng giữa tháng thì vẫn tính cả tháng; chưa có tiền đã thu / đặt cọc.
+
 ## 7. Lộ trình
 
 | Issue | Nội dung |
@@ -350,6 +373,7 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | #66 | Đổi phòng cho khách đang ở ✅ (sau khi merge) |
 | #67 | Nhập số khách khi check-in; nhắc khai báo lưu trú ✅ (sau khi merge) |
 | #73 | Lịch phòng: hiện khách quá hạn và khách trả hôm nay ✅ (sau khi merge) |
+| #77 | Báo cáo tháng cho chủ: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
