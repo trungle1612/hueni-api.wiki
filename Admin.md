@@ -193,6 +193,8 @@ Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng;
 - nút **↻ Đồng bộ ngay**: đồng bộ ngay và báo **"Đã đồng bộ."** hoặc **"Đồng bộ lỗi: …"**. Mỗi kênh **tối đa 1 lần / phút** → **"Vừa đồng bộ, thử lại sau 1 phút."**;
 - nút **Xoá** (có hỏi lại): xoá kênh **và mọi đặt phòng lấy từ kênh đó**; phòng trống lại trên hueni.me ngay.
 
+**OTA huỷ khi khách đang ở:** đồng bộ **không bao giờ xoá** đặt phòng OTA đã **check-in**. Nếu Airbnb / Booking.com bỏ đặt phòng đó khỏi lịch trong lúc khách đang ở, hueni giữ nguyên, gắn nhãn đỏ **"OTA đã huỷ"** (lịch: **⚠** trước tên) và ghi vào Hoạt động *"OTA đã huỷ, khách đang ở"* để chủ nhà xử lý. OTA có lại đặt phòng → nhãn tự mất. Đặt phòng OTA chưa check-in thì vẫn bị xoá như trước.
+
 **Thêm kênh:** chọn kênh (Airbnb / Booking.com / iCal khác), dán link `.ics`, bấm **Thêm và đồng bộ** → hueni đồng bộ ngay để biết link dùng được không: **"Đã thêm và đồng bộ."** hoặc **"Đã thêm, nhưng đồng bộ lỗi: …"** (kênh vẫn được lưu, sửa link thì xoá rồi thêm lại). Từ chối: link không phải `http(s)`, trỏ vào mạng nội bộ, hoặc **đã thêm** cho phòng này → **"Link iCal không hợp lệ"** / **"Link iCal đã tồn tại"**.
 
 ## 6e. Người dùng
@@ -249,6 +251,10 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 |---|---|
 | ![Nhận phòng sớm](images/early-checkin-phone.png) | ![Đã trả phòng](images/booking-checked-out-phone.png) |
 
+| Đang ở: Hoàn tác, Đã khai báo, Đổi phòng |
+|---|
+| ![Khách đang ở](images/booking-in-house-phone.png) |
+
 Khối **Hôm nay** ở đầu Tổng quan là danh sách việc trong ngày, gộp mọi homestay của bạn (ai có từ 2 homestay sẽ thấy tên homestay trên từng dòng). Không có việc gì thì khối này ẩn.
 
 **Quản trị viên** thấy mọi homestay trong danh sách bên dưới, nhưng **Hôm nay** và bảng phòng chỉ gồm homestay mình là **thành viên** (Chủ / Nhân viên) — không phải việc của mọi homestay. Không là thành viên ở đâu → không có Hôm nay, không có bảng phòng. Quản trị viên vẫn nhận / trả phòng được ở mọi homestay từ trang homestay (để sửa nhầm, giúp chủ nhà qua điện thoại); mọi thao tác đều ghi vào **Hoạt động** ([mục 6h](#6h-hoạt-động-ai-đổi-gì)).
@@ -257,24 +263,27 @@ Các nhóm xếp theo nhịp một ngày:
 
 | Nhóm | Ai | Nút |
 |---|---|---|
-| **Trả phòng** | Khách đã nhận phòng, hôm nay là ngày trả phòng. **"Quá hạn N ngày"** (đỏ) nếu đã qua ngày trả mà chưa bấm Check-out | **Check-out** |
+| **Trả phòng** | Khách đã nhận phòng, hôm nay là ngày trả phòng. **"Quá hạn N ngày"** (đỏ) nếu đã qua ngày trả mà chưa bấm Check-out — phòng **vẫn tính là có khách** (không trống trên hueni.me, không đặt khách khác được) cho tới khi Check-out | **Check-out** |
 | **Cần dọn** | Phòng chưa dọn | **Dọn xong** |
-| **Sắp đến** | Đặt phòng phủ hôm nay, khách chưa nhận phòng. **"Trễ N ngày"** nếu đã qua ngày nhận phòng; **"Phòng chưa dọn"** nếu phòng chưa dọn | 📞 gọi khách (nếu có số), **Không đến** (khách trễ), **Check-in** |
-| **Đang ở** | Khách đã nhận phòng, chưa tới ngày trả | — (trả phòng sớm: mở đặt phòng → Check-out) |
+| **Sắp đến** | Đặt phòng phủ hôm nay, khách chưa nhận phòng (khách của **đêm qua** vẫn nằm đây tới **06:00** sáng). **"Trễ N ngày"** nếu đã qua ngày nhận phòng; **"Phòng chưa dọn"** nếu phòng chưa dọn; **"Phòng còn khách"** (thay nút Check-in) nếu khách trước chưa trả phòng | 📞 gọi khách (nếu có số), **Không đến** (khách trễ), ô **Số khách** (nếu đặt phòng chưa có) + **Check-in** |
+| **Đang ở** | Khách đã nhận phòng, chưa tới ngày trả. **"Chưa khai báo lưu trú"** nếu chưa bấm Đã khai báo | **Đã khai báo** (trả phòng sớm: mở đặt phòng → Check-out) |
 | **Đang giữ chỗ (N)** | Giữ chỗ **bắt đầu trong 3 ngày tới**, bấm để mở danh sách; giữ chỗ xa hơn xem ở **Xem lịch** | — |
 
 Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, vì đặt phòng OTA chỉ xem).
 
-**Check-in / Check-out** luôn **hỏi lại** ("Anh Minh nhận phòng Limdim?") vì **không hoàn tác được**:
-- **Check-in** bấm được tới trước ngày trả phòng. Giữ chỗ được check-in sẽ thành **đã xác nhận**. Phòng chưa dọn vẫn check-in được, chỉ có cảnh báo.
+**Check-in / Check-out** luôn **hỏi lại** ("Anh Minh nhận phòng Limdim?"); sửa nhầm thì **chủ** dùng **Hoàn tác** (bên dưới):
+- **Check-in** bấm được tới **06:00 sáng ngày trả phòng** (khách tới sau nửa đêm vẫn nhận phòng cho đêm trước được). Giữ chỗ được check-in sẽ thành **đã xác nhận**. Đặt phòng chưa có số khách thì phải nhập **Số khách** (1 tới tối đa của phòng) khi check-in. Check-in là ghi nhận khách đã tới: **trùng lịch với OTA** hay **số khách vượt** mức tối đa mới của phòng **không chặn** check-in (lịch vẫn báo trùng). Phòng chưa dọn vẫn check-in được, chỉ có cảnh báo. **Không** check-in được khi khách trước **chưa trả phòng** (*"Phòng đang có khách chưa trả phòng"*) — bấm Check-out cho khách trước.
 - **Nhận phòng sớm:** khách tới **trước ngày nhận phòng** và phòng đang trống → trên trang homestay, phòng **Trống** có nút **Nhận phòng sớm** cho khách tiếp theo (trang sửa đặt phòng cũng có). Bấm (có hỏi lại: *"Chị Hoa nhận phòng sớm Garden? Ngày đến đổi 05/10 → 03/10"*) → **ngày nhận phòng đổi thành hôm nay** rồi check-in, nên các đêm thêm được tính là đã đặt và phòng không bị bán trùng. Chỉ được khi phòng **trống từ hôm nay tới ngày đến cũ**; nếu không báo *"Phòng chưa trống từ hôm nay"*. Đặt phòng Airbnb / Booking.com không nhận sớm được (đổi ngày trên OTA). Không có trong khối Hôm nay.
 - **Check-out** ghi giờ khách đi và chuyển phòng sang **Chưa dọn**. Trả phòng sớm **làm trống các đêm còn lại** ngay (kể cả đêm của chính hôm trả phòng): phòng trống trên hueni.me, đặt hoặc nhận sớm khách khác được. Ngày ở của đặt phòng **giữ nguyên** làm lịch sử; trên lịch thanh chuyển **đỏ nhạt có ✓**. Sau khi trả phòng, đặt phòng **chỉ xem, không sửa được nữa** (form bị khoá, ghi *"không sửa được nữa"*).
+- **Hoàn tác** (chỉ **chủ**, trong **ngày** đã bấm): trên trang sửa đặt phòng. Hoàn tác nhận phòng → khách về *Chờ khách* (nhận phòng sớm thì ngày đến không tự đổi lại). Hoàn tác trả phòng → khách về *Đang ở*; không được nếu đêm còn lại đã có khách khác hoặc phòng đang có khách khác. Trạng thái dọn phòng giữ nguyên. Ghi vào Hoạt động *"Hoàn tác nhận phòng / trả phòng"*.
+- **Đổi phòng** (khách đang ở, đặt phòng nhập tay): trang sửa đặt phòng → **Đổi sang** [phòng] → **Đổi phòng**. Chỉ hiện phòng **cùng homestay**, đang mở, đủ chỗ cho số khách và **trống tới ngày trả phòng**. Cả đặt phòng chuyển sang phòng mới; phòng cũ thành **Chưa dọn**. Khách OTA đổi phòng trên Airbnb / Booking.com.
+- **Khai báo lưu trú:** khách đang ở mà chưa khai báo có nhãn **"Chưa khai báo lưu trú"**; khai báo xong bấm **Đã khai báo** (Hôm nay hoặc trang sửa đặt phòng). Chỉ là lời nhắc, không chặn gì; hueni **không lưu** CCCD / hộ chiếu.
 - Khách đã nhận phòng thì không huỷ được đặt phòng.
 - **Dọn xong** chuyển phòng về sạch. Trạng thái dọn phòng **không** ảnh hưởng "Phòng trống" trên hueni.me.
 
 **Khách không đến (no-show):** khách trễ có nút **Không đến** cạnh Check-in. Bấm (có hỏi lại) → đặt phòng bị **huỷ**, ghi chú thêm "Không đến", phòng trống lại ngay. Chỉ dùng cho đặt phòng nhập tay; khách Airbnb / Booking.com thì huỷ trên OTA. Nhãn "Trễ N ngày" là lời nhắc mỗi ngày cho tới khi xử lý.
 
-**Nhân viên** làm được hết các việc trên (check-in, check-out, không đến, dọn xong, sửa số khách).
+**Nhân viên** làm được hết các việc trên (check-in, check-out, không đến, dọn xong, sửa số khách, đổi phòng, đã khai báo), **trừ Hoàn tác** (chỉ chủ).
 
 ## 6h. Hoạt động: ai đổi gì
 
@@ -295,10 +304,12 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | Đặt phòng | **Giữ chỗ** · Chị Mai 05/10–07/10, **Đặt phòng**, **Xác nhận**, **Huỷ** · 03/10–04/10 |
 | Sửa đặt phòng | **Sửa đặt phòng** · Chị Mai: đổi ngày 05/10–07/10 → 06/10–08/10, SĐT: — → 0905…, số khách: 2 → 3, sửa ghi chú (không hiện nội dung) |
 | Check-in / Check-out | **Nhận phòng** · Chị Mai, **Trả phòng** · Khách 04/10–05/10 (đặt phòng không có tên khách thì hiện ngày ở) |
+| Hoàn tác, đổi phòng, khai báo | **Hoàn tác nhận phòng** · Chị Mai, **Hoàn tác trả phòng**, **Đổi phòng** · Chị Mai: Garden → Limdim, **Khai báo lưu trú** · Chị Mai |
 | Dọn phòng | **Dọn xong** |
 | Phòng | **Thêm phòng**, **Sửa phòng** · giá 300.000 ₫ → 350.000 ₫, tối đa 2 → 3 khách, **Tắt phòng** / **Bật phòng** |
 | Kênh OTA | **Thêm kênh** · Airbnb, **Xoá kênh** · Airbnb |
 | Đồng bộ OTA | **Đặt phòng** · 12/10–14/10, **Đổi ngày** · 12/10–14/10 → 13/10–15/10, **Xoá đặt phòng** — người làm là **Airbnb** / **Booking.com** |
+| OTA huỷ khi khách đang ở | **OTA đã huỷ, khách đang ở** · Khách 04/10–07/10 (đỏ), **OTA có lại đặt phòng** |
 | Lỗi đồng bộ | **Đồng bộ lỗi** · HTTP 404 (đỏ), **Đồng bộ lại được** (xanh) |
 
 - Đồng bộ **không đổi gì** thì không ghi. Lỗi đồng bộ chỉ ghi **khi lỗi thay đổi** (không ghi mỗi giờ).
@@ -325,7 +336,12 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | #53 | Tổng quan mới: ô đếm, nhóm có biểu tượng, ô phòng tô màu, nút Không đến ✅ |
 | #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ |
 | #50 | Quản trị viên: Hôm nay và bảng phòng chỉ gồm homestay mình là thành viên ✅ |
-| #61 | Trả phòng làm trống các đêm còn lại; Nhận phòng sớm; thanh Đã trả phòng trên lịch ✅ (sau khi merge) |
+| #61 | Trả phòng làm trống các đêm còn lại; Nhận phòng sớm; thanh Đã trả phòng trên lịch ✅ |
+| #63 | Đồng bộ OTA không xoá khách đang ở (nhãn "OTA đã huỷ"); khách quá hạn vẫn giữ phòng ✅ (sau khi merge) |
+| #64 | Khách tới sau nửa đêm check-in được tới 06:00; check-in không bị chặn vì trùng lịch ✅ (sau khi merge) |
+| #65 | Hoàn tác check-in / check-out trong ngày (chủ) ✅ (sau khi merge) |
+| #66 | Đổi phòng cho khách đang ở ✅ (sau khi merge) |
+| #67 | Nhập số khách khi check-in; nhắc khai báo lưu trú ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
