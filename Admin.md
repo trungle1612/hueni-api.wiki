@@ -163,7 +163,14 @@ Mỗi đặt phòng là một **thanh** kéo dài từ ngày nhận phòng tới
 | Vàng, viền nét đứt | **Giữ chỗ** | Sửa / xác nhận / huỷ |
 | Xám, ghi "Airbnb" / "Booking.com" | Đặt phòng từ OTA (đồng bộ iCal) | **Chỉ xem**, không sửa được |
 | Đỏ nhạt, có **✓** trước tên | **Đã trả phòng** — khách đã đi; các đêm từ ngày trả phòng trở đi đã trống, đặt khách khác được | **Chỉ xem**, không sửa được |
+| Đỏ nhạt viền đỏ, ghi "… · quá hạn" | **Quá hạn chưa trả phòng** — khách đã qua ngày trả mà chưa Check-out; thanh kéo dài tới hôm nay vì phòng vẫn có khách | Sửa / Check-out |
 | Viền đỏ, phòng có ⚠ | **Trùng lịch** | — |
+
+Khách **trả phòng hôm nay** mà chưa Check-out không có thanh ở cột hôm nay (đêm nay vẫn đặt khách mới được); dưới tên phòng có dòng **"Trả: Anh Nam"**.
+
+| Quá hạn và trả hôm nay |
+|---|
+| ![Lịch: quá hạn, trả hôm nay](images/calendar-overdue-phone.png) |
 
 Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống thì tên OTA. Đặt phòng **đã huỷ** không hiện trên lịch.
 
@@ -342,6 +349,7 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 | #65 | Hoàn tác check-in / check-out trong ngày (chủ) ✅ (sau khi merge) |
 | #66 | Đổi phòng cho khách đang ở ✅ (sau khi merge) |
 | #67 | Nhập số khách khi check-in; nhắc khai báo lưu trú ✅ (sau khi merge) |
+| #73 | Lịch phòng: hiện khách quá hạn và khách trả hôm nay ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
