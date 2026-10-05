@@ -367,13 +367,13 @@ Menu **Báo cáo** (chỉ chủ và quản trị viên; nhân viên không thấ
 | #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ |
 | #50 | Quản trị viên: Hôm nay và bảng phòng chỉ gồm homestay mình là thành viên ✅ |
 | #61 | Trả phòng làm trống các đêm còn lại; Nhận phòng sớm; thanh Đã trả phòng trên lịch ✅ |
-| #63 | Đồng bộ OTA không xoá khách đang ở (nhãn "OTA đã huỷ"); khách quá hạn vẫn giữ phòng ✅ (sau khi merge) |
+| #63 | Đồng bộ OTA không xoá khách đang ở (nhãn "OTA đã huỷ"); khách quá hạn vẫn giữ phòng ✅ |
 | #64 | Khách tới sau nửa đêm check-in được tới 06:00; check-in không bị chặn vì trùng lịch ✅ |
 | #65 | Hoàn tác check-in / check-out trong ngày (chủ) ✅ (sau khi merge) |
 | #66 | Đổi phòng cho khách đang ở ✅ (sau khi merge) |
 | #67 | Nhập số khách khi check-in; nhắc khai báo lưu trú ✅ (sau khi merge) |
 | #73 | Lịch phòng: hiện khách quá hạn và khách trả hôm nay ✅ (sau khi merge) |
-| #77 | Báo cáo tháng cho chủ: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán ✅ (sau khi merge) |
+| #77 | Báo cáo tháng cho chủ: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán ✅ |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật
