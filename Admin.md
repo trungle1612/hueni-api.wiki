@@ -266,7 +266,7 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 
 Khối **Hôm nay** ở đầu Tổng quan là danh sách việc trong ngày, gộp mọi homestay của bạn (ai có từ 2 homestay sẽ thấy tên homestay trên từng dòng). Không có việc gì thì khối này ẩn.
 
-**Quản trị viên** thấy mọi homestay trong danh sách bên dưới, nhưng **Hôm nay** và bảng phòng chỉ gồm homestay mình là **thành viên** (Chủ / Nhân viên) — không phải việc của mọi homestay. Không là thành viên ở đâu → không có Hôm nay, không có bảng phòng. Quản trị viên vẫn nhận / trả phòng được ở mọi homestay từ trang homestay (để sửa nhầm, giúp chủ nhà qua điện thoại); mọi thao tác đều ghi vào **Hoạt động** ([mục 6h](#6h-hoạt-động-ai-đổi-gì)).
+**Quản trị viên** thấy mọi homestay trong danh sách bên dưới, nhưng **Hôm nay** và bảng phòng chỉ gồm homestay mình là **thành viên** (Chủ / Nhân viên) — không phải việc của mọi homestay. Không là thành viên ở đâu → không có Hôm nay, không có bảng phòng. Ở homestay không là thành viên, quản trị viên **không** nhận / trả phòng hay làm việc lễ tân nào (xem cuối mục này); muốn giúp chủ nhà thì thêm mình làm thành viên.
 
 Các nhóm xếp theo nhịp một ngày:
 
