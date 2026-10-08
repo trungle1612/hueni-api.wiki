@@ -368,7 +368,7 @@ Menu **Báo cáo** (chỉ chủ và quản trị viên; nhân viên không thấ
 | #53 | Tổng quan mới: ô đếm, nhóm có biểu tượng, ô phòng tô màu, nút Không đến ✅ |
 | #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ |
 | #50 | Quản trị viên: Hôm nay và bảng phòng chỉ gồm homestay mình là thành viên ✅ |
-| #83 | Việc lễ tân chỉ dành cho thành viên homestay; quản trị viên không là thành viên thì không check-in / check-out được ✅ (sau khi merge) |
+| #83 | Việc lễ tân chỉ dành cho thành viên homestay; quản trị viên không là thành viên thì không check-in / check-out được ✅ |
 | #61 | Trả phòng làm trống các đêm còn lại; Nhận phòng sớm; thanh Đã trả phòng trên lịch ✅ |
 | #63 | Đồng bộ OTA không xoá khách đang ở (nhãn "OTA đã huỷ"); khách quá hạn vẫn giữ phòng ✅ |
 | #64 | Khách tới sau nửa đêm check-in được tới 06:00; check-in không bị chặn vì trùng lịch ✅ |
