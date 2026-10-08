@@ -1,6 +1,6 @@
 # Trang quản trị (Admin)
 
-Trang quản trị là nơi **chủ homestay** và **quản trị viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA. Trang này dùng trên điện thoại là chính.
+Trang quản trị là nơi **chủ homestay** và **nhân viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA; **quản trị viên** quản lý tài khoản. Trang này dùng trên điện thoại là chính.
 
 > Trạng thái: **mọi trang quản trị đã xong** (#17, #18, #20–#23, #44). Mới: nhận/trả phòng, dọn phòng, bảng phòng (#47, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)); nhật ký hoạt động — ai đổi gì (#46, xem [mục 6h](#6h-hoạt-động-ai-đổi-gì)); báo cáo tháng cho chủ (#77, xem [mục 6i](#6i-báo-cáo)). Tiếp theo: đăng nhập bằng Zalo (xem [mục 7](#7-lộ-trình)).
 
@@ -59,8 +59,10 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 
 | Vai trò tài khoản | Tên hiển thị | Quyền |
 |---|---|---|
-| `admin` | Quản trị viên | Thấy và quản lý **mọi** homestay; có thêm mục **Người dùng**. Riêng **việc lễ tân** (check-in, check-out, không đến, đổi phòng, đã khai báo, dọn xong, hoàn tác) chỉ làm được ở homestay mình là **thành viên**, theo vai trò ở đó; **Hôm nay** và **bảng phòng** cũng chỉ gồm các homestay đó (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)) |
+| `admin` | Quản trị viên | Quản lý **tài khoản**: có thêm mục **Người dùng** (tạo tài khoản, gán người vào **mọi** homestay). **Không** xem hay sửa dữ liệu bên trong homestay (phòng, giá, lịch, đặt phòng, khách, kênh OTA, báo cáo, hoạt động, thành viên) — trừ homestay mình là **thành viên**, theo vai trò ở đó. Tổng quan có danh sách **mọi homestay**: tên, thành viên, số kênh OTA lỗi (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) |
 | `user` | Thành viên | Chỉ thấy homestay mình là thành viên; quyền tuỳ **vai trò tại từng homestay** |
+
+> **Quản trị viên muốn giúp chủ nhà** (thiết lập phòng, sửa nhầm): vào **Người dùng** → sửa tài khoản của mình → chọn **Chủ** hoặc **Nhân viên** ở homestay đó. Chủ nhà thấy quản trị viên trong danh sách **Thành viên**; mọi thay đổi ghi vào **Hoạt động**. Xong việc thì bỏ vai trò đó.
 
 **Tại mỗi homestay**, một thành viên là **Chủ** hoặc **Nhân viên** (bảng `place_memberships`). Một người có thể là chủ ở homestay này và nhân viên ở homestay khác; một homestay có thể có nhiều chủ và nhiều nhân viên.
 
@@ -97,7 +99,7 @@ Tài khoản quản trị viên đầu tiên (khi database còn trống) tạo t
 User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", password: "mật-khẩu-tạm-đủ-dài")
 ```
 
-**Dữ liệu mẫu trên máy dev:** `bin/rails db:seed` tạo 3 homestay có phòng, đặt phòng, kênh OTA (dữ liệu bịa) và 3 tài khoản, mật khẩu `password123`: `0900 000 001` (quản trị viên), `0900 000 002` (chủ 3 homestay), `0900 000 003` (nhân viên ở homestay đầu tiên). Chạy lại bao nhiêu lần cũng được; đặt phòng được làm mới quanh ngày hôm nay.
+**Dữ liệu mẫu trên máy dev:** `bin/rails db:seed` tạo 3 homestay có phòng, đặt phòng, kênh OTA (dữ liệu bịa) và 3 tài khoản, mật khẩu `password123`: `0900 000 001` (quản trị viên, không là thành viên homestay nào), `0900 000 002` (chủ 3 homestay), `0900 000 003` (nhân viên ở homestay đầu tiên). Chạy lại bao nhiêu lần cũng được; đặt phòng được làm mới quanh ngày hôm nay.
 
 ## 6. Menu
 
@@ -106,7 +108,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Tổng quan | Đã có: việc **Hôm nay** (trả phòng, cần dọn, sắp đến, đang ở, giữ chỗ), bảng phòng của từng homestay, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
 | Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
-| Báo cáo | Đã có: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán, lượt đặt theo tháng (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) và quản trị viên |
+| Báo cáo | Đã có: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán, lượt đặt theo tháng (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
 | Người dùng | Đã có: tạo tài khoản, gán homestay, link đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
 
 
@@ -116,7 +118,15 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 |---|---|---|
 | ![Tổng quan](images/today-phone.png) | ![Trang homestay](images/place-phone.png) | ![Sửa phòng](images/room-form-phone.png) |
 
-**Tổng quan** — trên cùng là 4 ô đếm: **Sắp đến · Đang ở · Trả phòng · Cần dọn** (mờ khi bằng 0). Tiếp theo là khối **Hôm nay** (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Bên dưới, mỗi homestay một thẻ; bấm tên homestay để mở trang homestay. Nhãn **Chủ / Nhân viên** chỉ hiện khi bạn thuộc từ 2 homestay:
+**Tổng quan** — trên cùng là 4 ô đếm: **Sắp đến · Đang ở · Trả phòng · Cần dọn** (mờ khi bằng 0). Tiếp theo là khối **Hôm nay** (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Bên dưới, mỗi homestay một thẻ; bấm tên homestay để mở trang homestay. Nhãn **Chủ / Nhân viên** chỉ hiện khi bạn thuộc từ 2 homestay.
+
+**Quản trị viên** còn có danh sách **Homestay** cuối trang: **mọi** homestay với tên, thành viên (Chủ / Nhân viên) và **"Kênh OTA lỗi: N"** nếu đồng bộ đang lỗi — để biết cần gọi ai. Không có số phòng trống, giá hay khách; tên chỉ bấm được ở homestay mình là thành viên.
+
+| Tổng quan của quản trị viên |
+|---|
+| ![Quản trị viên: danh sách homestay](images/admin-accounts-phone.png) |
+
+Các thẻ homestay:
 - **"Còn X/Y phòng hôm nay"**: X phòng trống / Y phòng đang mở. **"Hết phòng hôm nay"** khi không còn phòng trống. **"Chưa có phòng"** khi homestay chưa có phòng nào đang mở.
 - **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi; bấm để mở **Kênh OTA** (xem [[Calendar Feed|Calendar-Feed]]).
 - **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, vàng Giữ chỗ, xám Đã tắt) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó. Quản trị viên chỉ thấy bảng phòng của homestay mình là thành viên.
@@ -208,7 +218,7 @@ Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng;
 
 ## 6e. Người dùng
 
-Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404).
+Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404). Đây là việc chính của quản trị viên; vai trò tại từng homestay chọn được ở **mọi** homestay, kể cả cho chính mình (để giúp chủ nhà, xem [mục 4](#4-vai-trò)).
 
 | Danh sách | Thêm người dùng | Link đặt mật khẩu | Chủ nhà mở link |
 |---|---|---|---|
@@ -238,7 +248,7 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 |---|---|
 | ![Thành viên](images/members-phone.png) | ![Thêm thành viên](images/member-new-phone.png) |
 
-**Mục Thành viên** ở cuối trang homestay (chỉ chủ và quản trị viên thấy): tên, số điện thoại, nhãn **Chủ** / **Nhân viên**, nút **Sửa**.
+**Mục Thành viên** ở cuối trang homestay (chỉ chủ thấy): tên, số điện thoại, nhãn **Chủ** / **Nhân viên**, nút **Sửa**.
 
 **Thêm thành viên:** tên, số điện thoại, chọn **Chủ** hoặc **Nhân viên** → **Thêm và lấy link**. hueni tạo tài khoản và hiện **link đặt mật khẩu** một lần (giống mục 6e): gửi qua Zalo, người đó tự chọn mật khẩu. Số điện thoại **đã có tài khoản** → *"Số điện thoại này đã được dùng. Nhờ quản trị viên thêm vào homestay."* (không cho biết tài khoản của ai).
 
@@ -266,7 +276,7 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 
 Khối **Hôm nay** ở đầu Tổng quan là danh sách việc trong ngày, gộp mọi homestay của bạn (ai có từ 2 homestay sẽ thấy tên homestay trên từng dòng). Không có việc gì thì khối này ẩn.
 
-**Quản trị viên** thấy mọi homestay trong danh sách bên dưới, nhưng **Hôm nay** và bảng phòng chỉ gồm homestay mình là **thành viên** (Chủ / Nhân viên) — không phải việc của mọi homestay. Không là thành viên ở đâu → không có Hôm nay, không có bảng phòng. Ở homestay không là thành viên, quản trị viên **không** nhận / trả phòng hay làm việc lễ tân nào (xem cuối mục này); muốn giúp chủ nhà thì thêm mình làm thành viên.
+**Quản trị viên** chỉ có Hôm nay và bảng phòng ở homestay mình là **thành viên** (Chủ / Nhân viên), như mọi người. Không là thành viên ở đâu → không có Hôm nay, không có bảng phòng, chỉ có danh sách homestay (mục 6b).
 
 Các nhóm xếp theo nhịp một ngày:
 
@@ -294,7 +304,7 @@ Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, v
 
 **Nhân viên** làm được hết các việc trên (check-in, check-out, không đến, dọn xong, sửa số khách, đổi phòng, đã khai báo), **trừ Hoàn tác** (chỉ chủ).
 
-**Quản trị viên** chỉ làm các việc này ở homestay mình là **thành viên** (nhân viên → như nhân viên, chủ → như chủ). Ở homestay khác, trang homestay và trang sửa đặt phòng **không có nút** Check-in / Check-out / Không đến / Đổi phòng / Đã khai báo / Dọn xong / Hoàn tác (mở link trực tiếp → "Bạn không có quyền"); vẫn sửa / huỷ đặt phòng, phòng, kênh OTA, thành viên được.
+**Quản trị viên** chỉ làm các việc này ở homestay mình là **thành viên** (nhân viên → như nhân viên, chủ → như chủ). Homestay khác thì không mở được (404).
 
 ## 6h. Hoạt động: ai đổi gì
 
@@ -302,7 +312,7 @@ Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, v
 |---|---|---|
 | ![Hoạt động](images/activity-phone.png) | ![Lịch sử đặt phòng](images/booking-history-phone.png) | ![Lịch sử phòng](images/room-history-phone.png) |
 
-Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, hay đồng bộ OTA. Nhân viên không thấy (mở link → "Bạn không có quyền").
+Chủ xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, hay đồng bộ OTA. Nhân viên không thấy (mở link → "Bạn không có quyền").
 
 **Trang Hoạt động:** trang homestay → nút **Hoạt động**. Mới nhất ở trên, nhóm theo ngày (Hôm nay, Hôm qua, Thứ hai 28/09…), 50 dòng một trang, bấm **Xem cũ hơn** để xem tiếp. Mỗi dòng: **biểu tượng màu** theo loại việc · nhãn **Phòng Sen** · **việc** (chữ đậm) · chi tiết; bên dưới là **người làm**, bên phải là **giờ**.
 
@@ -334,7 +344,7 @@ Chủ và quản trị viên xem được **ai đã đổi gì** trong homestay:
 
 ![Báo cáo](images/report-phone.png)
 
-Menu **Báo cáo** (chỉ chủ và quản trị viên; nhân viên không thấy mục này, mở link → "Bạn không có quyền"). Mở homestay đầu tiên mình là chủ; đổi homestay ở ô chọn trên cùng (giữ nguyên tháng). Xem **từng tháng**, bấm **‹ ›** để sang tháng trước / sau. Mỗi ô có **▲▼ so với tháng trước** (xanh = tốt hơn, đỏ = kém hơn; tỉ lệ phần trăm so bằng **điểm**).
+Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link → "Bạn không có quyền"). Mở homestay đầu tiên mình là chủ; đổi homestay ở ô chọn trên cùng (giữ nguyên tháng). Xem **từng tháng**, bấm **‹ ›** để sang tháng trước / sau. Mỗi ô có **▲▼ so với tháng trước** (xanh = tốt hơn, đỏ = kém hơn; tỉ lệ phần trăm so bằng **điểm**).
 
 | Số | Nghĩa |
 |---|---|
@@ -369,6 +379,7 @@ Menu **Báo cáo** (chỉ chủ và quản trị viên; nhân viên không thấ
 | #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ |
 | #50 | Quản trị viên: Hôm nay và bảng phòng chỉ gồm homestay mình là thành viên ✅ |
 | #83 | Việc lễ tân chỉ dành cho thành viên homestay; quản trị viên không là thành viên thì không check-in / check-out được ✅ |
+| #85 | Quản trị viên chỉ quản lý tài khoản; dữ liệu homestay chỉ thành viên xem / sửa ✅ (sau khi merge) |
 | #61 | Trả phòng làm trống các đêm còn lại; Nhận phòng sớm; thanh Đã trả phòng trên lịch ✅ |
 | #63 | Đồng bộ OTA không xoá khách đang ở (nhãn "OTA đã huỷ"); khách quá hạn vẫn giữ phòng ✅ |
 | #64 | Khách tới sau nửa đêm check-in được tới 06:00; check-in không bị chặn vì trùng lịch ✅ |
