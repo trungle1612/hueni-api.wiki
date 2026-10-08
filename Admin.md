@@ -59,7 +59,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 
 | Vai trò tài khoản | Tên hiển thị | Quyền |
 |---|---|---|
-| `admin` | Quản trị viên | Thấy và quản lý **mọi** homestay; có thêm mục **Người dùng**. Riêng **Hôm nay** và **bảng phòng** trên Tổng quan chỉ gồm homestay mình là thành viên (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)) |
+| `admin` | Quản trị viên | Thấy và quản lý **mọi** homestay; có thêm mục **Người dùng**. Riêng **việc lễ tân** (check-in, check-out, không đến, đổi phòng, đã khai báo, dọn xong, hoàn tác) chỉ làm được ở homestay mình là **thành viên**, theo vai trò ở đó; **Hôm nay** và **bảng phòng** cũng chỉ gồm các homestay đó (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)) |
 | `user` | Thành viên | Chỉ thấy homestay mình là thành viên; quyền tuỳ **vai trò tại từng homestay** |
 
 **Tại mỗi homestay**, một thành viên là **Chủ** hoặc **Nhân viên** (bảng `place_memberships`). Một người có thể là chủ ở homestay này và nhân viên ở homestay khác; một homestay có thể có nhiều chủ và nhiều nhân viên.
@@ -294,6 +294,8 @@ Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, v
 
 **Nhân viên** làm được hết các việc trên (check-in, check-out, không đến, dọn xong, sửa số khách, đổi phòng, đã khai báo), **trừ Hoàn tác** (chỉ chủ).
 
+**Quản trị viên** chỉ làm các việc này ở homestay mình là **thành viên** (nhân viên → như nhân viên, chủ → như chủ). Ở homestay khác, trang homestay và trang sửa đặt phòng **không có nút** Check-in / Check-out / Không đến / Đổi phòng / Đã khai báo / Dọn xong / Hoàn tác (mở link trực tiếp → "Bạn không có quyền"); vẫn sửa / huỷ đặt phòng, phòng, kênh OTA, thành viên được.
+
 ## 6h. Hoạt động: ai đổi gì
 
 | Trang Hoạt động | Lịch sử (sửa đặt phòng) | Lịch sử (sửa phòng) |
@@ -366,6 +368,7 @@ Menu **Báo cáo** (chỉ chủ và quản trị viên; nhân viên không thấ
 | #53 | Tổng quan mới: ô đếm, nhóm có biểu tượng, ô phòng tô màu, nút Không đến ✅ |
 | #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ |
 | #50 | Quản trị viên: Hôm nay và bảng phòng chỉ gồm homestay mình là thành viên ✅ |
+| #83 | Việc lễ tân chỉ dành cho thành viên homestay; quản trị viên không là thành viên thì không check-in / check-out được ✅ (sau khi merge) |
 | #61 | Trả phòng làm trống các đêm còn lại; Nhận phòng sớm; thanh Đã trả phòng trên lịch ✅ |
 | #63 | Đồng bộ OTA không xoá khách đang ở (nhãn "OTA đã huỷ"); khách quá hạn vẫn giữ phòng ✅ |
 | #64 | Khách tới sau nửa đêm check-in được tới 06:00; check-in không bị chặn vì trùng lịch ✅ |
