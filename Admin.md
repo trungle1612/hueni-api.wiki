@@ -59,7 +59,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 
 | Vai trò tài khoản | Tên hiển thị | Quyền |
 |---|---|---|
-| `admin` | Quản trị viên | Quản lý **tài khoản**: có thêm mục **Người dùng** (tạo tài khoản, gán người vào **mọi** homestay). **Không** xem hay sửa dữ liệu bên trong homestay (phòng, giá, lịch, đặt phòng, khách, kênh OTA, báo cáo, hoạt động, thành viên) — trừ homestay mình là **thành viên**, theo vai trò ở đó. Tổng quan có danh sách **mọi homestay**: tên, thành viên, số kênh OTA lỗi (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) |
+| `admin` | Quản trị viên | Quản lý **tài khoản**: có thêm mục **Người dùng** và **Đồng bộ** (lịch sử đồng bộ iCal, [mục 6j](#6j-lịch-sử-đồng-bộ)) (tạo tài khoản, gán người vào **mọi** homestay). **Không** xem hay sửa dữ liệu bên trong homestay (phòng, giá, lịch, đặt phòng, khách, kênh OTA, báo cáo, hoạt động, thành viên) — trừ homestay mình là **thành viên**, theo vai trò ở đó. Tổng quan có danh sách **mọi homestay**: tên, thành viên, số kênh OTA lỗi (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) |
 | `user` | Thành viên | Chỉ thấy homestay mình là thành viên; quyền tuỳ **vai trò tại từng homestay** |
 
 > **Quản trị viên muốn giúp chủ nhà** (thiết lập phòng, sửa nhầm): vào **Người dùng** → sửa tài khoản của mình → chọn **Chủ** hoặc **Nhân viên** ở homestay đó. Chủ nhà thấy quản trị viên trong danh sách **Thành viên**; mọi thay đổi ghi vào **Hoạt động**. Xong việc thì bỏ vai trò đó.
@@ -112,6 +112,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Báo cáo | Đã có: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán, lượt đặt theo tháng (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
 | Người dùng | Đã có: tạo tài khoản, gán homestay, link đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
+| Đồng bộ | Đã có: lịch sử từng lần đồng bộ iCal (xem [mục 6j](#6j-lịch-sử-đồng-bộ)) | Chỉ quản trị viên |
 
 
 ## 6b. Tổng quan và quản lý phòng
@@ -363,6 +364,21 @@ Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link
 - Không chia được thì hiện **—** (ví dụ tháng chưa bán đêm nào thì không có ADR).
 - Giới hạn: đổi giá phòng giữa tháng thì cả tháng tính theo giá mới; tắt phòng giữa tháng thì vẫn tính cả tháng; chưa có tiền đã thu / đặt cọc.
 
+## 6j. Lịch sử đồng bộ
+
+![Lịch sử đồng bộ](images/sync-runs-phone.png)
+
+Menu **Đồng bộ** (chỉ **quản trị viên**; người khác mở link → 404). Mỗi lần đồng bộ một kênh OTA là một dòng, mới nhất ở trên, nhóm theo giờ (*Hôm nay · 15:00*), 50 dòng một trang, **Xem cũ hơn** để xem tiếp.
+
+Mỗi dòng: ✓ xanh (thành công) hoặc ⓘ đỏ (lỗi) · **homestay** · kênh (Airbnb / Booking.com / iCal) · **phòng**; bên phải là giờ bắt đầu và thời gian chạy.
+- Thành công: **+N mới**, **N đổi ngày**, **N xoá**, hoặc **Không thay đổi**.
+- Lỗi: nội dung lỗi (ví dụ *RuntimeError: HTTP 404*) — đặt phòng không bị đổi.
+- Nhãn **Đồng bộ ngay** / **Thêm kênh** khi không phải lần tự động mỗi giờ.
+
+Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng cũ hơn mỗi ngày).
+
+Đây là trang vận hành cho quản trị viên nên **có tên phòng** (ngoại lệ nhỏ của mục 4), nhưng **không** có khách, ngày đặt phòng hay link iCal.
+
 ## 7. Lộ trình
 
 | Issue | Nội dung |
@@ -390,6 +406,7 @@ Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link
 | #67 | Nhập số khách khi check-in; nhắc khai báo lưu trú ✅ |
 | #73 | Lịch phòng: hiện khách quá hạn và khách trả hôm nay ✅ |
 | #77 | Báo cáo tháng cho chủ: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán ✅ |
+| #92 | Lịch sử đồng bộ iCal cho quản trị viên ✅ (sau khi merge) |
 | sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
 
 ## 8. Bảo mật

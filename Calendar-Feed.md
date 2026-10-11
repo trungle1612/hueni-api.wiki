@@ -141,6 +141,8 @@ Chạy tay trong console:
 CalendarFeed.find(1).sync   # => true nếu thành công, false nếu lỗi (xem last_error)
 ```
 
+Mỗi lần đồng bộ (mỗi giờ, "Đồng bộ ngay", thêm kênh — thành công hay lỗi) ghi một dòng vào bảng `sync_runs`: thời gian, kết quả, số đặt phòng mới / đổi ngày / xoá. Quản trị viên xem ở menu **Đồng bộ** ([[Trang quản trị|Admin]] mục 6j); giữ 30 ngày.
+
 ## 8. Giới hạn đã biết
 
 - **Trễ tối đa ~1 giờ**: booking mới trên OTA chỉ xuất hiện sau lần đồng bộ kế tiếp. Mọi công cụ dùng iCal đều vậy.
