@@ -27,8 +27,8 @@ Mã nguồn chính:
 
 ![Tổng quan trên máy tính](images/admin-desktop.png)
 
-- **Điện thoại:** thanh trên cùng có chữ "hueni" và ảnh đại diện (chữ cái đầu của tên). Chạm vào ảnh đại diện → tên, vai trò, nút **Đăng xuất**. Menu chính là **thanh tab dưới đáy**, giống app điện thoại.
-- **Máy tính** (màn hình rộng ≥ 1024 px): **thanh bên trái** chứa menu; tên, vai trò và nút Đăng xuất ở cuối thanh.
+- **Điện thoại:** thanh trên cùng có chữ "hueni" và ảnh đại diện (chữ cái đầu của tên). Chạm vào ảnh đại diện → tên (quản trị viên thêm chữ "Quản trị viên"), nút **Đăng xuất**. Menu chính là **thanh tab dưới đáy**, giống app điện thoại.
+- **Máy tính** (màn hình rộng ≥ 1024 px): **thanh bên trái** chứa menu; tên (và "Quản trị viên" nếu có) và nút Đăng xuất ở cuối thanh.
 - Cả hai dùng chung **một danh sách menu**, nên luôn giống nhau.
 
 Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Không cần Node.js — daisyUI được lưu sẵn trong repo (`app/assets/tailwind/daisyui.mjs`). Trang quản trị **không** theo thiết kế của hueni.me.
@@ -39,7 +39,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - **Không có trang đăng ký.** Tài khoản do quản trị viên tạo (xem [mục 5](#5-tạo-tài-khoản)).
 - Số điện thoại gõ kiểu nào cũng được: `0912345678`, `0912 345 678`, `0912.345.678`, `+84 912 345 678` đều là cùng một số. hueni lưu dạng **10 chữ số bắt đầu bằng 0** (chỉ nhận số Việt Nam).
 - Sai số điện thoại hoặc mật khẩu → quay lại trang đăng nhập với thông báo **"Số điện thoại hoặc mật khẩu không đúng."**
-- **Chống dò mật khẩu:** tối đa **10 lần thử trong 3 phút** cho mỗi địa chỉ IP; vượt quá → "Thử lại sau ít phút."
+- **Chống dò mật khẩu:** tối đa **10 lần thử trong 3 phút** cho mỗi địa chỉ IP, ở trang đăng nhập và trang **đặt mật khẩu** từ link; vượt quá → "Thử lại sau ít phút."
 - Mở một trang quản trị khi chưa đăng nhập → chuyển tới trang đăng nhập; đăng nhập xong sẽ **quay lại đúng trang vừa mở**.
 - Mật khẩu tối thiểu **8 ký tự**, lưu dạng mã hoá (bcrypt) — không ai đọc được mật khẩu gốc.
 
@@ -226,7 +226,7 @@ Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404
 |---|---|---|---|
 | ![Người dùng](images/users-phone.png) | ![Thêm người dùng](images/user-new-phone.png) | ![Link đặt mật khẩu](images/user-link-phone.png) | ![Đặt mật khẩu](images/password-setup-phone.png) |
 
-**Danh sách:** tên, vai trò, số điện thoại và homestay kèm vai trò, ví dụ *"tomo homestay (Chủ), Hiu Hill (Nhân viên)"*. Chủ homestay chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì.
+**Danh sách:** tên, vai trò (**Quản trị viên** / **Thành viên**), số điện thoại và homestay kèm vai trò, ví dụ *"tomo homestay (Chủ), Hiu Hill (Nhân viên)"* — với quản trị viên cũng vậy. Thành viên chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì. Quản trị viên không là thành viên ở đâu thì không có dòng này (bình thường).
 
 **Thêm người dùng:** nhập tên, **số điện thoại** (dùng để đăng nhập), vai trò tài khoản, và chọn **vai trò tại từng homestay** (— / Chủ / Nhân viên) → **Tạo tài khoản**. Quản trị viên **không đặt mật khẩu** và không bao giờ biết mật khẩu của người khác. Thay vào đó:
 
