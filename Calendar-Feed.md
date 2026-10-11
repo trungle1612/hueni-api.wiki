@@ -33,6 +33,8 @@ Bảng `calendar_feeds`:
 | `last_synced_at` | Lần đồng bộ thành công gần nhất |
 | `last_error`, `last_error_at` | Lỗi gần nhất (nếu có) và thời điểm xảy ra |
 
+Booking iCal có thêm cột `removed_from_feed_at`: thời điểm OTA bỏ một booking **đã check-in** khỏi feed (xem bước 3).
+
 Mỗi booking iCal được nhận diện bằng cặp **(`calendar_feed_id`, `uid`)** — `uid` là mã sự kiện do OTA cấp. Cặp này là duy nhất trong database.
 
 Xoá một feed sẽ xoá luôn các booking lấy từ feed đó.
@@ -95,12 +97,14 @@ Với mỗi sự kiện:
 1. Với mỗi sự kiện: tìm booking theo (`feed`, `uid`).
    - Chưa có → **tạo mới**.
    - Có rồi → **cập nhật ngày** (khách đổi ngày trên OTA).
-2. Booking của feed này mà `uid` **không còn trong feed** và `end_date > hôm nay` → **xoá** (khách đã huỷ).
+2. Booking của feed này mà `uid` **không còn trong feed** và `end_date > hôm nay` (khách đã huỷ):
+   - khách **chưa check-in** → **xoá**;
+   - khách **đã check-in** → **không xoá**, ghi `removed_from_feed_at` (nhãn **"OTA đã huỷ"**, ghi vào Hoạt động) để chủ nhà xử lý. Feed có lại `uid` đó → xoá `removed_from_feed_at`.
    Booking đã kết thúc (kể cả trả phòng hôm nay) được giữ lại làm lịch sử.
 3. Ghi `last_synced_at = bây giờ`, xoá `last_error`.
 4. Xoá cache vacancy (`Vacancy.bust`) để `/v1/vacancy` tính lại ngay.
 
-**Lịch rỗng hợp lệ** (OTA trả về `VCALENDAR` không có sự kiện nào) được coi là thành công → xoá hết booking tương lai của feed đó. Đây là trường hợp bình thường khi chủ nhà không còn khách nào trên OTA.
+**Lịch rỗng hợp lệ** (OTA trả về `VCALENDAR` không có sự kiện nào) được coi là thành công → xoá hết booking tương lai **chưa check-in** của feed đó. Đây là trường hợp bình thường khi chủ nhà không còn khách nào trên OTA.
 
 ## 5. Xử lý lỗi
 
@@ -128,7 +132,7 @@ Lỗi hiện trên trang quản trị: thẻ **"Lỗi đồng bộ (n)"** ở T�
 - `SyncCalendarFeedJob.perform_later(feed.id)` — đồng bộ một feed. Nếu feed đã bị xoá thì job bỏ qua.
 - **Tự động mỗi giờ** (chỉ trên production): Solid Queue chạy `SyncCalendarFeedsJob` theo lịch trong [`config/recurring.yml`](https://github.com/trungle1612/hueni-api/blob/main/config/recurring.yml). Job này xếp hàng **một `SyncCalendarFeedJob` cho mỗi feed**, nên một feed chậm hoặc lỗi không làm chậm các feed khác. Môi trường development / test không tự đồng bộ, để máy dev không gọi tới OTA thật.
 - **Thêm kênh** trong trang Sửa phòng: lưu xong là **đồng bộ ngay** (trong cùng request) để chủ nhà biết link có dùng được không.
-- **Nút "Đồng bộ ngay"** trong trang Sửa phòng: đồng bộ ngay trong request rồi báo kết quả. Mỗi feed **tối đa 1 lần / phút**, tính từ lần đồng bộ gần nhất (thành công hay lỗi, kể cả lần tự động mỗi giờ).
+- **Nút "Đồng bộ ngay"** trong menu **Kênh OTA** (chủ và nhân viên) và trang Sửa phòng (chỉ chủ): đồng bộ ngay trong request rồi báo kết quả. Mỗi feed **tối đa 1 lần / phút**, tính từ lần đồng bộ gần nhất (thành công hay lỗi, kể cả lần tự động mỗi giờ).
 - Thêm / xoá / đồng bộ kênh: xem [[Trang quản trị|Admin]] mục 6d.
 
 Chạy tay trong console:
@@ -140,7 +144,7 @@ CalendarFeed.find(1).sync   # => true nếu thành công, false nếu lỗi (xem
 ## 8. Giới hạn đã biết
 
 - **Trễ tối đa ~1 giờ**: booking mới trên OTA chỉ xuất hiện sau lần đồng bộ kế tiếp. Mọi công cụ dùng iCal đều vậy.
-- **Một chiều**: hold / booking nhập tay trên hueni chưa được đẩy sang OTA → OTA vẫn có thể bán trùng. Sẽ giải quyết bằng feed iCal xuất ra (#31).
+- **Một chiều**: hold / booking nhập tay trên hueni chưa được đẩy sang OTA → OTA vẫn có thể bán trùng. Sẽ giải quyết bằng feed iCal xuất ra (#31, **chưa làm**).
 - **Xung đột**: booking iCal không thể bị từ chối (OTA đã bán). Nếu trùng ngày với hold / booking tay, lịch quản trị đánh dấu xung đột (xem [[Trang quản trị|Admin]] mục 6c).
 - **"Đồng bộ ngay" chạy trong request**: link OTA chậm có thể làm trang chờ tới ~15 giây mỗi lần kết nối. Bấm hai lần thật nhanh (trước khi lần đầu xong) vẫn có thể đồng bộ hai lần — vô hại, chỉ tốn một request.
 - Link feed lưu dạng chữ thường trong database (chưa mã hoá). Cần mã hoá nếu file database hoặc bản backup được chia sẻ.

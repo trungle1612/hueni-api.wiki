@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **nhân viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA; **quản trị viên** quản lý tài khoản. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **mọi trang quản trị đã xong** (#17, #18, #20–#23, #44). Mới: nhận/trả phòng, dọn phòng, bảng phòng (#47, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)); nhật ký hoạt động — ai đổi gì (#46, xem [mục 6h](#6h-hoạt-động-ai-đổi-gì)); báo cáo tháng cho chủ (#77, xem [mục 6i](#6i-báo-cáo)). Tiếp theo: đăng nhập bằng Zalo (xem [mục 7](#7-lộ-trình)).
+> Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Tiếp theo: đăng nhập bằng Zalo.
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -70,6 +70,8 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 |---|---|---|
 | Tổng quan, Lịch phòng | ✅ | ✅ |
 | Đặt / sửa / huỷ đặt phòng, xem SĐT và ghi chú của khách | ✅ | ✅ |
+| Lễ tân: Check-in / Check-out, Không đến, Đổi phòng, Đã khai báo, Dọn xong | ✅ | ✅ |
+| **Hoàn tác** Check-in / Check-out (trong ngày) | ✅ | ❌ |
 | Phòng: thêm, sửa, giá, bật/tắt | ✅ | ❌ chỉ xem, **không thấy giá** |
 | Kênh OTA: thêm, xoá | ✅ | ❌ |
 | Kênh OTA: **Đồng bộ ngay** | ✅ | ✅ (trong trang Kênh OTA) |
@@ -101,7 +103,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 
 **Dữ liệu mẫu trên máy dev:** `bin/rails db:seed` tạo 3 homestay có phòng, đặt phòng, kênh OTA (dữ liệu bịa) và 3 tài khoản, mật khẩu `password123`: `0900 000 001` (quản trị viên, không là thành viên homestay nào), `0900 000 002` (chủ 3 homestay), `0900 000 003` (nhân viên ở homestay đầu tiên). Chạy lại bao nhiêu lần cũng được; đặt phòng được làm mới quanh ngày hôm nay.
 
-## 6. Menu
+## 6a. Menu
 
 | Mục | Trạng thái | Ai thấy |
 |---|---|---|
@@ -379,7 +381,7 @@ Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link
 | #55 | Trang homestay mới: dải màu trạng thái, phòng tắt xuống cuối, nút giống Tổng quan ✅ |
 | #50 | Quản trị viên: Hôm nay và bảng phòng chỉ gồm homestay mình là thành viên ✅ |
 | #83 | Việc lễ tân chỉ dành cho thành viên homestay; quản trị viên không là thành viên thì không check-in / check-out được ✅ |
-| #85 | Quản trị viên chỉ quản lý tài khoản; dữ liệu homestay chỉ thành viên xem / sửa ✅ (sau khi merge) |
+| #85 | Quản trị viên chỉ quản lý tài khoản; dữ liệu homestay chỉ thành viên xem / sửa ✅ |
 | #61 | Trả phòng làm trống các đêm còn lại; Nhận phòng sớm; thanh Đã trả phòng trên lịch ✅ |
 | #63 | Đồng bộ OTA không xoá khách đang ở (nhãn "OTA đã huỷ"); khách quá hạn vẫn giữ phòng ✅ |
 | #64 | Khách tới sau nửa đêm check-in được tới 06:00; check-in không bị chặn vì trùng lịch ✅ |
@@ -395,7 +397,7 @@ Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link
 - **Mọi trang đều yêu cầu đăng nhập**, trừ trang đăng nhập, API công khai `/v1/vacancy` và `/up` (kiểm tra máy chủ).
 - Cookie phiên được ký (không giả mạo được); đăng nhập luôn tạo phiên mới.
 - Nút Đăng xuất gửi kèm mã chống giả mạo (CSRF).
-- Khi triển khai (#8–#10) cần bật HTTPS cho cookie (`force_ssl`) và cấu hình để ứng dụng thấy đúng IP người dùng sau nginx, để giới hạn đăng nhập hoạt động theo từng người.
+- **Chưa triển khai** (#8–#10 còn mở). Khi triển khai cần bật HTTPS cho cookie (`force_ssl`) và cấu hình để ứng dụng thấy đúng IP người dùng sau nginx, để giới hạn đăng nhập hoạt động theo từng người.
 
 ## 9. Chạy trên máy dev
 
