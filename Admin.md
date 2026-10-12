@@ -407,7 +407,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #73 | Lịch phòng: hiện khách quá hạn và khách trả hôm nay ✅ |
 | #77 | Báo cáo tháng cho chủ: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán ✅ |
 | #92 | Lịch sử đồng bộ iCal cho quản trị viên ✅ |
-| #97 | Đăng nhập bằng Zalo: liên kết qua link đặt mật khẩu hoặc khi đang đăng nhập; mật khẩu vẫn dùng được |
+| #97 | Đăng nhập bằng Zalo (chủ nhà, nhân viên chỉ dùng Zalo; quản trị viên vẫn dùng mật khẩu) |
 
 ## 8. Bảo mật
 
