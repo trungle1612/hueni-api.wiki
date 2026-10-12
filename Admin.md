@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **nhân viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA; **quản trị viên** quản lý tài khoản. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Tiếp theo: đăng nhập bằng Zalo.
+> Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Tiếp theo: đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)).
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -43,7 +43,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - Mở một trang quản trị khi chưa đăng nhập → chuyển tới trang đăng nhập; đăng nhập xong sẽ **quay lại đúng trang vừa mở**.
 - Mật khẩu tối thiểu **8 ký tự**, lưu dạng mã hoá (bcrypt) — không ai đọc được mật khẩu gốc.
 
-**Quên mật khẩu:** trang đăng nhập ghi *"Quên mật khẩu? Liên hệ quản trị viên để đặt lại."* Quản trị viên bấm **Tạo link đặt lại mật khẩu** trong trang Người dùng và gửi link qua Zalo (xem [mục 6e](#6e-người-dùng)). Chưa có email — sau này đăng nhập bằng Zalo.
+**Quên mật khẩu:** trang đăng nhập ghi *"Quên mật khẩu? Liên hệ quản trị viên để đặt lại."* Quản trị viên bấm **Tạo link đặt lại mật khẩu** trong trang Người dùng và gửi link qua Zalo (xem [mục 6e](#6e-người-dùng)). Chưa có email — sắp có đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)).
 
 ## 3. Phiên đăng nhập
 
@@ -407,7 +407,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #73 | Lịch phòng: hiện khách quá hạn và khách trả hôm nay ✅ |
 | #77 | Báo cáo tháng cho chủ: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán ✅ |
 | #92 | Lịch sử đồng bộ iCal cho quản trị viên ✅ |
-| sau này | Đăng nhập bằng Zalo (thay cho mật khẩu do quản trị viên tạo) |
+| #97 | Đăng nhập bằng Zalo: liên kết qua link đặt mật khẩu hoặc khi đang đăng nhập; mật khẩu vẫn dùng được |
 
 ## 8. Bảo mật
 
