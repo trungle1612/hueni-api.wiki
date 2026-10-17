@@ -43,7 +43,8 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - **Chủ homestay và nhân viên chỉ đăng nhập bằng Zalo** (#97): nút xanh **Đăng nhập bằng Zalo** tại `/session/new` → đồng ý trên Zalo → vào trang quản trị. Không có mật khẩu.
 - **Quản trị viên** đăng nhập bằng **số điện thoại + mật khẩu**: bấm dòng nhỏ **"Quản trị viên đăng nhập bằng mật khẩu"** dưới nút Zalo để mở form. Quản trị viên cũng có thể liên kết Zalo (từ trang của mình trong Người dùng).
 - Chủ nhà / nhân viên nhập đúng số và mật khẩu vẫn **bị từ chối** với cùng thông báo **"Số điện thoại hoặc mật khẩu không đúng."** (không để lộ tài khoản là quản trị viên hay không).
-- **Không có trang đăng ký.** Tài khoản do quản trị viên hoặc chủ homestay tạo (xem [mục 5](#5-tạo-tài-khoản)). Zalo chỉ đăng nhập vào **tài khoản đã liên kết**: Zalo chưa liên kết → *"Tài khoản Zalo này chưa được liên kết. Liên hệ quản trị viên."*, không tạo tài khoản nào.
+- **Chủ homestay tự đăng ký** (#103): nút viền **Đăng ký làm chủ homestay bằng Zalo** dưới dòng *"Chưa có tài khoản?"* — cùng luồng Zalo. Zalo chưa liên kết với tài khoản nào (kể cả bấm nút xanh) → trang **Đăng ký làm chủ homestay** (`/dang-ky`), xem [Yêu cầu đăng ký](#yêu-cầu-đăng-ký). Người đã có tài khoản bấm nút đăng ký → đăng nhập luôn, kèm *"Bạn đã có tài khoản."* Zalo đăng nhập **không bao giờ tự tạo tài khoản**: quản trị viên gọi xác nhận rồi mới duyệt.
+- Nhân viên **không đăng ký**: chủ homestay thêm họ ở mục **Thành viên**.
 - **Tự liên kết theo số điện thoại** (#98, khi app Zalo được duyệt quyền `phone`): lần đầu bấm **Đăng nhập bằng Zalo**, nếu số điện thoại của tài khoản Zalo trùng số của một chủ nhà / nhân viên **chưa liên kết Zalo** → hueni liên kết và đăng nhập luôn, không cần link. Không áp dụng cho quản trị viên; Zalo dùng số khác thì vẫn dùng link bên dưới.
 - **Liên kết Zalo** bằng tay:
   1. Mở **link liên kết** quản trị viên / chủ nhà gửi qua Zalo → trang **Liên kết Zalo** → bấm **Liên kết Zalo** → đăng nhập luôn. Link dùng một lần.
@@ -106,7 +107,7 @@ Vai trò hiện bằng nhãn **"Chủ"** / **"Nhân viên"** trên thẻ homesta
 
 ## 5. Tạo tài khoản
 
-Quản trị viên tạo tài khoản trong trang **Người dùng** (xem [mục 6e](#6e-người-dùng)); chủ homestay thêm người ở mục **Thành viên** (mục 6f). Không có trang đăng ký.
+Quản trị viên tạo tài khoản trong trang **Người dùng** (xem [mục 6e](#6e-người-dùng)); chủ homestay thêm người ở mục **Thành viên** (mục 6f). Chủ homestay mới cũng có thể **tự đăng ký bằng Zalo**, quản trị viên duyệt sau khi gọi xác nhận ([Yêu cầu đăng ký](#yêu-cầu-đăng-ký)).
 
 Tài khoản quản trị viên đầu tiên (khi database còn trống) tạo trong Rails console:
 
@@ -256,7 +257,31 @@ Tài khoản **quản trị viên** nhận **link đặt mật khẩu** thay vì
 
 **Tạo link liên kết Zalo** (thành viên) / **Tạo link đặt lại mật khẩu** (quản trị viên), có hỏi lại — dùng khi đổi tài khoản Zalo, mất điện thoại hoặc quên / lộ mật khẩu: **huỷ liên kết Zalo**, mật khẩu cũ và mọi link cũ **hết dùng được ngay**, người đó bị **đăng xuất khỏi mọi thiết bị**, và hueni hiện link mới như trên. Không có nút này cho tài khoản của chính bạn. Liên kết / huỷ liên kết Zalo **không** ghi vào nhật ký Hoạt động.
 
-**Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), quản trị viên tự đổi mật khẩu khi đang đăng nhập, gửi link tự động qua Zalo OA, đăng ký tài khoản bằng Zalo.
+**Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), quản trị viên tự đổi mật khẩu khi đang đăng nhập, gửi link tự động qua Zalo OA.
+
+### Yêu cầu đăng ký
+
+| Trang đăng ký | Đã gửi | Người dùng: yêu cầu chờ duyệt | Trang yêu cầu |
+|---|---|---|---|
+| ![Đăng ký](images/register-phone.png) | ![Đã gửi](images/register-sent-phone.png) | ![Yêu cầu đăng ký](images/users-requests-phone.png) | ![Trang yêu cầu](images/registration-request-phone.png) |
+
+**Người đăng ký** (chủ homestay, sau khi đăng nhập Zalo, phiên đăng ký giữ **30 phút**):
+
+- Điền **Tên** (lấy sẵn từ Zalo), **Số điện thoại** (hueni sẽ gọi số này), **Tên homestay** (gõ để chọn gợi ý từ hueni; không có thì gõ đầy đủ) và **Link Google Maps** (nếu có, chỉ nhận `http(s)://`) → **Gửi đăng ký**.
+- Sau đó trang hiện *"Đã gửi. hueni sẽ gọi cho bạn ở số … trong 1–2 ngày để xác nhận."* và nhãn **Đang chờ duyệt**. Mỗi tài khoản Zalo chỉ có **một** yêu cầu đang chờ; mở lại trang thì thấy trạng thái, không gửi trùng.
+- Bị từ chối → *"Yêu cầu chưa được duyệt."*, gửi lại được. Được duyệt → trang chuyển về đăng nhập: chỉ cần bấm **Đăng nhập bằng Zalo**.
+- Số điện thoại đã có tài khoản → *"Số điện thoại này đã có tài khoản. Liên hệ quản trị viên."* Dòng **Cần giúp?** có số hueni để gọi / nhắn Zalo. **Thoát** xoá phiên đăng ký.
+- Tối đa **10 lần gửi trong 3 phút** cho mỗi IP.
+
+**Quản trị viên:**
+
+- Có yêu cầu mới → tin nhắn vào **kênh Telegram** của hueni (tên + homestay + link tới trang yêu cầu; **không** có số điện thoại hay Zalo id). Menu hiện **Người dùng (2)**, **Tổng quan** có khung *"2 yêu cầu đăng ký chờ duyệt"*.
+- **Người dùng** có mục **Yêu cầu đăng ký** ở trên cùng (ẩn khi không có); yêu cầu đã xử lý nằm trong **Yêu cầu đăng ký đã xử lý** (ai duyệt / từ chối, ngày nào). Không xoá yêu cầu nào.
+- **Trang yêu cầu:** tên, tên Zalo, số điện thoại (nhãn **chưa xác minh**), giờ gửi; homestay kèm **SĐT homestay trên hueni** (chạm để gọi) và **Chưa có chủ** / **Đã có chủ: …**; homestay chưa có trên hueni → tên người đăng ký gõ, link Google Maps và ô **Chọn homestay**. **Ghi chú** chỉ quản trị viên thấy. **Lưu** giữ homestay đã chọn và ghi chú.
+- **Gọi trước khi duyệt** (liên quan tiền): gọi số homestay trên hueni để chắc người này là chủ. Đánh dấu **Tôi đã gọi xác nhận** → **Tạo tài khoản**: hueni tạo tài khoản **đã liên kết Zalo** của người đó (không mật khẩu, không cần gửi link) và cho làm **Chủ** homestay đã chọn. Chưa chọn homestay → **Tạo tài khoản (chưa có homestay)**; gán homestay sau ở trang người dùng khi homestay đã có trên hueni. Xong → mở trang của người dùng mới; hãy **báo họ** (gọi / Zalo) bấm **Đăng nhập bằng Zalo**.
+- Homestay **đã có chủ** → không có nút tạo tài khoản, chỉ **Từ chối**, kèm nhắc *"Hướng dẫn người này nhờ chủ hiện tại thêm ở mục Thành viên."* hueni **không bao giờ** cho người thứ hai làm chủ qua đăng ký.
+- Lúc bấm, hueni kiểm tra lại: số điện thoại hay Zalo đã thuộc tài khoản khác, homestay vừa có chủ, yêu cầu đã được xử lý → báo lỗi, **không tạo gì**. Zalo của yêu cầu đã liên kết tài khoản khác → trang báo và chỉ còn **Từ chối**.
+- **Từ chối** (có hỏi lại): yêu cầu được giữ lại làm lịch sử.
 
 ## 6f. Thành viên
 
