@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **nhân viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA; **quản trị viên** quản lý tài khoản. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)): chờ merge.
+> Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)) đã chạy; tự liên kết theo số điện thoại ([#98](https://github.com/trungle1612/hueni-api/issues/98)) chờ merge và chờ Zalo duyệt quyền `phone`.
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -44,7 +44,8 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - **Quản trị viên** đăng nhập bằng **số điện thoại + mật khẩu**: bấm dòng nhỏ **"Quản trị viên đăng nhập bằng mật khẩu"** dưới nút Zalo để mở form. Quản trị viên cũng có thể liên kết Zalo (từ trang của mình trong Người dùng).
 - Chủ nhà / nhân viên nhập đúng số và mật khẩu vẫn **bị từ chối** với cùng thông báo **"Số điện thoại hoặc mật khẩu không đúng."** (không để lộ tài khoản là quản trị viên hay không).
 - **Không có trang đăng ký.** Tài khoản do quản trị viên hoặc chủ homestay tạo (xem [mục 5](#5-tạo-tài-khoản)). Zalo chỉ đăng nhập vào **tài khoản đã liên kết**: Zalo chưa liên kết → *"Tài khoản Zalo này chưa được liên kết. Liên hệ quản trị viên."*, không tạo tài khoản nào.
-- **Liên kết Zalo** (Zalo không cho biết số điện thoại, nên hueni không tự ghép theo số):
+- **Tự liên kết theo số điện thoại** (#98, khi app Zalo được duyệt quyền `phone`): lần đầu bấm **Đăng nhập bằng Zalo**, nếu số điện thoại của tài khoản Zalo trùng số của một chủ nhà / nhân viên **chưa liên kết Zalo** → hueni liên kết và đăng nhập luôn, không cần link. Không áp dụng cho quản trị viên; Zalo dùng số khác thì vẫn dùng link bên dưới.
+- **Liên kết Zalo** bằng tay:
   1. Mở **link liên kết** quản trị viên / chủ nhà gửi qua Zalo → trang **Liên kết Zalo** → bấm **Liên kết Zalo** → đăng nhập luôn. Link dùng một lần.
   2. Đang đăng nhập (ví dụ đã đăng nhập bằng mật khẩu trước #97): **Tổng quan** có khung cam **Liên kết Zalo** cho tới khi liên kết xong.
 - Một tài khoản Zalo chỉ liên kết được với **một** người dùng; dùng Zalo đã liên kết với người khác → *"Tài khoản Zalo này đã liên kết với người dùng khác."*
@@ -255,7 +256,7 @@ Tài khoản **quản trị viên** nhận **link đặt mật khẩu** thay vì
 
 **Tạo link liên kết Zalo** (thành viên) / **Tạo link đặt lại mật khẩu** (quản trị viên), có hỏi lại — dùng khi đổi tài khoản Zalo, mất điện thoại hoặc quên / lộ mật khẩu: **huỷ liên kết Zalo**, mật khẩu cũ và mọi link cũ **hết dùng được ngay**, người đó bị **đăng xuất khỏi mọi thiết bị**, và hueni hiện link mới như trên. Không có nút này cho tài khoản của chính bạn. Liên kết / huỷ liên kết Zalo **không** ghi vào nhật ký Hoạt động.
 
-**Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), quản trị viên tự đổi mật khẩu khi đang đăng nhập, gửi link tự động qua Zalo OA, tự liên kết theo số điện thoại Zalo ([#98](https://github.com/trungle1612/hueni-api/issues/98)).
+**Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), quản trị viên tự đổi mật khẩu khi đang đăng nhập, gửi link tự động qua Zalo OA, đăng ký tài khoản bằng Zalo.
 
 ## 6f. Thành viên
 
@@ -421,8 +422,8 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #73 | Lịch phòng: hiện khách quá hạn và khách trả hôm nay ✅ |
 | #77 | Báo cáo tháng cho chủ: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán ✅ |
 | #92 | Lịch sử đồng bộ iCal cho quản trị viên ✅ |
-| #97 | Đăng nhập bằng Zalo (chủ nhà, nhân viên chỉ dùng Zalo; quản trị viên vẫn dùng mật khẩu) ✅ (sau khi merge) |
-| #98 | Tự liên kết Zalo theo số điện thoại (cần quyền `phone` của Zalo) |
+| #97 | Đăng nhập bằng Zalo (chủ nhà, nhân viên chỉ dùng Zalo; quản trị viên vẫn dùng mật khẩu) ✅ |
+| #98 | Tự liên kết Zalo theo số điện thoại (cần quyền `phone` của Zalo) ✅ (sau khi merge) |
 
 ## 8. Bảo mật
 
