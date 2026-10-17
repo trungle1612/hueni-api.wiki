@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **nhân viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA; **quản trị viên** quản lý tài khoản. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)) đã chạy; tự liên kết theo số điện thoại ([#98](https://github.com/trungle1612/hueni-api/issues/98)) chờ merge và chờ Zalo duyệt quyền `phone`.
+> Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)) đã chạy; tự liên kết theo số điện thoại ([#98](https://github.com/trungle1612/hueni-api/issues/98)) đã có, hoạt động khi Zalo duyệt quyền `phone`.
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -423,7 +423,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #77 | Báo cáo tháng cho chủ: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán ✅ |
 | #92 | Lịch sử đồng bộ iCal cho quản trị viên ✅ |
 | #97 | Đăng nhập bằng Zalo (chủ nhà, nhân viên chỉ dùng Zalo; quản trị viên vẫn dùng mật khẩu) ✅ |
-| #98 | Tự liên kết Zalo theo số điện thoại (cần quyền `phone` của Zalo) ✅ (sau khi merge) |
+| #98 | Tự liên kết Zalo theo số điện thoại (cần quyền `phone` của Zalo) ✅ |
 
 ## 8. Bảo mật
 
