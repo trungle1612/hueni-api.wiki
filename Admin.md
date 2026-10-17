@@ -2,7 +2,7 @@
 
 Trang quản trị là nơi **chủ homestay** và **nhân viên** đăng nhập để quản lý phòng, lịch đặt phòng và kênh OTA; **quản trị viên** quản lý tài khoản. Trang này dùng trên điện thoại là chính.
 
-> Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Tiếp theo: đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)).
+> Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)): chờ merge.
 
 Mã nguồn chính:
 - [`app/controllers/concerns/authentication.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/concerns/authentication.rb) — kiểm tra đăng nhập cho mọi trang
@@ -12,7 +12,8 @@ Mã nguồn chính:
 - [`app/helpers/application_helper.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/helpers/application_helper.rb) — danh sách mục menu
 - [`app/controllers/admin/members_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/members_controller.rb) — thành viên của homestay
 - [`app/controllers/admin/users_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/users_controller.rb) — người dùng
-- [`app/controllers/password_setups_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/password_setups_controller.rb) — trang đặt mật khẩu từ link
+- [`app/controllers/zalo_sessions_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/zalo_sessions_controller.rb), [`config/initializers/omniauth.rb`](https://github.com/trungle1612/hueni-api/blob/main/config/initializers/omniauth.rb) — đăng nhập / liên kết Zalo
+- [`app/controllers/password_setups_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/password_setups_controller.rb) — trang mở từ link (liên kết Zalo, hoặc đặt mật khẩu cho quản trị viên)
 - [`app/controllers/admin/calendar_feeds_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendar_feeds_controller.rb) — kênh OTA
 - [`app/controllers/admin/calendars_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/calendars_controller.rb), [`app/controllers/admin/bookings_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/bookings_controller.rb) — lịch phòng, đặt phòng
 - [`app/controllers/admin/activities_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/admin/activities_controller.rb), [`app/helpers/admin/activity_helper.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/helpers/admin/activity_helper.rb) — nhật ký hoạt động
@@ -35,15 +36,26 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 
 ## 2. Đăng nhập
 
-- Đăng nhập bằng **số điện thoại + mật khẩu** tại `/session/new`.
-- **Không có trang đăng ký.** Tài khoản do quản trị viên tạo (xem [mục 5](#5-tạo-tài-khoản)).
-- Số điện thoại gõ kiểu nào cũng được: `0912345678`, `0912 345 678`, `0912.345.678`, `+84 912 345 678` đều là cùng một số. hueni lưu dạng **10 chữ số bắt đầu bằng 0** (chỉ nhận số Việt Nam).
-- Sai số điện thoại hoặc mật khẩu → quay lại trang đăng nhập với thông báo **"Số điện thoại hoặc mật khẩu không đúng."**
-- **Chống dò mật khẩu:** tối đa **10 lần thử trong 3 phút** cho mỗi địa chỉ IP, ở trang đăng nhập và trang **đặt mật khẩu** từ link; vượt quá → "Thử lại sau ít phút."
-- Mở một trang quản trị khi chưa đăng nhập → chuyển tới trang đăng nhập; đăng nhập xong sẽ **quay lại đúng trang vừa mở**.
-- Mật khẩu tối thiểu **8 ký tự**, lưu dạng mã hoá (bcrypt) — không ai đọc được mật khẩu gốc.
+| Trang đăng nhập | Liên kết Zalo từ link | Liên kết khi đang đăng nhập |
+|---|---|---|
+| ![Đăng nhập](images/login-phone.png) | ![Liên kết Zalo](images/zalo-link-phone.png) | ![Liên kết Zalo trên Tổng quan](images/link-zalo-phone.png) |
 
-**Quên mật khẩu:** trang đăng nhập ghi *"Quên mật khẩu? Liên hệ quản trị viên để đặt lại."* Quản trị viên bấm **Tạo link đặt lại mật khẩu** trong trang Người dùng và gửi link qua Zalo (xem [mục 6e](#6e-người-dùng)). Chưa có email — sắp có đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)).
+- **Chủ homestay và nhân viên chỉ đăng nhập bằng Zalo** (#97): nút xanh **Đăng nhập bằng Zalo** tại `/session/new` → đồng ý trên Zalo → vào trang quản trị. Không có mật khẩu.
+- **Quản trị viên** đăng nhập bằng **số điện thoại + mật khẩu**: bấm dòng nhỏ **"Quản trị viên đăng nhập bằng mật khẩu"** dưới nút Zalo để mở form. Quản trị viên cũng có thể liên kết Zalo (từ trang của mình trong Người dùng).
+- Chủ nhà / nhân viên nhập đúng số và mật khẩu vẫn **bị từ chối** với cùng thông báo **"Số điện thoại hoặc mật khẩu không đúng."** (không để lộ tài khoản là quản trị viên hay không).
+- **Không có trang đăng ký.** Tài khoản do quản trị viên hoặc chủ homestay tạo (xem [mục 5](#5-tạo-tài-khoản)). Zalo chỉ đăng nhập vào **tài khoản đã liên kết**: Zalo chưa liên kết → *"Tài khoản Zalo này chưa được liên kết. Liên hệ quản trị viên."*, không tạo tài khoản nào.
+- **Liên kết Zalo** (Zalo không cho biết số điện thoại, nên hueni không tự ghép theo số):
+  1. Mở **link liên kết** quản trị viên / chủ nhà gửi qua Zalo → trang **Liên kết Zalo** → bấm **Liên kết Zalo** → đăng nhập luôn. Link dùng một lần.
+  2. Đang đăng nhập (ví dụ đã đăng nhập bằng mật khẩu trước #97): **Tổng quan** có khung cam **Liên kết Zalo** cho tới khi liên kết xong.
+- Một tài khoản Zalo chỉ liên kết được với **một** người dùng; dùng Zalo đã liên kết với người khác → *"Tài khoản Zalo này đã liên kết với người dùng khác."*
+- Số điện thoại gõ kiểu nào cũng được: `0912345678`, `0912 345 678`, `0912.345.678`, `+84 912 345 678` đều là cùng một số. hueni lưu dạng **10 chữ số bắt đầu bằng 0** (chỉ nhận số Việt Nam).
+- **Chống dò:** tối đa **10 lần thử trong 3 phút** cho mỗi địa chỉ IP, ở đăng nhập mật khẩu, đăng nhập Zalo và trang **đặt mật khẩu** từ link; vượt quá → "Thử lại sau ít phút."
+- Mở một trang quản trị khi chưa đăng nhập → chuyển tới trang đăng nhập; đăng nhập xong sẽ **quay lại đúng trang vừa mở**.
+- Mật khẩu (quản trị viên) tối thiểu **8 ký tự**, lưu dạng mã hoá (bcrypt) — không ai đọc được mật khẩu gốc.
+
+**Đổi Zalo, mất điện thoại, quên mật khẩu:** nhờ quản trị viên (mục 6e) hoặc chủ homestay (mục 6f) bấm **Tạo link liên kết Zalo** (quản trị viên: **Tạo link đặt lại mật khẩu**) và gửi link mới.
+
+**Sau khi triển khai #97:** chủ nhà / nhân viên **đang đăng nhập** liên kết Zalo từ khung trên Tổng quan; ai đã đăng xuất cần link mới.
 
 ## 3. Phiên đăng nhập
 
@@ -51,7 +63,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - Phiên **không tự hết hạn** — chủ nhà mở điện thoại là dùng được ngay, không phải đăng nhập lại.
 - **Đăng xuất** chỉ kết thúc phiên của **thiết bị đang dùng**; các thiết bị khác vẫn đăng nhập.
 - Xoá tài khoản → mọi phiên của tài khoản đó mất hiệu lực ngay.
-- Mất điện thoại: quản trị viên bấm **Tạo link đặt lại mật khẩu** cho tài khoản đó → mọi thiết bị bị đăng xuất, mật khẩu cũ hết dùng được.
+- Mất điện thoại: quản trị viên hoặc chủ homestay bấm **Tạo link liên kết Zalo** cho tài khoản đó → mọi thiết bị bị đăng xuất, liên kết Zalo cũ và mật khẩu cũ hết dùng được.
 
 ## 4. Vai trò
 
@@ -75,7 +87,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 | Phòng: thêm, sửa, giá, bật/tắt | ✅ | ❌ chỉ xem, **không thấy giá** |
 | Kênh OTA: thêm, xoá | ✅ | ❌ |
 | Kênh OTA: **Đồng bộ ngay** | ✅ | ✅ (trong trang Kênh OTA) |
-| Thành viên: thêm, đổi vai trò, xoá, link đặt mật khẩu | ✅ | ❌ |
+| Thành viên: thêm, đổi vai trò, xoá, link liên kết Zalo | ✅ | ❌ |
 | Hoạt động, Lịch sử (ai đổi gì) | ✅ | ❌ |
 | Báo cáo (công suất, doanh thu ước tính) | ✅ | ❌ không thấy mục trong menu |
 
@@ -93,7 +105,7 @@ Vai trò hiện bằng nhãn **"Chủ"** / **"Nhân viên"** trên thẻ homesta
 
 ## 5. Tạo tài khoản
 
-Quản trị viên tạo tài khoản trong trang **Người dùng** (xem [mục 6e](#6e-người-dùng)). Không có trang đăng ký.
+Quản trị viên tạo tài khoản trong trang **Người dùng** (xem [mục 6e](#6e-người-dùng)); chủ homestay thêm người ở mục **Thành viên** (mục 6f). Không có trang đăng ký.
 
 Tài khoản quản trị viên đầu tiên (khi database còn trống) tạo trong Rails console:
 
@@ -101,7 +113,7 @@ Tài khoản quản trị viên đầu tiên (khi database còn trống) tạo t
 User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", password: "mật-khẩu-tạm-đủ-dài")
 ```
 
-**Dữ liệu mẫu trên máy dev:** `bin/rails db:seed` tạo 3 homestay có phòng, đặt phòng, kênh OTA (dữ liệu bịa) và 3 tài khoản, mật khẩu `password123`: `0900 000 001` (quản trị viên, không là thành viên homestay nào), `0900 000 002` (chủ 3 homestay), `0900 000 003` (nhân viên ở homestay đầu tiên). Chạy lại bao nhiêu lần cũng được; đặt phòng được làm mới quanh ngày hôm nay.
+**Dữ liệu mẫu trên máy dev:** `bin/rails db:seed` tạo 3 homestay có phòng, đặt phòng, kênh OTA (dữ liệu bịa) và 3 tài khoản: `0900 000 001` / `password123` (quản trị viên, không là thành viên homestay nào), Chị Hoa (chủ 3 homestay) và Em Hằng (nhân viên ở homestay đầu tiên). Trên máy dev **không cần app Zalo thật**: cạnh nút Zalo có ô chọn "Zalo của Chị Hoa / Em Hằng / Zalo mới (chưa liên kết)". Chạy lại bao nhiêu lần cũng được; đặt phòng được làm mới quanh ngày hôm nay.
 
 ## 6a. Menu
 
@@ -111,7 +123,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Báo cáo | Đã có: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán, lượt đặt theo tháng (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
-| Người dùng | Đã có: tạo tài khoản, gán homestay, link đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
+| Người dùng | Đã có: tạo tài khoản, gán homestay, link liên kết Zalo / đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
 | Đồng bộ | Đã có: lịch sử từng lần đồng bộ iCal (xem [mục 6j](#6j-lịch-sử-đồng-bộ)) | Chỉ quản trị viên |
 
 
@@ -223,25 +235,27 @@ Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng;
 
 Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404). Đây là việc chính của quản trị viên; vai trò tại từng homestay chọn được ở **mọi** homestay, kể cả cho chính mình (để giúp chủ nhà, xem [mục 4](#4-vai-trò)).
 
-| Danh sách | Thêm người dùng | Link đặt mật khẩu | Chủ nhà mở link |
-|---|---|---|---|
-| ![Người dùng](images/users-phone.png) | ![Thêm người dùng](images/user-new-phone.png) | ![Link đặt mật khẩu](images/user-link-phone.png) | ![Đặt mật khẩu](images/password-setup-phone.png) |
+| Danh sách | Thêm người dùng | Link liên kết Zalo | Chủ nhà mở link | Quản trị viên mở link |
+|---|---|---|---|---|
+| ![Người dùng](images/users-phone.png) | ![Thêm người dùng](images/user-new-phone.png) | ![Link liên kết Zalo](images/user-link-phone.png) | ![Liên kết Zalo](images/zalo-link-phone.png) | ![Đặt mật khẩu](images/password-setup-phone.png) |
 
-**Danh sách:** tên, vai trò (**Quản trị viên** / **Thành viên**), số điện thoại và homestay kèm vai trò, ví dụ *"tomo homestay (Chủ), Hiu Hill (Nhân viên)"* — với quản trị viên cũng vậy. Thành viên chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì. Quản trị viên không là thành viên ở đâu thì không có dòng này (bình thường).
+**Danh sách:** tên, vai trò (**Quản trị viên** / **Thành viên**), số điện thoại, nhãn **Zalo** (đã liên kết) hoặc **Chưa liên kết Zalo** (màu cam, chỉ với thành viên — họ chưa đăng nhập được) và homestay kèm vai trò, ví dụ *"tomo homestay (Chủ), Hiu Hill (Nhân viên)"* — với quản trị viên cũng vậy. Thành viên chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì. Quản trị viên không là thành viên ở đâu thì không có dòng này (bình thường).
 
 **Thêm người dùng:** nhập tên, **số điện thoại** (dùng để đăng nhập), vai trò tài khoản, và chọn **vai trò tại từng homestay** (— / Chủ / Nhân viên) → **Tạo tài khoản**. Quản trị viên **không đặt mật khẩu** và không bao giờ biết mật khẩu của người khác. Thay vào đó:
 
-1. hueni hiện một **link đặt mật khẩu** (`…/dat-mat-khau/…`) trong khung xanh, **chỉ một lần**. Chạm để chọn, sao chép, gửi qua **Zalo**.
-2. Chủ nhà chạm vào link → trang **Đặt mật khẩu** (thấy tên và số điện thoại của mình) → nhập mật khẩu tự chọn hai lần (ít nhất 8 ký tự) → **Lưu mật khẩu** → **đăng nhập luôn**. Điện thoại sẽ hỏi lưu mật khẩu.
-3. Lần sau đăng nhập bằng số điện thoại + mật khẩu đó. Thường chỉ cần một lần trên mỗi thiết bị — phiên đăng nhập không tự hết hạn.
+1. hueni hiện một **link liên kết Zalo** (`…/dat-mat-khau/…`) trong khung xanh, **chỉ một lần**. Chạm để chọn, sao chép, gửi qua **Zalo**.
+2. Chủ nhà chạm vào link trên điện thoại có Zalo → trang **Liên kết Zalo** (thấy tên mình, không có ô mật khẩu) → **Liên kết Zalo** → đồng ý trên Zalo → **đăng nhập luôn**.
+3. Lần sau bấm **Đăng nhập bằng Zalo**. Thường chỉ cần một lần trên mỗi thiết bị — phiên đăng nhập không tự hết hạn.
 
-**Link an toàn hơn gửi mật khẩu:** link chỉ dùng được **một lần** (đặt xong là hết hiệu lực) và **hết hạn sau 7 ngày**. Tin nhắn Zalo bị lộ sau đó cũng vô dụng. Link hết hạn / đã dùng → trang báo *"Link đã hết hạn hoặc đã được dùng"*, nhờ quản trị viên gửi link mới. Quên chép link → bấm **Tạo link đặt lại mật khẩu**.
+Tài khoản **quản trị viên** nhận **link đặt mật khẩu** thay vì link Zalo: mở link → trang **Đặt mật khẩu** → nhập mật khẩu hai lần (ít nhất 8 ký tự) → đăng nhập luôn.
 
-**Sửa:** chạm vào một người để đổi tên, số điện thoại, vai trò, vai trò tại từng homestay. Bỏ người chủ cuối cùng của một homestay → báo lỗi, không lưu gì. Quản trị viên **không đổi được vai trò của chính mình** (tránh tự khoá mình khỏi trang này).
+**Link an toàn:** link chỉ dùng được **một lần** (liên kết / đặt xong là hết hiệu lực) và **hết hạn sau 7 ngày**. Tin nhắn Zalo bị lộ sau đó cũng vô dụng. Link hết hạn / đã dùng → trang báo *"Link đã hết hạn hoặc đã được dùng"*, nhờ gửi link mới. Quên chép link → bấm **Tạo link liên kết Zalo**.
 
-**Tạo link đặt lại mật khẩu** (có hỏi lại) — dùng khi chủ nhà quên mật khẩu, mất điện thoại hoặc lộ mật khẩu: mật khẩu cũ và mọi link cũ **hết dùng được ngay**, người đó bị **đăng xuất khỏi mọi thiết bị**, và hueni hiện link mới như trên. Không có nút này cho tài khoản của chính bạn.
+**Sửa:** chạm vào một người để đổi tên, số điện thoại, vai trò, vai trò tại từng homestay. Bỏ người chủ cuối cùng của một homestay → báo lỗi, không lưu gì. Quản trị viên **không đổi được vai trò của chính mình** (tránh tự khoá mình khỏi trang này). Hạ một quản trị viên chưa liên kết Zalo xuống **Thành viên** → form nhắc gửi thêm **link liên kết Zalo** (thành viên không đăng nhập bằng mật khẩu được). Trang của chính bạn có khung **Liên kết Zalo** nếu bạn chưa liên kết.
 
-**Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), người dùng tự đổi mật khẩu khi đang đăng nhập, gửi link tự động qua Zalo.
+**Tạo link liên kết Zalo** (thành viên) / **Tạo link đặt lại mật khẩu** (quản trị viên), có hỏi lại — dùng khi đổi tài khoản Zalo, mất điện thoại hoặc quên / lộ mật khẩu: **huỷ liên kết Zalo**, mật khẩu cũ và mọi link cũ **hết dùng được ngay**, người đó bị **đăng xuất khỏi mọi thiết bị**, và hueni hiện link mới như trên. Không có nút này cho tài khoản của chính bạn. Liên kết / huỷ liên kết Zalo **không** ghi vào nhật ký Hoạt động.
+
+**Chưa có:** xoá tài khoản (tạm dùng console: `User.find_by!(phone_number: "0912345678").destroy`), quản trị viên tự đổi mật khẩu khi đang đăng nhập, gửi link tự động qua Zalo OA, tự liên kết theo số điện thoại Zalo ([#98](https://github.com/trungle1612/hueni-api/issues/98)).
 
 ## 6f. Thành viên
 
@@ -251,14 +265,14 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 |---|---|
 | ![Thành viên](images/members-phone.png) | ![Thêm thành viên](images/member-new-phone.png) |
 
-**Mục Thành viên** ở cuối trang homestay (chỉ chủ thấy): tên, số điện thoại, nhãn **Chủ** / **Nhân viên**, nút **Sửa**.
+**Mục Thành viên** ở cuối trang homestay (chỉ chủ thấy): tên, số điện thoại, nhãn **Zalo** / **Chưa liên kết Zalo**, nhãn **Chủ** / **Nhân viên**, nút **Sửa**.
 
-**Thêm thành viên:** tên, số điện thoại, chọn **Chủ** hoặc **Nhân viên** → **Thêm và lấy link**. hueni tạo tài khoản và hiện **link đặt mật khẩu** một lần (giống mục 6e): gửi qua Zalo, người đó tự chọn mật khẩu. Số điện thoại **đã có tài khoản** → *"Số điện thoại này đã được dùng. Nhờ quản trị viên thêm vào homestay."* (không cho biết tài khoản của ai).
+**Thêm thành viên:** tên, số điện thoại, chọn **Chủ** hoặc **Nhân viên** → **Thêm và lấy link**. hueni tạo tài khoản và hiện **link liên kết Zalo** một lần (giống mục 6e): gửi qua Zalo, người đó mở link, liên kết Zalo và đăng nhập. Số điện thoại **đã có tài khoản** → *"Số điện thoại này đã được dùng. Nhờ quản trị viên thêm vào homestay."* (không cho biết tài khoản của ai).
 
 **Sửa một thành viên:**
 - **Đổi vai trò** Chủ ↔ Nhân viên.
 - **Xoá khỏi homestay** (có hỏi lại): người đó mất quyền với homestay này, **tài khoản vẫn giữ**.
-- **Tạo link đặt lại mật khẩu**: chỉ hiện với người **chỉ thuộc các homestay bạn là chủ** — không thể đặt lại mật khẩu cho người còn làm ở homestay của chủ khác, cho quản trị viên, hay cho chính mình.
+- **Tạo link liên kết Zalo** (đổi Zalo, mất điện thoại): huỷ liên kết Zalo cũ, đăng xuất khỏi mọi thiết bị, hiện link mới. Chỉ hiện với người **chỉ thuộc các homestay bạn là chủ** — không làm được cho người còn làm ở homestay của chủ khác, cho quản trị viên, hay cho chính mình.
 - Bạn có thể tự hạ mình xuống nhân viên hoặc rời homestay, **nếu còn một chủ khác**.
 
 **Chưa có:** chủ sửa tên / số điện thoại của thành viên (nhờ quản trị viên), thêm một tài khoản đã có vào homestay (nhờ quản trị viên), "ai đặt" trên đặt phòng, "Tài khoản của tôi".
@@ -407,13 +421,15 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #73 | Lịch phòng: hiện khách quá hạn và khách trả hôm nay ✅ |
 | #77 | Báo cáo tháng cho chủ: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán ✅ |
 | #92 | Lịch sử đồng bộ iCal cho quản trị viên ✅ |
-| #97 | Đăng nhập bằng Zalo (chủ nhà, nhân viên chỉ dùng Zalo; quản trị viên vẫn dùng mật khẩu) |
+| #97 | Đăng nhập bằng Zalo (chủ nhà, nhân viên chỉ dùng Zalo; quản trị viên vẫn dùng mật khẩu) ✅ (sau khi merge) |
+| #98 | Tự liên kết Zalo theo số điện thoại (cần quyền `phone` của Zalo) |
 
 ## 8. Bảo mật
 
 - **Mọi trang đều yêu cầu đăng nhập**, trừ trang đăng nhập, API công khai `/v1/vacancy` và `/up` (kiểm tra máy chủ).
 - Cookie phiên được ký (không giả mạo được); đăng nhập luôn tạo phiên mới.
-- Nút Đăng xuất gửi kèm mã chống giả mạo (CSRF).
+- Nút Đăng xuất và nút Zalo gửi kèm mã chống giả mạo (CSRF).
+- Zalo: chỉ nhận id Zalo không rỗng, không bao giờ tạo tài khoản; link liên kết đi qua session, không nằm trong URL gửi cho Zalo. App id / secret là biến môi trường `ZALO_APP_ID` / `ZALO_APP_SECRET` (Kamal secrets).
 - **Chưa triển khai** (#8–#10 còn mở). Khi triển khai cần bật HTTPS cho cookie (`force_ssl`) và cấu hình để ứng dụng thấy đúng IP người dùng sau nginx, để giới hạn đăng nhập hoạt động theo từng người.
 
 ## 9. Chạy trên máy dev
