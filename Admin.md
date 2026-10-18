@@ -267,21 +267,25 @@ Tài khoản **quản trị viên** nhận **link đặt mật khẩu** thay vì
 
 **Người đăng ký** (chủ homestay, sau khi đăng nhập Zalo, phiên đăng ký giữ **30 phút**):
 
-- Điền **Tên** (lấy sẵn từ Zalo), **Số điện thoại** (hueni sẽ gọi số này), **Tên homestay** (gõ để chọn gợi ý từ hueni; không có thì gõ đầy đủ) và **Link Google Maps** (nếu có, chỉ nhận `http(s)://`) → **Gửi đăng ký**.
-- Sau đó trang hiện *"Đã gửi. hueni sẽ gọi cho bạn ở số … trong 1–2 ngày để xác nhận."* và nhãn **Đang chờ duyệt**. Mỗi tài khoản Zalo chỉ có **một** yêu cầu đang chờ; mở lại trang thì thấy trạng thái, không gửi trùng.
-- Bị từ chối → *"Yêu cầu chưa được duyệt."*, gửi lại được. Được duyệt → trang chuyển về đăng nhập: chỉ cần bấm **Đăng nhập bằng Zalo**.
-- Số điện thoại đã có tài khoản → *"Số điện thoại này đã có tài khoản. Liên hệ quản trị viên."* Dòng **Cần giúp?** có số hueni để gọi / nhắn Zalo. **Thoát** xoá phiên đăng ký.
+- Điền **Tên** (lấy sẵn từ Zalo), **Số điện thoại** (10 số, chỉ để hueni gọi xác nhận), **Tên homestay** (gõ để chọn gợi ý từ hueni; không có thì gõ đầy đủ) và **Link Google Maps** (không bắt buộc; dán link thiếu `https://` cũng được) → **Gửi đăng ký**. Lỗi hiện ngay dưới ô nhập sai.
+- Sau đó trang **Đã gửi đăng ký**: *"hueni sẽ gọi cho bạn ở số … trong 1–2 ngày để xác nhận."*, nhãn **Đang chờ duyệt**, và *"Bạn có thể đóng trang này."* Gõ sai → **Sai thông tin? Sửa lại** sửa ngay yêu cầu đang chờ (link Telegram của quản trị viên vẫn mở đúng yêu cầu, thấy thông tin mới). Mỗi tài khoản Zalo chỉ có **một** yêu cầu đang chờ.
+- Bị từ chối → *"Yêu cầu trước chưa được duyệt."*, form điền sẵn thông tin đã gửi để gửi lại. Được duyệt → trang chuyển về đăng nhập: chỉ cần bấm **Đăng nhập bằng Zalo**.
+- Số điện thoại đã có tài khoản → *"Số điện thoại này đã có tài khoản. Liên hệ quản trị viên."* **Cần giúp?** có nút **Gọi** và **Nhắn Zalo** cho hueni. **Thoát** xoá phiên đăng ký.
 - Tối đa **10 lần gửi trong 3 phút** cho mỗi IP.
 
 **Quản trị viên:**
 
-- Có yêu cầu mới → tin nhắn vào **kênh Telegram** của hueni (tên + homestay + link tới trang yêu cầu; **không** có số điện thoại hay Zalo id). Menu hiện **Người dùng (2)**, **Tổng quan** có khung *"2 yêu cầu đăng ký chờ duyệt"*.
-- **Người dùng** có mục **Yêu cầu đăng ký** ở trên cùng (ẩn khi không có); yêu cầu đã xử lý nằm trong **Yêu cầu đăng ký đã xử lý** (ai duyệt / từ chối, ngày nào). Không xoá yêu cầu nào.
-- **Trang yêu cầu:** tên, tên Zalo, số điện thoại (nhãn **chưa xác minh**), giờ gửi; homestay kèm **SĐT homestay trên hueni** (chạm để gọi) và **Chưa có chủ** / **Đã có chủ: …**; homestay chưa có trên hueni → tên người đăng ký gõ, link Google Maps và ô **Chọn homestay**. **Ghi chú** chỉ quản trị viên thấy. **Lưu** giữ homestay đã chọn và ghi chú.
-- **Gọi trước khi duyệt** (liên quan tiền): gọi số homestay trên hueni để chắc người này là chủ. Đánh dấu **Tôi đã gọi xác nhận** → **Tạo tài khoản**: hueni tạo tài khoản **đã liên kết Zalo** của người đó (không mật khẩu, không cần gửi link) và cho làm **Chủ** homestay đã chọn. Chưa chọn homestay → **Tạo tài khoản (chưa có homestay)**; gán homestay sau ở trang người dùng khi homestay đã có trên hueni. Xong → mở trang của người dùng mới; hãy **báo họ** (gọi / Zalo) bấm **Đăng nhập bằng Zalo**.
-- Homestay **đã có chủ** → không có nút tạo tài khoản, chỉ **Từ chối**, kèm nhắc *"Hướng dẫn người này nhờ chủ hiện tại thêm ở mục Thành viên."* hueni **không bao giờ** cho người thứ hai làm chủ qua đăng ký.
+- Có yêu cầu mới → tin nhắn vào **kênh Telegram** của hueni (tên + homestay + link tới trang yêu cầu; **không** có số điện thoại hay Zalo id). Menu **Người dùng** có số **2** (ô đỏ), **Tổng quan** có khung *"2 yêu cầu đăng ký chờ duyệt"*.
+- **Người dùng** có mục **Yêu cầu đăng ký** ở trên cùng (ẩn khi không có), mỗi yêu cầu kèm nhãn cảnh báo nếu có: **Đã có chủ**, **Zalo đã có tài khoản**, **Không có SĐT để gọi**; yêu cầu đã xử lý nằm trong **Yêu cầu đăng ký đã xử lý** (ai duyệt / từ chối, ngày nào). Không xoá yêu cầu nào.
+- **Trang yêu cầu** (tiêu đề là tên người đăng ký):
+  - **Bước 1 · Gọi homestay để xác minh:** tên homestay, địa chỉ, **Chưa có chủ** / **Đã có chủ: …** và nút lớn **Gọi 0xxx xxx xxx** — SĐT của homestay **trên hueni**, không phải số người đăng ký gõ. Hỏi chủ nhà người này có phải chủ không. Người đăng ký gõ tên khác → hiện *"Người đăng ký gõ: …"*.
+  - **Người đăng ký:** tên, tên Zalo, **SĐT để báo kết quả** (nhãn **chưa xác minh**), giờ gửi.
+  - **Bước 2 · Quyết định:** **Sửa homestay / ghi chú** (thu gọn) để chọn homestay khác và ghi **Ghi chú** chỉ quản trị viên thấy; **Lưu** giữ lại mà chưa quyết định.
+- **Gọi trước khi duyệt** (liên quan tiền): đánh dấu **Tôi đã gọi 0xxx… và chủ nhà xác nhận** → **Tạo tài khoản chủ <homestay>** (có hỏi lại): hueni tạo tài khoản **đã liên kết Zalo** của người đó (không mật khẩu, không cần gửi link) và cho làm **Chủ** homestay đó. Xong → mở yêu cầu đang chờ tiếp theo (hết thì về **Người dùng**); hãy **báo họ** (gọi / Zalo) bấm **Đăng nhập bằng Zalo**.
+- **Không có số để gọi** (homestay chưa có trên hueni, hoặc chưa có SĐT trên hueni): trang cảnh báo và mở sẵn **Ghi chú**. Chọn đúng homestay nếu có, hoặc xác minh cách khác rồi **ghi cách xác minh vào Ghi chú** — không có ghi chú thì không tạo được tài khoản. Chưa có homestay → **Tạo tài khoản (chưa có homestay)**: tài khoản chưa làm được gì cho đến khi được gán homestay ở trang người dùng.
+- Homestay **đã có chủ** → không có nút tạo tài khoản, chỉ **Từ chối**, kèm tên và số của chủ hiện tại để hướng dẫn người này nhờ họ thêm ở mục **Thành viên**. hueni **không bao giờ** cho người thứ hai làm chủ qua đăng ký.
 - Lúc bấm, hueni kiểm tra lại: số điện thoại hay Zalo đã thuộc tài khoản khác, homestay vừa có chủ, yêu cầu đã được xử lý → báo lỗi, **không tạo gì**. Zalo của yêu cầu đã liên kết tài khoản khác → trang báo và chỉ còn **Từ chối**.
-- **Từ chối** (có hỏi lại): yêu cầu được giữ lại làm lịch sử.
+- **Từ chối** (có hỏi lại): yêu cầu được giữ lại làm lịch sử. Yêu cầu đã xử lý hiện khung **Đã duyệt** / **Đã từ chối** (ai, lúc nào, ghi chú) ở trên cùng.
 
 ## 6f. Thành viên
 
@@ -450,6 +454,8 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #97 | Đăng nhập bằng Zalo (chủ nhà, nhân viên chỉ dùng Zalo; quản trị viên vẫn dùng mật khẩu) ✅ |
 | #98 | Tự liên kết Zalo theo số điện thoại (cần quyền `phone` của Zalo) ✅ |
 | #103 | Chủ homestay tự đăng ký bằng Zalo, quản trị viên gọi xác nhận rồi duyệt ✅ |
+| #105 | Trang đăng ký: lỗi ngay dưới ô, sửa yêu cầu đang chờ, điền lại khi bị từ chối ✅ |
+| #107 | Trang yêu cầu: gọi homestay trước, bắt buộc ghi chú khi không có số để gọi, khung đã duyệt / từ chối ✅ (sau khi merge) |
 
 ## 8. Bảo mật
 
