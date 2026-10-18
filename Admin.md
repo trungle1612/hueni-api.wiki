@@ -215,7 +215,20 @@ Khách **trả phòng hôm nay** mà chưa Check-out không có thanh ở cột 
 
 Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống thì tên OTA. Đặt phòng **đã huỷ** không hiện trên lịch.
 
-**Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng**. Chọn **Giữ chỗ** hoặc **Đã xác nhận**; số khách, tên khách, số điện thoại, ghi chú không bắt buộc. **Số khách** không được vượt số khách tối đa của phòng.
+**Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng** → chọn sẵn **phòng đầu tiên còn trống** đêm đó (homestay chỉ có 1 phòng đang nhận khách thì hiện tên phòng, không cần chọn). Danh sách phòng ghi số khách tối đa, ví dụ *"Limdim · tối đa 4 khách"*.
+
+Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Trạng thái → Ghi chú**. Chỉ phòng và ngày là bắt buộc. Mặc định **Đã xác nhận**; chọn **Giữ chỗ** nếu khách chưa chắc. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
+
+**Dòng kiểm tra** ngay dưới ngày, cập nhật **mỗi khi đổi phòng hoặc ngày, trước khi lưu**:
+- **"✓ Garden còn trống · 2 đêm (01/10–03/10)"** — đặt được;
+- lỗi trùng lịch (như bên dưới), kèm **"Phòng khác còn trống: …"** để chọn phòng khác;
+- **"Ngày trả phòng phải sau ngày nhận phòng (ít nhất 1 đêm)"**. Đổi ngày nhận phòng tới / qua ngày trả phòng thì ngày trả phòng tự dời sang hôm sau.
+
+Trang **Sửa đặt phòng** dùng cùng form: dòng kiểm tra ghi **"✓ Không trùng lịch · N đêm"** (không tính chính đặt phòng này). Số khách quá giới hạn báo **ngay dưới ô Số khách**.
+
+| Trùng lịch, trước khi lưu |
+|---|
+| ![Đặt phòng: trùng lịch](images/booking-new-taken-phone.png) |
 
 **Sửa:** chạm vào thanh → form sửa. Đầu trang có khối nhận/trả phòng: **Check-in** khi khách đến (hoặc **Nhận phòng sớm** trước ngày đến, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)), **Check-out** khi khách đi (kể cả trả phòng sớm), hoặc giờ đã nhận / trả phòng. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang, có hỏi lại; ẩn khi khách đã nhận phòng) chuyển đặt phòng sang **đã huỷ** — không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay.
 
@@ -470,6 +483,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #105 | Trang đăng ký: lỗi ngay dưới ô, sửa yêu cầu đang chờ, điền lại khi bị từ chối ✅ |
 | #107 | Trang yêu cầu: gọi homestay trước, bắt buộc ghi chú khi không có số để gọi, khung đã duyệt / từ chối ✅ |
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
+| #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ (sau khi merge) |
 
 ## 8. Bảo mật
 
