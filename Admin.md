@@ -86,7 +86,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 | Đặt / sửa / huỷ đặt phòng, xem SĐT và ghi chú của khách | ✅ | ✅ |
 | Lễ tân: Check-in / Check-out, Không đến, Đổi phòng, Đã khai báo, Dọn xong | ✅ | ✅ |
 | **Hoàn tác** Check-in / Check-out (trong ngày) | ✅ | ❌ |
-| Phòng: thêm, sửa, giá, bật/tắt | ✅ | ❌ chỉ xem, **không thấy giá** |
+| Phòng (menu **Phòng**): thêm, sửa, giá, nhận khách / tạm ngưng | ✅ | ❌ không có mục Phòng, **không thấy giá** |
 | Kênh OTA: thêm, xoá | ✅ | ❌ |
 | Kênh OTA: **Đồng bộ ngay** | ✅ | ✅ (trong trang Kênh OTA) |
 | Thành viên: thêm, đổi vai trò, xoá, link liên kết Zalo | ✅ | ❌ |
@@ -124,6 +124,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Tổng quan | Đã có: việc **Hôm nay** (trả phòng, cần dọn, sắp đến, đang ở, giữ chỗ), bảng phòng của từng homestay, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
 | Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
+| Phòng | Đã có: danh sách phòng của mọi homestay mình là chủ, thêm / sửa phòng, kênh OTA (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) | Chủ (ít nhất một homestay) |
 | Báo cáo | Đã có: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán, lượt đặt theo tháng (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
 | Người dùng | Đã có: tạo tài khoản, gán homestay, link liên kết Zalo / đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
 | Đồng bộ | Đã có: lịch sử từng lần đồng bộ iCal (xem [mục 6j](#6j-lịch-sử-đồng-bộ)) | Chỉ quản trị viên |
@@ -131,9 +132,9 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 
 ## 6b. Tổng quan và quản lý phòng
 
-| Tổng quan | Trang homestay | Sửa phòng |
-|---|---|---|
-| ![Tổng quan](images/today-phone.png) | ![Trang homestay](images/place-phone.png) | ![Sửa phòng](images/room-form-phone.png) |
+| Tổng quan | Trang homestay | Phòng | Sửa phòng |
+|---|---|---|---|
+| ![Tổng quan](images/today-phone.png) | ![Trang homestay](images/place-phone.png) | ![Phòng](images/rooms-phone.png) | ![Sửa phòng](images/room-form-phone.png) |
 
 **Tổng quan** — trên cùng là 4 ô đếm: **Sắp đến · Đang ở · Trả phòng · Cần dọn** (mờ khi bằng 0). Tiếp theo là khối **Hôm nay** (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Bên dưới, mỗi homestay một thẻ; bấm tên homestay để mở trang homestay. Nhãn **Chủ / Nhân viên** chỉ hiện khi bạn thuộc từ 2 homestay.
 
@@ -146,10 +147,9 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 Các thẻ homestay:
 - **"Còn X/Y phòng hôm nay"**: X phòng trống / Y phòng đang mở. **"Hết phòng hôm nay"** khi không còn phòng trống. **"Chưa có phòng"** khi homestay chưa có phòng nào đang mở.
 - **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi; bấm để mở **Kênh OTA** (xem [[Calendar Feed|Calendar-Feed]]).
-- **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, vàng Giữ chỗ, xám Đã tắt) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó. Quản trị viên chỉ thấy bảng phòng của homestay mình là thành viên.
+- **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, vàng Giữ chỗ, xám Tạm ngưng) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó. Quản trị viên chỉ thấy bảng phòng của homestay mình là thành viên.
 
-**Trang homestay** — trên cùng là nhãn **Còn X/Y phòng hôm nay** và **Lỗi đồng bộ (n)** (bấm → Kênh OTA), rồi các nút **Lịch · Hoạt động · + Thêm phòng**. Bên dưới là danh sách phòng: phòng đang mở trước, phòng đã tắt cuối danh sách (mờ). Mỗi thẻ phòng bắt đầu bằng **dải màu theo trạng thái** (cùng màu với ô phòng ở Tổng quan) và có:
-- số khách tối đa và giá mỗi đêm (giá **chỉ hiện trong trang quản trị**, không lên hueni.me);
+**Trang homestay** là bảng việc hằng ngày — trên cùng là nhãn **Còn X/Y phòng hôm nay** và **Lỗi đồng bộ (n)** (bấm → Kênh OTA), rồi các nút **Lịch · Hoạt động · Phòng** (Hoạt động và Phòng chỉ chủ thấy). Bên dưới là danh sách phòng: phòng nhận khách trước, phòng tạm ngưng cuối danh sách (mờ). Mỗi thẻ phòng bắt đầu bằng **dải màu theo trạng thái** (cùng màu với ô phòng ở Tổng quan) và có:
 - **trạng thái hôm nay** (dùng chung cho bảng phòng ở Tổng quan):
 
 | Trạng thái | Nghĩa |
@@ -159,18 +159,22 @@ Các thẻ homestay:
 | Chờ khách | Có đặt phòng **đã xác nhận** phủ hôm nay nhưng khách **chưa nhận phòng** (thêm "Trễ N ngày" nếu đã qua ngày nhận phòng) |
 | Giữ chỗ | Chỉ có **giữ chỗ** hôm nay |
 | Trống | Không có ai ở / đặt hôm nay (kể cả khách đã trả phòng sớm) |
-| Đã tắt | Phòng đang tắt |
+| Tạm ngưng | Phòng đang tạm ngưng |
 
 > **Lưu ý:** trước #47, "Đang có khách" nghĩa là có đặt phòng đã xác nhận. Giờ phải **bấm Check-in** thì phòng mới thành "Đang có khách" — kể cả khách Airbnb / Booking.com.
 
 - khách hiện tại (tên · số khách, nút 📞 gọi), ngày ở và **"Tiếp theo: …"** cho đặt phòng kế tiếp;
-- nhãn **Trễ N ngày** / **Chưa dọn** và các nút **Dọn xong / Không đến / Check-in / Check-out** ngay trên thẻ phòng (nhân viên cũng dùng được);
-- cuối thẻ: số khách tối đa · giá, **công tắc Mở/Tắt** và nút ✏️ sửa phòng (chỉ chủ);
+- nhãn **Trễ N ngày** / **Chưa dọn** và các nút **Dọn xong / Không đến / Check-in / Check-out** ngay trên thẻ phòng (nhân viên cũng dùng được).
 
-- **công tắc Mở/Tắt**: tắt phòng → không tính vào "Phòng trống" trên hueni.me **ngay lập tức**. Không xoá phòng (để giữ lịch sử đặt phòng).
-- nút **Sửa** và **+ Thêm phòng** mở trang form riêng; nút **Lịch** mở [Lịch phòng](#6c-lịch-phòng) của homestay.
+Trang homestay **không** có giá, số khách tối đa hay nút sửa phòng nữa (#109): thiết lập phòng nằm ở mục **Phòng**.
 
-**Nhập giá**: gõ kiểu Việt Nam đều được — `450000`, `450.000`, `450,000`, `450 000 ₫`. Gõ sai như `450k` hay `-100` sẽ báo lỗi **"Giá mỗi đêm không phải là số"** thay vì lưu sai. Để trống = chưa có giá.
+**Phòng** (menu, chỉ chủ) — mỗi homestay mình là chủ một khối, có nút **+ Thêm phòng**. Mỗi phòng một dòng: **Phòng {tên}**, nhãn **Nhận khách** (xanh) / **Tạm ngưng** (vàng), số khách tối đa · giá mỗi đêm (giá **chỉ hiện trong trang quản trị**, không lên hueni.me) · số kênh OTA, nhãn **Lỗi đồng bộ** nếu có kênh lỗi, và nút **Sửa**. Phòng tạm ngưng xếp cuối. Lưu phòng xong quay về danh sách này. Nhân viên và quản trị viên không là chủ homestay nào mở mục này → **"Bạn không có quyền"** (403).
+
+**Thêm phòng / Sửa phòng** — tiêu đề là **Phòng {tên}**, trên đó ghi homestay; nút ‹ quay về **Phòng**. Thứ tự: **Thông tin phòng** (tên, số khách tối đa, giá, trên hueni.me) → **Kênh OTA** ([mục 6d](#6d-kênh-ota)) → **Lịch sử** (5 thay đổi gần nhất).
+- **Trên hueni.me**: chọn **Nhận khách** (hiện là phòng trống trên hueni.me khi chưa có khách) hoặc **Tạm ngưng** (không hiện trên hueni.me và lịch phòng, ví dụ khi đang sửa chữa). Có hiệu lực **ngay** khi bấm Lưu. Không còn công tắc bấm một chạm trên thẻ phòng.
+- Phòng **không xoá được**, để giữ lịch sử đặt phòng; không cho thuê nữa thì chọn Tạm ngưng.
+
+**Nhập giá**: ô giá hiện sẵn dạng `450.000`; gõ kiểu Việt Nam đều được — `450000`, `450.000`, `450,000`, `450 000 ₫`. Gõ sai như `450k` hay `-100` sẽ báo lỗi **"Giá mỗi đêm không phải là số"** thay vì lưu sai. Để trống = chưa có giá.
 
 Lỗi nhập liệu hiện bằng tiếng Việt, ví dụ **"Tên phòng không thể để trống"**.
 
@@ -225,13 +229,14 @@ Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng;
 
 **Trang Sửa phòng → mục Kênh OTA** — mỗi kênh một thẻ:
 - tên kênh và **tên miền** của link (`www.airbnb.com/…`). Phần còn lại của link **không bao giờ hiện**, vì chứa mã truy cập bí mật;
-- **"Đã đồng bộ 5 phút trước"**, **"Lỗi 2 giờ trước"** (kèm nội dung lỗi và lần thành công cuối) hoặc **"Chưa đồng bộ"**;
-- nút **↻ Đồng bộ ngay**: đồng bộ ngay và báo **"Đã đồng bộ."** hoặc **"Đồng bộ lỗi: …"**. Mỗi kênh **tối đa 1 lần / phút** → **"Vừa đồng bộ, thử lại sau 1 phút."**;
+- **"Đã đồng bộ 5 phút trước"**, **"Lỗi 2 giờ trước"** (kèm lần thành công cuối) hoặc **"Chưa đồng bộ"**;
+- lỗi được ghi bằng lời, nói cần làm gì: **"Link iCal không còn dùng được. Lấy link mới trên Airbnb / Booking.com rồi thêm lại kênh."** (link hết hạn / bị xoá), **"Link này không đọc được thành lịch iCal (.ics). Kiểm tra lại link."**, hoặc **"Không tải được lịch lúc này. hueni tự thử lại mỗi giờ."** Quản trị viên thấy thêm nội dung lỗi gốc (chữ nhỏ) và ở trang [Đồng bộ](#6j-lịch-sử-đồng-bộ);
+- nút **↻ Đồng bộ ngay**: đồng bộ ngay và báo **"Đã đồng bộ."** hoặc **"Đồng bộ lỗi. …"** (cùng câu như trên). Mỗi kênh **tối đa 1 lần / phút** → **"Vừa đồng bộ, thử lại sau 1 phút."**;
 - nút **Xoá** (có hỏi lại): xoá kênh **và mọi đặt phòng lấy từ kênh đó**; phòng trống lại trên hueni.me ngay.
 
 **OTA huỷ khi khách đang ở:** đồng bộ **không bao giờ xoá** đặt phòng OTA đã **check-in**. Nếu Airbnb / Booking.com bỏ đặt phòng đó khỏi lịch trong lúc khách đang ở, hueni giữ nguyên, gắn nhãn đỏ **"OTA đã huỷ"** (lịch: **⚠** trước tên) và ghi vào Hoạt động *"OTA đã huỷ, khách đang ở"* để chủ nhà xử lý. OTA có lại đặt phòng → nhãn tự mất. Đặt phòng OTA chưa check-in thì vẫn bị xoá như trước.
 
-**Thêm kênh:** chọn kênh (Airbnb / Booking.com / iCal khác), dán link `.ics`, bấm **Thêm và đồng bộ** → hueni đồng bộ ngay để biết link dùng được không: **"Đã thêm và đồng bộ."** hoặc **"Đã thêm, nhưng đồng bộ lỗi: …"** (kênh vẫn được lưu, sửa link thì xoá rồi thêm lại). Từ chối: link không phải `http(s)`, trỏ vào mạng nội bộ, hoặc **đã thêm** cho phòng này → **"Link iCal không hợp lệ"** / **"Link iCal đã tồn tại"**.
+**Thêm kênh:** chọn kênh (Airbnb / Booking.com / iCal khác), dán link `.ics`, bấm **Thêm và đồng bộ** → hueni đồng bộ ngay để biết link dùng được không: **"Đã thêm và đồng bộ."** hoặc **"Đã thêm, nhưng đồng bộ lỗi. …"** (kênh vẫn được lưu, sửa link thì xoá rồi thêm lại). Từ chối: link không phải `http(s)`, trỏ vào mạng nội bộ, hoặc **đã thêm** cho phòng này → **"Link iCal không hợp lệ"** / **"Link iCal đã tồn tại"**.
 
 ## 6e. Người dùng
 
@@ -363,7 +368,7 @@ Chủ xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, ha
 
 **Trang Hoạt động:** trang homestay → nút **Hoạt động**. Mới nhất ở trên, nhóm theo ngày (Hôm nay, Hôm qua, Thứ hai 28/09…), 50 dòng một trang, bấm **Xem cũ hơn** để xem tiếp. Mỗi dòng: **biểu tượng màu** theo loại việc · nhãn **Phòng Sen** · **việc** (chữ đậm) · chi tiết; bên dưới là **người làm**, bên phải là **giờ**.
 
-**Lịch sử:** cuối trang **Sửa đặt phòng** (lịch sử của đặt phòng đó) và **Sửa phòng** (20 thay đổi gần nhất của phòng, đặt phòng và kênh OTA của phòng; **Xem tất cả hoạt động ›** mở trang Hoạt động). Ở đây không có nhãn phòng vì đã biết là phòng nào.
+**Lịch sử:** cuối trang **Sửa đặt phòng** (lịch sử của đặt phòng đó) và **Sửa phòng** (5 thay đổi gần nhất của phòng, đặt phòng và kênh OTA của phòng; **Xem tất cả hoạt động ›** mở trang Hoạt động). Ở đây không có nhãn phòng vì đã biết là phòng nào.
 
 **Được ghi lại:**
 
@@ -374,7 +379,7 @@ Chủ xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, ha
 | Check-in / Check-out | **Nhận phòng** · Chị Mai, **Trả phòng** · Khách 04/10–05/10 (đặt phòng không có tên khách thì hiện ngày ở) |
 | Hoàn tác, đổi phòng, khai báo | **Hoàn tác nhận phòng** · Chị Mai, **Hoàn tác trả phòng**, **Đổi phòng** · Chị Mai: Garden → Limdim, **Khai báo lưu trú** · Chị Mai |
 | Dọn phòng | **Dọn xong** |
-| Phòng | **Thêm phòng**, **Sửa phòng** · giá 300.000 ₫ → 350.000 ₫, tối đa 2 → 3 khách, **Tắt phòng** / **Bật phòng** |
+| Phòng | **Thêm phòng**, **Sửa phòng** · giá 300.000 ₫ → 350.000 ₫, tối đa 2 → 3 khách, **Tạm ngưng phòng** / **Nhận khách lại** |
 | Kênh OTA | **Thêm kênh** · Airbnb, **Xoá kênh** · Airbnb |
 | Đồng bộ OTA | **Đặt phòng** · 12/10–14/10, **Đổi ngày** · 12/10–14/10 → 13/10–15/10, **Xoá đặt phòng** — người làm là **Airbnb** / **Booking.com** |
 | OTA huỷ khi khách đang ở | **OTA đã huỷ, khách đang ở** · Khách 04/10–07/10 (đỏ), **OTA có lại đặt phòng** |
@@ -456,6 +461,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #103 | Chủ homestay tự đăng ký bằng Zalo, quản trị viên gọi xác nhận rồi duyệt ✅ |
 | #105 | Trang đăng ký: lỗi ngay dưới ô, sửa yêu cầu đang chờ, điền lại khi bị từ chối ✅ |
 | #107 | Trang yêu cầu: gọi homestay trước, bắt buộc ghi chú khi không có số để gọi, khung đã duyệt / từ chối ✅ |
+| #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang sửa phòng gọn hơn, lỗi đồng bộ bằng lời ✅ (sau khi merge) |
 
 ## 8. Bảo mật
 
