@@ -455,7 +455,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #98 | Tự liên kết Zalo theo số điện thoại (cần quyền `phone` của Zalo) ✅ |
 | #103 | Chủ homestay tự đăng ký bằng Zalo, quản trị viên gọi xác nhận rồi duyệt ✅ |
 | #105 | Trang đăng ký: lỗi ngay dưới ô, sửa yêu cầu đang chờ, điền lại khi bị từ chối ✅ |
-| #107 | Trang yêu cầu: gọi homestay trước, bắt buộc ghi chú khi không có số để gọi, khung đã duyệt / từ chối ✅ (sau khi merge) |
+| #107 | Trang yêu cầu: gọi homestay trước, bắt buộc ghi chú khi không có số để gọi, khung đã duyệt / từ chối ✅ |
 
 ## 8. Bảo mật
 
