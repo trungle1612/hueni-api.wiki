@@ -217,7 +217,7 @@ Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống
 
 **Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng** → chọn sẵn **phòng đầu tiên còn trống** đêm đó (homestay chỉ có 1 phòng đang nhận khách thì hiện tên phòng, không cần chọn). Danh sách phòng ghi số khách tối đa, ví dụ *"Limdim · tối đa 4 khách"*.
 
-Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Trạng thái → Ghi chú**. Chỉ phòng và ngày là bắt buộc. Mặc định **Đã xác nhận**; chọn **Giữ chỗ** nếu khách chưa chắc. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
+Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Trạng thái → Ghi chú**. Chỉ phòng và ngày là bắt buộc. **Số điện thoại** (nếu nhập) phải gọi được: chỉ số, dấu cách và `+ - . ( )`, 8–15 chữ số — số nước ngoài như `+82 10-1234-5678` vẫn được; gõ sai như `09o5…` báo **"Số điện thoại không hợp lệ"** ngay dưới ô. Tên khách tối đa 100 ký tự. Mặc định **Đã xác nhận**; chọn **Giữ chỗ** nếu khách chưa chắc. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
 
 **Dòng kiểm tra** ngay dưới ngày, cập nhật **mỗi khi đổi phòng hoặc ngày, trước khi lưu**:
 - **"✓ Garden còn trống · 2 đêm (01/10–03/10)"** — đặt được;
