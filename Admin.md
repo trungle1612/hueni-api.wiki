@@ -170,11 +170,19 @@ Trang homestay **không** có giá, số khách tối đa hay nút sửa phòng 
 
 **Phòng** (menu, chỉ chủ) — mỗi homestay mình là chủ một khối, có nút **+ Thêm phòng**. Mỗi phòng một dòng: **Phòng {tên}**, nhãn **Nhận khách** (xanh) / **Tạm ngưng** (vàng), số khách tối đa · giá mỗi đêm (giá **chỉ hiện trong trang quản trị**, không lên hueni.me) · số kênh OTA, nhãn **Lỗi đồng bộ** nếu có kênh lỗi, và nút **Sửa**. Phòng tạm ngưng xếp cuối. Lưu phòng xong quay về danh sách này. Nhân viên và quản trị viên không là chủ homestay nào mở mục này → **"Bạn không có quyền"** (403).
 
-**Thêm phòng / Sửa phòng** — tiêu đề là **Phòng {tên}**, trên đó ghi homestay; nút ‹ quay về **Phòng**. Thứ tự: **Thông tin phòng** (tên, số khách tối đa, giá, trên hueni.me) → **Kênh OTA** ([mục 6d](#6d-kênh-ota)) → **Lịch sử** (5 thay đổi gần nhất).
-- **Trên hueni.me**: chọn **Nhận khách** (hiện là phòng trống trên hueni.me khi chưa có khách) hoặc **Tạm ngưng** (không hiện trên hueni.me và lịch phòng, ví dụ khi đang sửa chữa). Có hiệu lực **ngay** khi bấm Lưu. Không còn công tắc bấm một chạm trên thẻ phòng.
+| Thêm phòng | Báo lỗi | Sau khi thêm |
+|---|---|---|
+| ![Thêm phòng](images/room-new-phone.png) | ![Thêm phòng: lỗi](images/room-new-errors-phone.png) | ![Sau khi thêm: Kênh OTA](images/room-added-phone.png) |
+
+**Thêm phòng** — 3 ô: **Tên phòng** (ví dụ 101, Sen, Gia đình; không cần ghi chữ "Phòng", hueni tự thêm), **Số khách tối đa** (sẵn 2, tính cả trẻ em), **Giá mỗi đêm** (không bắt buộc). Phòng mới luôn **Nhận khách**, hiện trên hueni.me ngay sau khi lưu. Bấm **Thêm phòng** → mở trang của phòng đó, cuộn tới **Kênh OTA** với lời nhắc *"Đã thêm Phòng X. Phòng này có trên Airbnb / Booking.com? Dán link lịch bên dưới…"*. **Huỷ** quay về **Phòng**.
+
+**Báo lỗi** — lỗi hiện **ngay dưới ô** sai (viền đỏ), con trỏ nhảy tới ô sai đầu tiên; ô giá giữ nguyên chữ đã gõ để sửa.
+
+**Sửa phòng** — tiêu đề là **Phòng {tên}**, trên đó ghi homestay; nút ‹ quay về **Phòng**. Thứ tự: **Thông tin phòng** (tên, số khách tối đa, giá, trạng thái trên hueni.me) → **Kênh OTA** ([mục 6d](#6d-kênh-ota)) → **Lịch sử** (5 thay đổi gần nhất).
+- **Trạng thái trên hueni.me**: chọn **Nhận khách** (hiện là phòng trống trên hueni.me khi chưa có khách) hoặc **Tạm ngưng** (không hiện trên hueni.me và lịch phòng, ví dụ khi đang sửa chữa). Có hiệu lực **ngay** khi bấm Lưu. Không còn công tắc bấm một chạm trên thẻ phòng.
 - Phòng **không xoá được**, để giữ lịch sử đặt phòng; không cho thuê nữa thì chọn Tạm ngưng.
 
-**Nhập giá**: ô giá hiện sẵn dạng `450.000`; gõ kiểu Việt Nam đều được — `450000`, `450.000`, `450,000`, `450 000 ₫`. Gõ sai như `450k` hay `-100` sẽ báo lỗi **"Giá mỗi đêm không phải là số"** thay vì lưu sai. Để trống = chưa có giá.
+**Nhập giá**: ô giá hiện sẵn dạng `450.000`; gõ kiểu Việt Nam đều được — `450000`, `450.000`, `450,000`, `450 000 ₫`, `450k`, `450 nghìn`, `1,2tr`, `1.5 triệu`. Gõ sai như `450kk` hay `-100` sẽ báo lỗi **"Giá mỗi đêm không phải là số"** thay vì lưu sai. Để trống = chưa có giá.
 
 Lỗi nhập liệu hiện bằng tiếng Việt, ví dụ **"Tên phòng không thể để trống"**.
 
@@ -461,7 +469,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #103 | Chủ homestay tự đăng ký bằng Zalo, quản trị viên gọi xác nhận rồi duyệt ✅ |
 | #105 | Trang đăng ký: lỗi ngay dưới ô, sửa yêu cầu đang chờ, điền lại khi bị từ chối ✅ |
 | #107 | Trang yêu cầu: gọi homestay trước, bắt buộc ghi chú khi không có số để gọi, khung đã duyệt / từ chối ✅ |
-| #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang sửa phòng gọn hơn, lỗi đồng bộ bằng lời ✅ (sau khi merge) |
+| #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ (sau khi merge) |
 
 ## 8. Bảo mật
 
