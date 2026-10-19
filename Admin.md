@@ -483,7 +483,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #105 | Trang đăng ký: lỗi ngay dưới ô, sửa yêu cầu đang chờ, điền lại khi bị từ chối ✅ |
 | #107 | Trang yêu cầu: gọi homestay trước, bắt buộc ghi chú khi không có số để gọi, khung đã duyệt / từ chối ✅ |
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
-| #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ (sau khi merge) |
+| #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 
 ## 8. Bảo mật
 
