@@ -125,7 +125,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Phòng | Đã có: danh sách phòng của mọi homestay mình là chủ, thêm / sửa phòng, kênh OTA (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) | Chủ (ít nhất một homestay) |
-| Báo cáo | Đã có: công suất, doanh thu ước tính, ADR, RevPAR, kênh bán, lượt đặt theo tháng (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
+| Báo cáo | Đã có: tiền phòng ước tính, phòng có khách, giá trung bình, khách từ đâu, lượt khách đến theo tháng; tháng đang chạy tính đến hôm nay + đã đặt trước (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
 | Người dùng | Đã có: tạo tài khoản, gán homestay, link liên kết Zalo / đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
 | Đồng bộ | Đã có: lịch sử từng lần đồng bộ iCal (xem [mục 6j](#6j-lịch-sử-đồng-bộ)) | Chỉ quản trị viên |
 
@@ -417,21 +417,25 @@ Chủ xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, ha
 
 ![Báo cáo](images/report-phone.png)
 
-Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link → "Bạn không có quyền"). Mở homestay đầu tiên mình là chủ; đổi homestay ở ô chọn trên cùng (giữ nguyên tháng). Xem **từng tháng**, bấm **‹ ›** để sang tháng trước / sau. Mỗi ô có **▲▼ so với tháng trước** (xanh = tốt hơn, đỏ = kém hơn; tỉ lệ phần trăm so bằng **điểm**).
+Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link → "Bạn không có quyền"). Mở homestay đầu tiên mình là chủ; đổi homestay ở ô chọn trên cùng (giữ nguyên tháng). Xem **từng tháng**, bấm **‹ Tháng 9** / **Tháng 11 ›** để sang tháng trước / sau, **Về tháng này** để quay lại.
+
+- **Tháng đang chạy** tính từ ngày 1 **đến hôm nay** (ví dụ 1–20/10) và so với **cùng kỳ tháng trước** (1–20/9). Các đêm đã xác nhận **sau hôm nay** hiện riêng: "Đã đặt trước 3 đêm từ 21/10 đến cuối tháng · khoảng 1.200.000 ₫".
+- **Tháng sau** (chưa đến): chỉ hiện số đã đặt trước, không so sánh.
+- **Tháng đã qua:** cả tháng, so với cả tháng trước.
+- Thay đổi hiện bằng nhãn **tăng / giảm N%** hoặc **bằng** (xanh = tốt hơn, đỏ = kém hơn; khách huỷ giảm là xanh). Không có số để so (tháng trước chưa có doanh thu, hai tháng đều 0) thì không hiện.
 
 | Số | Nghĩa |
 |---|---|
-| **Công suất phòng** | Số đêm đã bán ÷ (số ngày trong tháng × số phòng). Đêm đã bán = đêm của đặt phòng **đã xác nhận** (giữ chỗ không tính, ghi riêng dưới bảng phòng). Khách trả phòng sớm thì các đêm còn lại không tính; khách quá hạn tính tới hôm nay. |
-| **Doanh thu ước tính** | Số đêm đã bán × **giá phòng hiện tại**, gồm cả đơn OTA (chưa trừ hoa hồng). Phòng **chưa có giá** không tính vào doanh thu, ADR, RevPAR. |
-| **ADR** | Giá trung bình mỗi đêm đã bán = doanh thu ÷ số đêm đã bán. |
-| **RevPAR** | Doanh thu trên mỗi phòng-đêm = doanh thu ÷ (số ngày × số phòng có giá). |
-| **ALOS** | Số đêm trung bình của một lượt đặt đã xác nhận, nhận phòng trong tháng. |
-| **Tỉ lệ huỷ** | (Đã huỷ + OTA đã huỷ) ÷ tất cả lượt đặt nhận phòng trong tháng. |
+| **Tiền phòng (ước tính)** | Số to nhất trên trang. Số đêm có khách × **giá phòng hiện tại**, gồm cả đơn Airbnb / Booking.com (chưa trừ hoa hồng). Phòng **chưa có giá** không tính (bấm **Chưa có giá** để nhập giá). |
+| **Phòng có khách** | Số đêm có khách ÷ (số ngày × số phòng), ví dụ "8 trong 40 đêm". Chỉ tính đặt phòng **đã xác nhận** (giữ chỗ ghi riêng dưới bảng phòng). Khách trả phòng sớm thì các đêm còn lại không tính; khách quá hạn tính tới hôm nay. |
+| **Giá trung bình mỗi đêm** | Tiền phòng ÷ số đêm có khách (chỉ phòng có giá). |
+| **Khách ở trung bình** | Số đêm trung bình của một lượt đặt đã xác nhận, khách đến trong kỳ. |
+| **Khách huỷ** | (Đã huỷ + Airbnb / Booking.com đã huỷ) ÷ tất cả lượt khách đến trong kỳ. |
 
-- **Theo phòng:** đêm, %, doanh thu từng phòng và dòng **Tổng**. Phòng đã tắt chỉ hiện nếu tháng đó có đêm bán.
-- **Kênh bán:** tỉ lệ đêm và doanh thu theo Trực tiếp / Airbnb / Booking.com, kèm bảng số.
-- **Lượt đặt:** đặt phòng có **ngày nhận phòng** trong tháng: đã xác nhận, giữ chỗ, đã huỷ (**gồm khách không đến**), **OTA đã huỷ** (đặt phòng OTA mà đồng bộ đã xoá, đếm từ nhật ký Hoạt động).
-- Không chia được thì hiện **—** (ví dụ tháng chưa bán đêm nào thì không có ADR).
+- **Theo phòng:** đêm có khách / số ngày, tiền phòng từng phòng và dòng **Tổng**. Phòng đã tắt chỉ hiện nếu kỳ đó có đêm có khách.
+- **Khách từ đâu:** một thanh tỉ lệ đêm theo Trực tiếp / Airbnb / Booking.com, kèm bảng đêm · % và tiền phòng.
+- **Lượt khách đến:** đặt phòng có **ngày nhận phòng** trong kỳ: đã xác nhận, giữ chỗ, đã huỷ (**gồm khách không đến**), **Airbnb / Booking.com đã huỷ** (đặt phòng OTA mà đồng bộ đã xoá, đếm từ nhật ký Hoạt động). Dòng bằng 0 không hiện.
+- Tháng không có gì thì chỉ hiện một dòng, ví dụ "Tháng 1 không có đêm nào có khách và không có lượt đặt nào."
 - Giới hạn: đổi giá phòng giữa tháng thì cả tháng tính theo giá mới; tắt phòng giữa tháng thì vẫn tính cả tháng; chưa có tiền đã thu / đặt cọc.
 
 ## 6j. Lịch sử đồng bộ
@@ -484,6 +488,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #107 | Trang yêu cầu: gọi homestay trước, bắt buộc ghi chú khi không có số để gọi, khung đã duyệt / từ chối ✅ |
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
+| #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ (sau khi merge) |
 
 ## 8. Bảo mật
 
