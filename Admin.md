@@ -218,7 +218,7 @@ Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống
 
 **Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng** → chọn sẵn **phòng đầu tiên còn trống** đêm đó (homestay chỉ có 1 phòng đang nhận khách thì hiện tên phòng, không cần chọn). Danh sách phòng ghi số khách tối đa, ví dụ *"Limdim · tối đa 4 khách"*.
 
-Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Giá (chỉ chủ) → Trạng thái → Ghi chú**. **Giá mỗi đêm / Thứ 6, thứ 7** (#120) chỉ chủ thấy: để trống thì lấy giá phòng lúc lưu; sửa đặt phòng thì hiện giá đã chốt — đổi giá phòng sau đó không làm đổi giá này, đổi phòng cũng giữ giá. Nhân viên không thấy và không gửi được giá. Chỉ phòng và ngày là bắt buộc. **Số điện thoại** (nếu nhập) phải gọi được: chỉ số, dấu cách và `+ - . ( )`, 8–15 chữ số — số nước ngoài như `+82 10-1234-5678` vẫn được; gõ sai như `09o5…` báo **"Số điện thoại không hợp lệ: cần 8–15 chữ số"** ngay dưới ô. Tên khách tối đa 100 ký tự. Mặc định **Đã xác nhận**; chọn **Giữ chỗ** nếu khách chưa chắc. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
+Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Giá mỗi đêm (chỉ chủ) · Đã cọc → Trạng thái → Ghi chú**. **Giá mỗi đêm** (#120) chỉ chủ thấy: để trống thì lấy giá phòng lúc lưu (cả giá thứ 6, thứ 7 của phòng); nhập giá thì mọi đêm theo giá đó. Sửa đặt phòng thì hiện giá đã chốt, có thêm ô **Thứ 6, thứ 7** — đổi giá phòng sau đó không làm đổi giá này, đổi phòng cũng giữ giá. Nhân viên không thấy và không gửi được giá. **Đã cọc**: số tiền khách đã cọc, chủ và nhân viên đều nhập / sửa được, để trống = chưa cọc; ghi vào Hoạt động. Chỉ phòng và ngày là bắt buộc. **Số điện thoại** (nếu nhập) phải gọi được: chỉ số, dấu cách và `+ - . ( )`, 8–15 chữ số — số nước ngoài như `+82 10-1234-5678` vẫn được; gõ sai như `09o5…` báo **"Số điện thoại không hợp lệ: cần 8–15 chữ số"** ngay dưới ô. Tên khách tối đa 100 ký tự. Mặc định **Đã xác nhận**; chọn **Giữ chỗ** nếu khách chưa chắc. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
 
 **Dòng kiểm tra** ngay dưới ngày, cập nhật **mỗi khi đổi phòng hoặc ngày, trước khi lưu**:
 - **"✓ Garden còn trống · 2 đêm (01/10–03/10)"** — đặt được;
@@ -490,7 +490,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
-| #120 | Đặt phòng giữ giá đã chốt (đổi giá phòng chỉ áp dụng cho đặt phòng mới); giá thứ 6, thứ 7; báo cáo tính theo giá đã chốt ✅ (sau khi merge) |
+| #120 | Đặt phòng giữ giá đã chốt (đổi giá phòng chỉ áp dụng cho đặt phòng mới); giá thứ 6, thứ 7; báo cáo tính theo giá đã chốt; ô **Đã cọc** ✅ (sau khi merge) |
 
 ## 8. Bảo mật
 
