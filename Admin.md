@@ -168,21 +168,22 @@ Các thẻ homestay:
 
 Trang homestay **không** có giá, số khách tối đa hay nút sửa phòng nữa (#109): thiết lập phòng nằm ở mục **Phòng**.
 
-**Phòng** (menu, chỉ chủ) — mỗi homestay mình là chủ một khối, có nút **+ Thêm phòng**. Mỗi phòng một dòng: **Phòng {tên}**, nhãn **Nhận khách** (xanh) / **Tạm ngưng** (vàng), số khách tối đa · giá mỗi đêm (giá **chỉ hiện trong trang quản trị**, không lên hueni.me) · số kênh OTA, nhãn **Lỗi đồng bộ** nếu có kênh lỗi, và nút **Sửa**. Phòng tạm ngưng xếp cuối. Lưu phòng xong quay về danh sách này. Nhân viên và quản trị viên không là chủ homestay nào mở mục này → **"Bạn không có quyền"** (403).
+**Phòng** (menu, chỉ chủ) — mỗi homestay mình là chủ một khối, có nút **+ Thêm phòng**. Mỗi phòng một dòng: **Phòng {tên}**, nhãn **Nhận khách** (xanh) / **Tạm ngưng** (vàng), số khách tối đa · giá mỗi đêm và giá **T6–T7** nếu có (giá **chỉ hiện trong trang quản trị**, không lên hueni.me) · số kênh OTA, nhãn **Lỗi đồng bộ** nếu có kênh lỗi, và nút **Sửa**. Phòng tạm ngưng xếp cuối. Lưu phòng xong quay về danh sách này. Nhân viên và quản trị viên không là chủ homestay nào mở mục này → **"Bạn không có quyền"** (403).
 
 | Thêm phòng | Báo lỗi | Sau khi thêm |
 |---|---|---|
 | ![Thêm phòng](images/room-new-phone.png) | ![Thêm phòng: lỗi](images/room-new-errors-phone.png) | ![Sau khi thêm: Kênh OTA](images/room-added-phone.png) |
 
-**Thêm phòng** — 3 ô: **Tên phòng** (ví dụ 101, Sen, Gia đình; không cần ghi chữ "Phòng", hueni tự thêm), **Số khách tối đa** (sẵn 2, tính cả trẻ em), **Giá mỗi đêm** (không bắt buộc). Phòng mới luôn **Nhận khách**, hiện trên hueni.me ngay sau khi lưu. Bấm **Thêm phòng** → mở trang của phòng đó, cuộn tới **Kênh OTA** với lời nhắc *"Đã thêm Phòng X. Phòng này có trên Airbnb / Booking.com? Dán link lịch bên dưới…"*. **Huỷ** quay về **Phòng**.
+**Thêm phòng** — **Tên phòng** (ví dụ 101, Sen, Gia đình; không cần ghi chữ "Phòng", hueni tự thêm), **Số khách tối đa** (sẵn 2, tính cả trẻ em), **Giá mỗi đêm** và **Thứ 6, thứ 7** (cả hai không bắt buộc; để trống giá T6–T7 = như ngày thường). Phòng mới luôn **Nhận khách**, hiện trên hueni.me ngay sau khi lưu. Bấm **Thêm phòng** → mở trang của phòng đó, cuộn tới **Kênh OTA** với lời nhắc *"Đã thêm Phòng X. Phòng này có trên Airbnb / Booking.com? Dán link lịch bên dưới…"*. **Huỷ** quay về **Phòng**.
 
 **Báo lỗi** — lỗi hiện **ngay dưới ô** sai (viền đỏ), con trỏ nhảy tới ô sai đầu tiên; ô giá giữ nguyên chữ đã gõ để sửa.
 
 **Sửa phòng** — tiêu đề là **Phòng {tên}**, trên đó ghi homestay; nút ‹ quay về **Phòng**. Thứ tự: **Thông tin phòng** (tên, số khách tối đa, giá, trạng thái trên hueni.me) → **Kênh OTA** ([mục 6d](#6d-kênh-ota)) → **Lịch sử** (5 thay đổi gần nhất).
 - **Trạng thái trên hueni.me**: chọn **Nhận khách** (hiện là phòng trống trên hueni.me khi chưa có khách) hoặc **Tạm ngưng** (không hiện trên hueni.me và lịch phòng, ví dụ khi đang sửa chữa). Có hiệu lực **ngay** khi bấm Lưu. Không còn công tắc bấm một chạm trên thẻ phòng.
 - Phòng **không xoá được**, để giữ lịch sử đặt phòng; không cho thuê nữa thì chọn Tạm ngưng.
+- **Đổi giá chỉ áp dụng cho đặt phòng mới** (#120): mỗi đặt phòng giữ giá lúc tạo. Lưu giá mới xong, lời nhắc ghi *"N đặt phòng sắp tới giữ giá cũ."*; giá T6–T7 thấp hơn ngày thường thì nhắc kiểm tra lại (vẫn lưu).
 
-**Nhập giá**: ô giá hiện sẵn dạng `450.000`; gõ kiểu Việt Nam đều được — `450000`, `450.000`, `450,000`, `450 000 ₫`, `450k`, `450 nghìn`, `1,2tr`, `1.5 triệu`. Gõ sai như `450kk` hay `-100` sẽ báo lỗi **"Giá mỗi đêm không phải là số"** thay vì lưu sai. Để trống = chưa có giá.
+**Nhập giá**: ô giá hiện sẵn dạng `450.000`; gõ kiểu Việt Nam đều được — `450000`, `450.000`, `450,000`, `450 000 ₫`, `450k`, `450 nghìn`, `1,2tr`, `1.5 triệu`. Gõ sai như `450kk` hay `-100` sẽ báo lỗi **"Giá mỗi đêm không phải là số"** thay vì lưu sai. Để trống = chưa có giá. Ô **Thứ 6, thứ 7** nhập giống vậy: đêm thứ 6 và thứ 7 tính giá này.
 
 Lỗi nhập liệu hiện bằng tiếng Việt, ví dụ **"Tên phòng không thể để trống"**.
 
@@ -217,7 +218,7 @@ Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống
 
 **Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng** → chọn sẵn **phòng đầu tiên còn trống** đêm đó (homestay chỉ có 1 phòng đang nhận khách thì hiện tên phòng, không cần chọn). Danh sách phòng ghi số khách tối đa, ví dụ *"Limdim · tối đa 4 khách"*.
 
-Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Trạng thái → Ghi chú**. Chỉ phòng và ngày là bắt buộc. **Số điện thoại** (nếu nhập) phải gọi được: chỉ số, dấu cách và `+ - . ( )`, 8–15 chữ số — số nước ngoài như `+82 10-1234-5678` vẫn được; gõ sai như `09o5…` báo **"Số điện thoại không hợp lệ: cần 8–15 chữ số"** ngay dưới ô. Tên khách tối đa 100 ký tự. Mặc định **Đã xác nhận**; chọn **Giữ chỗ** nếu khách chưa chắc. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
+Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Giá (chỉ chủ) → Trạng thái → Ghi chú**. **Giá mỗi đêm / Thứ 6, thứ 7** (#120) chỉ chủ thấy: để trống thì lấy giá phòng lúc lưu; sửa đặt phòng thì hiện giá đã chốt — đổi giá phòng sau đó không làm đổi giá này, đổi phòng cũng giữ giá. Nhân viên không thấy và không gửi được giá. Chỉ phòng và ngày là bắt buộc. **Số điện thoại** (nếu nhập) phải gọi được: chỉ số, dấu cách và `+ - . ( )`, 8–15 chữ số — số nước ngoài như `+82 10-1234-5678` vẫn được; gõ sai như `09o5…` báo **"Số điện thoại không hợp lệ: cần 8–15 chữ số"** ngay dưới ô. Tên khách tối đa 100 ký tự. Mặc định **Đã xác nhận**; chọn **Giữ chỗ** nếu khách chưa chắc. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
 
 **Dòng kiểm tra** ngay dưới ngày, cập nhật **mỗi khi đổi phòng hoặc ngày, trước khi lưu**:
 - **"✓ Garden còn trống · 2 đêm (01/10–03/10)"** — đặt được;
@@ -400,7 +401,7 @@ Chủ xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, ha
 | Check-in / Check-out | **Nhận phòng** · Chị Mai, **Trả phòng** · Khách 04/10–05/10 (đặt phòng không có tên khách thì hiện ngày ở) |
 | Hoàn tác, đổi phòng, khai báo | **Hoàn tác nhận phòng** · Chị Mai, **Hoàn tác trả phòng**, **Đổi phòng** · Chị Mai: Garden → Limdim, **Khai báo lưu trú** · Chị Mai |
 | Dọn phòng | **Dọn xong** |
-| Phòng | **Thêm phòng**, **Sửa phòng** · giá 300.000 ₫ → 350.000 ₫, tối đa 2 → 3 khách, **Tạm ngưng phòng** / **Nhận khách lại** |
+| Phòng | **Thêm phòng**, **Sửa phòng** · giá 300.000 ₫ → 350.000 ₫, giá T6–T7 như thường → 400.000 ₫, tối đa 2 → 3 khách, **Tạm ngưng phòng** / **Nhận khách lại** |
 | Kênh OTA | **Thêm kênh** · Airbnb, **Xoá kênh** · Airbnb |
 | Đồng bộ OTA | **Đặt phòng** · 12/10–14/10, **Đổi ngày** · 12/10–14/10 → 13/10–15/10, **Xoá đặt phòng** — người làm là **Airbnb** / **Booking.com** |
 | OTA huỷ khi khách đang ở | **OTA đã huỷ, khách đang ở** · Khách 04/10–07/10 (đỏ), **OTA có lại đặt phòng** |
@@ -426,9 +427,9 @@ Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link
 
 | Số | Nghĩa |
 |---|---|
-| **Tiền phòng (ước tính)** | Số to nhất trên trang. Số đêm có khách × **giá phòng hiện tại**, gồm cả đơn Airbnb / Booking.com (chưa trừ hoa hồng). Phòng **chưa có giá** không tính (bấm **Chưa có giá** để nhập giá). |
+| **Tiền phòng (ước tính)** | Số to nhất trên trang. Mỗi đêm có khách × **giá đã chốt của đặt phòng đó** (đêm thứ 6, thứ 7 theo giá T6–T7), gồm cả đơn Airbnb / Booking.com (giá phòng lúc đồng bộ về, chưa trừ hoa hồng). Đặt phòng tạo khi phòng chưa có giá thì theo giá phòng hiện tại. Đêm **chưa có giá** không tính (bấm **Chưa có giá** để nhập giá phòng). |
 | **Phòng có khách** | Số đêm có khách ÷ (số ngày × số phòng), ví dụ "8 trong 40 đêm". Chỉ tính đặt phòng **đã xác nhận** (giữ chỗ ghi riêng dưới bảng phòng). Khách trả phòng sớm thì các đêm còn lại không tính; khách quá hạn tính tới hôm nay. |
-| **Giá trung bình mỗi đêm** | Tiền phòng ÷ số đêm có khách (chỉ phòng có giá). |
+| **Giá trung bình mỗi đêm** | Tiền phòng ÷ số đêm có khách có giá. |
 | **Khách ở trung bình** | Số đêm trung bình của một lượt đặt đã xác nhận, khách đến trong kỳ. |
 | **Khách huỷ** | (Đã huỷ + Airbnb / Booking.com đã huỷ) ÷ tất cả lượt khách đến trong kỳ. |
 
@@ -436,7 +437,7 @@ Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link
 - **Khách từ đâu:** một thanh tỉ lệ đêm theo Trực tiếp / Airbnb / Booking.com, kèm bảng đêm · % và tiền phòng.
 - **Lượt khách đến:** đặt phòng có **ngày nhận phòng** trong kỳ: đã xác nhận, giữ chỗ, đã huỷ (**gồm khách không đến**), **Airbnb / Booking.com đã huỷ** (đặt phòng OTA mà đồng bộ đã xoá, đếm từ nhật ký Hoạt động). Dòng bằng 0 không hiện.
 - Tháng không có gì thì chỉ hiện một dòng, ví dụ "Tháng 1 không có đêm nào có khách và không có lượt đặt nào."
-- Giới hạn: đổi giá phòng giữa tháng thì cả tháng tính theo giá mới; tắt phòng giữa tháng thì vẫn tính cả tháng; chưa có tiền đã thu / đặt cọc.
+- Giới hạn: tắt phòng giữa tháng thì vẫn tính cả tháng; chưa có tiền đã thu / đặt cọc.
 
 ## 6j. Lịch sử đồng bộ
 
@@ -489,6 +490,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #120 | Đặt phòng giữ giá đã chốt (đổi giá phòng chỉ áp dụng cho đặt phòng mới); giá thứ 6, thứ 7; báo cáo tính theo giá đã chốt ✅ (sau khi merge) |
 
 ## 8. Bảo mật
 
