@@ -121,8 +121,8 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 
 | Mục | Trạng thái | Ai thấy |
 |---|---|---|
-| Tổng quan | Đã có: việc **Hôm nay** (trả phòng, cần dọn, sắp đến, đang ở, giữ chỗ), bảng phòng của từng homestay, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
-| Lịch phòng | Đã có: lịch dạng timeline, giữ chỗ / đặt phòng / huỷ (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
+| Tổng quan | Đã có: việc **Hôm nay** (trả phòng, cần dọn, sắp đến, đang ở), bảng phòng của từng homestay, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
+| Lịch phòng | Đã có: lịch dạng timeline, đặt phòng / huỷ / khôi phục, Chưa cọc / Đã cọc (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Phòng | Đã có: danh sách phòng của mọi homestay mình là chủ, thêm / sửa phòng, kênh OTA (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) | Chủ (ít nhất một homestay) |
 | Báo cáo | Đã có: tiền phòng ước tính, phòng có khách, giá trung bình, khách từ đâu, lượt khách đến theo tháng; tháng đang chạy tính đến hôm nay + đã đặt trước (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
@@ -147,7 +147,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 Các thẻ homestay:
 - **"Còn X/Y phòng hôm nay"**: X phòng trống / Y phòng đang mở. **"Hết phòng hôm nay"** khi không còn phòng trống. **"Chưa có phòng"** khi homestay chưa có phòng nào đang mở.
 - **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi; bấm để mở **Kênh OTA** (xem [[Calendar Feed|Calendar-Feed]]).
-- **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, vàng Giữ chỗ, xám Tạm ngưng) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó. Quản trị viên chỉ thấy bảng phòng của homestay mình là thành viên.
+- **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, xám Tạm ngưng) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó. Quản trị viên chỉ thấy bảng phòng của homestay mình là thành viên.
 
 **Trang homestay** là bảng việc hằng ngày — trên cùng là nhãn **Còn X/Y phòng hôm nay** và **Lỗi đồng bộ (n)** (bấm → Kênh OTA), rồi các nút **Lịch · Hoạt động · Phòng** (Hoạt động và Phòng chỉ chủ thấy). Bên dưới là danh sách phòng: phòng nhận khách trước, phòng tạm ngưng cuối danh sách (mờ). Mỗi thẻ phòng bắt đầu bằng **dải màu theo trạng thái** (cùng màu với ô phòng ở Tổng quan) và có:
 - **trạng thái hôm nay** (dùng chung cho bảng phòng ở Tổng quan):
@@ -156,8 +156,7 @@ Các thẻ homestay:
 |---|---|
 | Trả hôm nay | Khách **đã nhận phòng** và hôm nay (hoặc đã quá) ngày trả phòng |
 | Đang có khách | Khách **đã nhận phòng** (đã bấm Check-in) |
-| Chờ khách | Có đặt phòng **đã xác nhận** phủ hôm nay nhưng khách **chưa nhận phòng** (thêm "Trễ N ngày" nếu đã qua ngày nhận phòng) |
-| Giữ chỗ | Chỉ có **giữ chỗ** hôm nay |
+| Chờ khách | Có đặt phòng phủ hôm nay nhưng khách **chưa nhận phòng** (thêm "Trễ N ngày" nếu đã qua ngày nhận phòng) |
 | Trống | Không có ai ở / đặt hôm nay (kể cả khách đã trả phòng sớm) |
 | Tạm ngưng | Phòng đang tạm ngưng |
 
@@ -201,8 +200,8 @@ Mỗi đặt phòng là một **thanh** kéo dài từ ngày nhận phòng tới
 
 | Thanh | Nghĩa | Bấm vào |
 |---|---|---|
-| Đỏ đậm | **Đã xác nhận** | Sửa / huỷ |
-| Vàng, viền nét đứt | **Giữ chỗ** | Sửa / xác nhận / huỷ |
+| Đỏ đậm | **Đã cọc** — đặt phòng trực tiếp đã nhập tiền cọc, hoặc khách đã nhận phòng | Sửa / huỷ |
+| Vàng, **!** trước tên | **Chưa cọc** — đặt phòng trực tiếp chưa nhận phòng, ô Đã cọc còn trống (giống app Zalo) | Sửa (nhập Đã cọc) / huỷ |
 | Xám, ghi "Airbnb" / "Booking.com" | Đặt phòng từ OTA (đồng bộ iCal) | **Chỉ xem**, không sửa được |
 | Đỏ nhạt, có **✓** trước tên | **Đã trả phòng** — khách đã đi; các đêm từ ngày trả phòng trở đi đã trống, đặt khách khác được | **Chỉ xem**, không sửa được |
 | Đỏ nhạt viền đỏ, ghi "… · quá hạn" | **Quá hạn chưa trả phòng** — khách đã qua ngày trả mà chưa Check-out; thanh kéo dài tới hôm nay vì phòng vẫn có khách | Sửa / Check-out |
@@ -218,7 +217,7 @@ Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống
 
 **Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng** → chọn sẵn **phòng đầu tiên còn trống** đêm đó (homestay chỉ có 1 phòng đang nhận khách thì hiện tên phòng, không cần chọn). Danh sách phòng ghi số khách tối đa, ví dụ *"Limdim · tối đa 4 khách"*.
 
-Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Giá mỗi đêm (chỉ chủ) · Đã cọc → Trạng thái → Ghi chú**. **Giá mỗi đêm** (#120) chỉ chủ thấy: để trống thì lấy giá phòng lúc lưu (cả giá thứ 6, thứ 7 của phòng); nhập giá thì mọi đêm theo giá đó. Sửa đặt phòng thì hiện giá đã chốt, có thêm ô **Thứ 6, thứ 7** — đổi giá phòng sau đó không làm đổi giá này, đổi phòng cũng giữ giá. Nhân viên không thấy và không gửi được giá. **Đã cọc**: số tiền khách đã cọc, chủ và nhân viên đều nhập / sửa được, để trống = chưa cọc; ghi vào Hoạt động. Chỉ phòng và ngày là bắt buộc. **Số điện thoại** (nếu nhập) phải gọi được: chỉ số, dấu cách và `+ - . ( )`, 8–15 chữ số — số nước ngoài như `+82 10-1234-5678` vẫn được; gõ sai như `09o5…` báo **"Số điện thoại không hợp lệ: cần 8–15 chữ số"** ngay dưới ô. Tên khách tối đa 100 ký tự. Mặc định **Đã xác nhận**; chọn **Giữ chỗ** nếu khách chưa chắc. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
+Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Giá mỗi đêm (chỉ chủ) · Đã cọc → Ghi chú**. **Giá mỗi đêm** (#120) chỉ chủ thấy: để trống thì lấy giá phòng lúc lưu (cả giá thứ 6, thứ 7 của phòng); nhập giá thì mọi đêm theo giá đó. Sửa đặt phòng thì hiện giá đã chốt, có thêm ô **Thứ 6, thứ 7** — đổi giá phòng sau đó không làm đổi giá này, đổi phòng cũng giữ giá. Nhân viên không thấy và không gửi được giá. **Đã cọc**: số tiền khách đã cọc, chủ và nhân viên đều nhập / sửa được, để trống = chưa cọc; ghi vào Hoạt động. Chỉ phòng và ngày là bắt buộc. **Số điện thoại** (nếu nhập) phải gọi được: chỉ số, dấu cách và `+ - . ( )`, 8–15 chữ số — số nước ngoài như `+82 10-1234-5678` vẫn được; gõ sai như `09o5…` báo **"Số điện thoại không hợp lệ: cần 8–15 chữ số"** ngay dưới ô. Tên khách tối đa 100 ký tự. **Không còn Giữ chỗ** (#127, giống app Zalo): mọi đặt phòng là đặt chắc chắn; tiền cọc xem ở **Đã cọc**. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
 
 **Dòng kiểm tra** ngay dưới ngày, cập nhật **mỗi khi đổi phòng hoặc ngày, trước khi lưu**:
 - **"✓ Garden còn trống · 2 đêm (01/10–03/10)"** — đặt được;
@@ -231,13 +230,17 @@ Trang **Sửa đặt phòng** dùng cùng form: dòng kiểm tra ghi **"✓ Khô
 |---|
 | ![Đặt phòng: trùng lịch](images/booking-new-taken-phone.png) |
 
-**Sửa:** chạm vào thanh → form sửa. Đầu trang có khối nhận/trả phòng: **Check-in** khi khách đến (hoặc **Nhận phòng sớm** trước ngày đến, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)), **Check-out** khi khách đi (kể cả trả phòng sớm), hoặc giờ đã nhận / trả phòng. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang, có hỏi lại; ẩn khi khách đã nhận phòng) chuyển đặt phòng sang **đã huỷ** — không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay.
+**Sửa:** chạm vào thanh → form sửa. Đầu trang có khối nhận/trả phòng: **Check-in** khi khách đến (hoặc **Nhận phòng sớm** trước ngày đến, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)), **Check-out** khi khách đi (kể cả trả phòng sớm), hoặc giờ đã nhận / trả phòng. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang, có hỏi lại; ẩn khi khách đã nhận phòng) chuyển đặt phòng sang **đã huỷ** — không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay. Đặt phòng đã huỷ có nút **Khôi phục đặt phòng** (nếu phòng vẫn trống những đêm đó).
 
-**Không cho đặt trùng:** đặt phòng (giữ chỗ hoặc đã xác nhận) không được trùng ngày với đặt phòng khác **cùng phòng**, kể cả đặt phòng từ OTA → báo lỗi nêu rõ trùng **đêm nào** và **với đặt phòng nào**, ví dụ **"Trùng lịch đêm 05/10 với Airbnb (05/10–08/10). Đổi ngày hoặc huỷ đặt phòng bị trùng."**
+| Đặt phòng đã huỷ |
+|---|
+| ![Khôi phục đặt phòng](images/booking-cancelled-phone.png) |
+
+**Không cho đặt trùng:** đặt phòng (chưa huỷ) không được trùng ngày với đặt phòng khác **cùng phòng**, kể cả đặt phòng từ OTA → báo lỗi nêu rõ trùng **đêm nào** và **với đặt phòng nào**, ví dụ **"Trùng lịch đêm 05/10 với Airbnb (05/10–08/10). Đổi ngày hoặc huỷ đặt phòng bị trùng."**
 
 **Trùng lịch với OTA:** đặt phòng từ Airbnb / Booking.com **không thể từ chối** (OTA đã bán đêm đó). Nếu khách OTA đặt trùng ngày với một đặt phòng nhập tay, cả hai thanh có **viền đỏ**, phòng có dấu **⚠**, và đầu trang báo ví dụ *"⚠ Limdim: Airbnb 02/10–06/10 trùng với “Anh Minh”"*. Chủ nhà xử lý bằng cách đổi ngày, đổi phòng (huỷ rồi đặt lại) hoặc huỷ đặt phòng nhập tay.
 
-Mọi thay đổi (đặt, xác nhận, huỷ) cập nhật **"Phòng trống" trên hueni.me ngay lập tức**.
+Mọi thay đổi (đặt, huỷ, khôi phục) cập nhật **"Phòng trống" trên hueni.me ngay lập tức**.
 
 ## 6d. Kênh OTA
 
@@ -360,12 +363,11 @@ Các nhóm xếp theo nhịp một ngày:
 | **Cần dọn** | Phòng chưa dọn | **Dọn xong** |
 | **Sắp đến** | Đặt phòng phủ hôm nay, khách chưa nhận phòng (khách của **đêm qua** vẫn nằm đây tới **06:00** sáng). **"Trễ N ngày"** nếu đã qua ngày nhận phòng; **"Phòng chưa dọn"** nếu phòng chưa dọn; **"Phòng còn khách"** (thay nút Check-in) nếu khách trước chưa trả phòng | 📞 gọi khách (nếu có số), **Không đến** (khách trễ), ô **Số khách** (nếu đặt phòng chưa có) + **Check-in** |
 | **Đang ở** | Khách đã nhận phòng, chưa tới ngày trả. **"Chưa khai báo lưu trú"** nếu chưa bấm Đã khai báo | **Đã khai báo** (trả phòng sớm: mở đặt phòng → Check-out) |
-| **Đang giữ chỗ (N)** | Giữ chỗ **bắt đầu trong 3 ngày tới**, bấm để mở danh sách; giữ chỗ xa hơn xem ở **Xem lịch** | — |
 
 Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, vì đặt phòng OTA chỉ xem).
 
 **Check-in / Check-out** luôn **hỏi lại** ("Anh Minh nhận phòng Limdim?"); sửa nhầm thì **chủ** dùng **Hoàn tác** (bên dưới):
-- **Check-in** bấm được tới **06:00 sáng ngày trả phòng** (khách tới sau nửa đêm vẫn nhận phòng cho đêm trước được). Giữ chỗ được check-in sẽ thành **đã xác nhận**. Đặt phòng chưa có số khách thì phải nhập **Số khách** (1 tới tối đa của phòng) khi check-in. Check-in là ghi nhận khách đã tới: **trùng lịch với OTA** hay **số khách vượt** mức tối đa mới của phòng **không chặn** check-in: câu hỏi lại có thêm dòng cảnh báo, ví dụ *"⚠ Trùng lịch đêm 05/10 với Airbnb (05/10–08/10)…"* (lịch vẫn báo trùng). Phòng chưa dọn vẫn check-in được, chỉ có cảnh báo. **Không** check-in được khi khách trước **chưa trả phòng** (*"Phòng đang có khách chưa trả phòng"*) — bấm Check-out cho khách trước.
+- **Check-in** bấm được tới **06:00 sáng ngày trả phòng** (khách tới sau nửa đêm vẫn nhận phòng cho đêm trước được). Đặt phòng chưa có số khách thì phải nhập **Số khách** (1 tới tối đa của phòng) khi check-in. Check-in là ghi nhận khách đã tới: **trùng lịch với OTA** hay **số khách vượt** mức tối đa mới của phòng **không chặn** check-in: câu hỏi lại có thêm dòng cảnh báo, ví dụ *"⚠ Trùng lịch đêm 05/10 với Airbnb (05/10–08/10)…"* (lịch vẫn báo trùng). Phòng chưa dọn vẫn check-in được, chỉ có cảnh báo. **Không** check-in được khi khách trước **chưa trả phòng** (*"Phòng đang có khách chưa trả phòng"*) — bấm Check-out cho khách trước.
 - **Nhận phòng sớm:** khách tới **trước ngày nhận phòng** và phòng đang trống → trên trang homestay, phòng **Trống** có nút **Nhận phòng sớm** cho khách tiếp theo (trang sửa đặt phòng cũng có). Bấm (có hỏi lại: *"Chị Hoa nhận phòng sớm Garden? Ngày đến đổi 05/10 → 03/10"*) → **ngày nhận phòng đổi thành hôm nay** rồi check-in, nên các đêm thêm được tính là đã đặt và phòng không bị bán trùng. Chỉ được khi phòng **trống từ hôm nay tới ngày đến cũ**; nếu không báo *"Phòng chưa trống từ hôm nay"*. Đặt phòng Airbnb / Booking.com không nhận sớm được (đổi ngày trên OTA). Không có trong khối Hôm nay.
 - **Check-out** ghi giờ khách đi và chuyển phòng sang **Chưa dọn**. Trả phòng sớm **làm trống các đêm còn lại** ngay (kể cả đêm của chính hôm trả phòng): phòng trống trên hueni.me, đặt hoặc nhận sớm khách khác được. Ngày ở của đặt phòng **giữ nguyên** làm lịch sử; trên lịch thanh chuyển **đỏ nhạt có ✓**. Sau khi trả phòng, đặt phòng **chỉ xem, không sửa được nữa** (form bị khoá, ghi *"không sửa được nữa"*).
 - **Hoàn tác** (chỉ **chủ**, trong **ngày** đã bấm): trên trang sửa đặt phòng. Hoàn tác nhận phòng → khách về *Chờ khách* (nhận phòng sớm thì ngày đến không tự đổi lại). Hoàn tác trả phòng → khách về *Đang ở*; không được nếu đêm còn lại đã có khách khác hoặc phòng đang có khách khác. Trạng thái dọn phòng giữ nguyên. Ghi vào Hoạt động *"Hoàn tác nhận phòng / trả phòng"*.
@@ -396,7 +398,7 @@ Chủ xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, ha
 
 | Việc | Ví dụ |
 |---|---|
-| Đặt phòng | **Giữ chỗ** · Chị Mai 05/10–07/10, **Đặt phòng**, **Xác nhận**, **Huỷ** · 03/10–04/10 |
+| Đặt phòng | **Đặt phòng** · Chị Mai 05/10–07/10, **Huỷ** · 03/10–04/10, **Khôi phục**; lịch sử cũ còn dòng **Giữ chỗ** / **Xác nhận** |
 | Sửa đặt phòng | **Sửa đặt phòng** · Chị Mai: đổi ngày 05/10–07/10 → 06/10–08/10, SĐT: — → 0905…, số khách: 2 → 3, sửa ghi chú (không hiện nội dung) |
 | Check-in / Check-out | **Nhận phòng** · Chị Mai, **Trả phòng** · Khách 04/10–05/10 (đặt phòng không có tên khách thì hiện ngày ở) |
 | Hoàn tác, đổi phòng, khai báo | **Hoàn tác nhận phòng** · Chị Mai, **Hoàn tác trả phòng**, **Đổi phòng** · Chị Mai: Garden → Limdim, **Khai báo lưu trú** · Chị Mai |
@@ -428,14 +430,14 @@ Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link
 | Số | Nghĩa |
 |---|---|
 | **Tiền phòng (ước tính)** | Số to nhất trên trang. Mỗi đêm có khách × **giá đã chốt của đặt phòng đó** (đêm thứ 6, thứ 7 theo giá T6–T7), gồm cả đơn Airbnb / Booking.com (giá phòng lúc đồng bộ về, chưa trừ hoa hồng). Đặt phòng tạo khi phòng chưa có giá thì theo giá phòng hiện tại. Đêm **chưa có giá** không tính (bấm **Chưa có giá** để nhập giá phòng). |
-| **Phòng có khách** | Số đêm có khách ÷ (số ngày × số phòng), ví dụ "8 trong 40 đêm". Chỉ tính đặt phòng **đã xác nhận** (giữ chỗ ghi riêng dưới bảng phòng). Khách trả phòng sớm thì các đêm còn lại không tính; khách quá hạn tính tới hôm nay. |
+| **Phòng có khách** | Số đêm có khách ÷ (số ngày × số phòng), ví dụ "8 trong 40 đêm". Không tính đặt phòng đã huỷ. Khách trả phòng sớm thì các đêm còn lại không tính; khách quá hạn tính tới hôm nay. |
 | **Giá trung bình mỗi đêm** | Tiền phòng ÷ số đêm có khách có giá. |
 | **Khách ở trung bình** | Số đêm trung bình của một lượt đặt đã xác nhận, khách đến trong kỳ. |
 | **Khách huỷ** | (Đã huỷ + Airbnb / Booking.com đã huỷ) ÷ tất cả lượt khách đến trong kỳ. |
 
 - **Theo phòng:** đêm có khách / số ngày, tiền phòng từng phòng và dòng **Tổng**. Phòng đã tắt chỉ hiện nếu kỳ đó có đêm có khách.
 - **Khách từ đâu:** một thanh tỉ lệ đêm theo Trực tiếp / Airbnb / Booking.com, kèm bảng đêm · % và tiền phòng.
-- **Lượt khách đến:** đặt phòng có **ngày nhận phòng** trong kỳ: đã xác nhận, giữ chỗ, đã huỷ (**gồm khách không đến**), **Airbnb / Booking.com đã huỷ** (đặt phòng OTA mà đồng bộ đã xoá, đếm từ nhật ký Hoạt động). Dòng bằng 0 không hiện.
+- **Lượt khách đến:** đặt phòng có **ngày nhận phòng** trong kỳ: đặt phòng, đã huỷ (**gồm khách không đến**), **Airbnb / Booking.com đã huỷ** (đặt phòng OTA mà đồng bộ đã xoá, đếm từ nhật ký Hoạt động). Dòng bằng 0 không hiện.
 - Tháng không có gì thì chỉ hiện một dòng, ví dụ "Tháng 1 không có đêm nào có khách và không có lượt đặt nào."
 - Giới hạn: tắt phòng giữa tháng thì vẫn tính cả tháng; chưa có tiền đã thu / đặt cọc.
 
@@ -490,6 +492,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #127 | Bỏ **Giữ chỗ** (giống app Zalo): mọi đặt phòng là chắc chắn; lịch tô vàng **! Chưa cọc**; nút **Khôi phục đặt phòng** cho đặt phòng đã huỷ ✅ (sau khi merge) |
 | #120 | Đặt phòng giữ giá đã chốt (đổi giá phòng chỉ áp dụng cho đặt phòng mới); giá thứ 6, thứ 7; báo cáo tính theo giá đã chốt; ô **Đã cọc** ✅ (sau khi merge) |
 
 ## 8. Bảo mật
