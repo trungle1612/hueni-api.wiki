@@ -84,7 +84,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 |---|---|---|
 | Tổng quan, Lịch phòng | ✅ | ✅ |
 | Đặt / sửa / huỷ đặt phòng, xem SĐT và ghi chú của khách | ✅ | ✅ |
-| Lễ tân: Check-in / Check-out, Không đến, Đổi phòng, Đã khai báo, Dọn xong | ✅ | ✅ |
+| Lễ tân: Check-in / Check-out, Không đến, Đổi phòng, Đã khai báo, Dọn xong, Bảo trì | ✅ | ✅ |
 | **Hoàn tác** Check-in / Check-out (trong ngày) | ✅ | ❌ |
 | Phòng (menu **Phòng**): thêm, sửa, giá, nhận khách / tạm ngưng | ✅ | ❌ không có mục Phòng, **không thấy giá** |
 | Kênh OTA: thêm, xoá | ✅ | ❌ |
@@ -147,7 +147,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 Các thẻ homestay:
 - **"Còn X/Y phòng hôm nay"**: X phòng trống / Y phòng đang mở. **"Hết phòng hôm nay"** khi không còn phòng trống. **"Chưa có phòng"** khi homestay chưa có phòng nào đang mở.
 - **"Lỗi đồng bộ (n)"**: n kênh OTA có lần đồng bộ gần nhất bị lỗi; bấm để mở **Kênh OTA** (xem [[Calendar Feed|Calendar-Feed]]).
-- **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, xám Tạm ngưng) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó. Quản trị viên chỉ thấy bảng phòng của homestay mình là thành viên.
+- **Bảng phòng**: mỗi phòng một ô, **tô màu** theo trạng thái hôm nay (xanh lá Trống, xanh dương Đang có khách, đỏ Chờ khách, xám đậm Bảo trì, xám Tạm ngưng) (bảng bên dưới), kèm tên khách và ngày trả phòng, hoặc "Khách tới: dd/mm" nếu phòng trống. Ô có nhãn **Chưa dọn** khi phòng cần dọn. Bấm ô → trang homestay, cuộn tới phòng đó. Quản trị viên chỉ thấy bảng phòng của homestay mình là thành viên.
 
 **Trang homestay** là bảng việc hằng ngày — trên cùng là nhãn **Còn X/Y phòng hôm nay** và **Lỗi đồng bộ (n)** (bấm → Kênh OTA), rồi các nút **Lịch · Hoạt động · Phòng** (Hoạt động và Phòng chỉ chủ thấy). Bên dưới là danh sách phòng: phòng nhận khách trước, phòng tạm ngưng cuối danh sách (mờ). Mỗi thẻ phòng bắt đầu bằng **dải màu theo trạng thái** (cùng màu với ô phòng ở Tổng quan) và có:
 - **trạng thái hôm nay** (dùng chung cho bảng phòng ở Tổng quan):
@@ -157,6 +157,7 @@ Các thẻ homestay:
 | Trả hôm nay | Khách **đã nhận phòng** và hôm nay (hoặc đã quá) ngày trả phòng |
 | Đang có khách | Khách **đã nhận phòng** (đã bấm Check-in) |
 | Chờ khách | Có đặt phòng phủ hôm nay nhưng khách **chưa nhận phòng** (thêm "Trễ N ngày" nếu đã qua ngày nhận phòng) |
+| Bảo trì | Phòng đang **bảo trì** tới ngày dự kiến xong (#121) |
 | Trống | Không có ai ở / đặt hôm nay (kể cả khách đã trả phòng sớm) |
 | Tạm ngưng | Phòng đang tạm ngưng |
 
@@ -164,6 +165,11 @@ Các thẻ homestay:
 
 - khách hiện tại (tên · số khách, nút 📞 gọi), ngày ở và **"Tiếp theo: …"** cho đặt phòng kế tiếp;
 - nhãn **Trễ N ngày** / **Chưa dọn** và các nút **Dọn xong / Không đến / Check-in / Check-out** ngay trên thẻ phòng (nhân viên cũng dùng được).
+- **Báo bảo trì…** (#121, chủ và nhân viên; ẩn khi phòng đang có khách): nhập **Lý do** (ví dụ hỏng máy lạnh) và **Dự kiến xong** (từ hôm nay) → **Bảo trì**. Phòng bị **khoá từ hôm nay tới hết ngày dự kiến xong**: không còn là phòng trống trên hueni.me, không đặt mới / đổi ngày / khôi phục đặt phòng vào những đêm đó (báo *"Phòng bảo trì đến 03/10 (Hỏng máy lạnh). Chọn ngày từ 04/10 hoặc phòng khác."*), không Check-in hay đổi phòng sang được. Đặt phòng đã có từ trước vẫn giữ, lịch báo **trùng** để chủ đổi phòng / đổi ngày / huỷ. Thẻ phòng ghi *"Bảo trì đến 03/10 · Hỏng máy lạnh"* và nút **Xong bảo trì** (phòng sẵn sàng ngay). Qua ngày dự kiến xong mà chưa bấm, 00:05 hôm sau phòng tự chuyển sang **Chưa dọn**. Ghi vào Hoạt động: **Bảo trì**, **Xong bảo trì**, **Hết hạn bảo trì, cần dọn**.
+
+| Báo bảo trì | Đang bảo trì | Lịch phòng |
+|---|---|---|
+| ![Báo bảo trì](images/maintenance-form-phone.png) | ![Đang bảo trì](images/place-maintenance-phone.png) | ![Lịch: bảo trì](images/calendar-maintenance-phone.png) |
 
 Trang homestay **không** có giá, số khách tối đa hay nút sửa phòng nữa (#109): thiết lập phòng nằm ở mục **Phòng**.
 
@@ -205,7 +211,8 @@ Mỗi đặt phòng là một **thanh** kéo dài từ ngày nhận phòng tới
 | Xám, ghi "Airbnb" / "Booking.com" | Đặt phòng từ OTA (đồng bộ iCal) | **Chỉ xem**, không sửa được |
 | Đỏ nhạt, có **✓** trước tên | **Đã trả phòng** — khách đã đi; các đêm từ ngày trả phòng trở đi đã trống, đặt khách khác được | **Chỉ xem**, không sửa được |
 | Đỏ nhạt viền đỏ, ghi "… · quá hạn" | **Quá hạn chưa trả phòng** — khách đã qua ngày trả mà chưa Check-out; thanh kéo dài tới hôm nay vì phòng vẫn có khách | Sửa / Check-out |
-| Viền đỏ, phòng có ⚠ | **Trùng lịch** | — |
+| Viền đỏ, phòng có ⚠ | **Trùng lịch** (với OTA, hoặc nằm trong ngày **bảo trì**) | — |
+| Ô sọc xám, dưới tên phòng ghi **Bảo trì** | Phòng đang **bảo trì**: không bấm để đặt được | — |
 
 Khách **trả phòng hôm nay** mà chưa Check-out không có thanh ở cột hôm nay (đêm nay vẫn đặt khách mới được); dưới tên phòng có dòng **"Trả: Anh Nam"**.
 
@@ -492,6 +499,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #121 | **Bảo trì** phòng: lý do + ngày dự kiến xong, khoá phòng trên lịch và hueni.me, nhân viên cũng báo được ✅ (sau khi merge) |
 | #127 | Bỏ **Giữ chỗ** (giống app Zalo): mọi đặt phòng là chắc chắn; lịch tô vàng **! Chưa cọc**; nút **Khôi phục đặt phòng** cho đặt phòng đã huỷ ✅ |
 | #120 | Đặt phòng giữ giá đã chốt (đổi giá phòng chỉ áp dụng cho đặt phòng mới); giá thứ 6, thứ 7; báo cáo tính theo giá đã chốt; ô **Đã cọc** ✅ |
 
