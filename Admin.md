@@ -242,6 +242,10 @@ Trang **Sửa đặt phòng** dùng cùng form: dòng kiểm tra ghi **"✓ Khô
 |---|
 | ![Đặt phòng: trùng lịch](images/booking-new-taken-phone.png) |
 
+**Mã đặt phòng** (#124): mỗi đặt phòng có mã **DP-0001**, đánh số riêng cho từng homestay theo thứ tự tạo (cả đặt phòng nhập tay và từ Airbnb / Booking.com; đặt phòng cũ được đánh số theo ngày tạo). Mã hiện ở tiêu đề trang sửa (*Sửa đặt phòng DP-0142*), khi giữ / rê chuột trên thanh lịch, và trong Hôm nay (*DP-0142 · Phòng Garden · 01/10–03/10*). Đổi phòng vẫn giữ mã. Mã không lên hueni.me.
+
+  ![Mã trong Hôm nay](images/today-booking-code-phone.png) ![Mã trên trang sửa](images/booking-code-phone.png)
+
 **Sửa:** chạm vào thanh → form sửa. Đầu trang có khối nhận/trả phòng: **Check-in** khi khách đến (hoặc **Nhận phòng sớm** trước ngày đến, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)), **Check-out** khi khách đi (kể cả trả phòng sớm), hoặc giờ đã nhận / trả phòng. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang; ẩn khi khách đã nhận phòng) mở khung **Lý do huỷ** (#123): chọn **Khách huỷ**, **Không đến**, **Đặt nhầm** hoặc **Khác** (hiện ô để gõ lý do), rồi bấm **Xác nhận huỷ**. Bắt buộc có lý do; chưa chọn thì báo *"Lý do huỷ không thể để trống"*. Đặt phòng chuyển sang **đã huỷ**: không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay. Đặt phòng đã huỷ ghi *"Đã huỷ · lý do"* và có nút **Khôi phục đặt phòng** (nếu phòng vẫn trống những đêm đó; khôi phục thì bỏ lý do). Giữ / hoàn tiền cọc khi huỷ sẽ làm cùng phần thanh toán.
 
   ![Lý do huỷ](images/booking-cancel-phone.png) ![Đã huỷ](images/booking-cancelled-phone.png)
@@ -506,6 +510,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #124 | **Mã đặt phòng DP-0001** riêng từng homestay, hiện trên trang sửa, lịch và Hôm nay ✅ (sau khi merge) |
 | #123 | **Huỷ đặt phòng có lý do** (Khách huỷ / Không đến / Đặt nhầm / Khác), hiện trên đặt phòng và trong Lịch sử ✅ |
 | #122 | **Xoá phòng** chưa có đặt phòng, cảnh báo khi hạ số khách tối đa ✅ |
 | #121 | **Bảo trì** phòng: lý do + ngày dự kiến xong, khoá phòng trên lịch và hueni.me, nhân viên cũng báo được; chủ chọn được ở Sửa phòng cạnh Tạm ngưng ✅ |
