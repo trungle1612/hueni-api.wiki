@@ -122,7 +122,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Mục | Trạng thái | Ai thấy |
 |---|---|---|
 | Tổng quan | Đã có: việc **Hôm nay** (trả phòng, cần dọn, sắp đến, đang ở), bảng phòng của từng homestay, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
-| Lịch phòng | Đã có: lịch dạng timeline, đặt phòng / huỷ / khôi phục, Chưa cọc / Đã cọc (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
+| Lịch phòng | Đã có: lịch dạng timeline, đặt phòng / huỷ / khôi phục, thanh toán, Chưa cọc / Đã cọc (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Phòng | Đã có: danh sách phòng của mọi homestay mình là chủ, thêm / sửa phòng, kênh OTA (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) | Chủ (ít nhất một homestay) |
 | Báo cáo | Đã có: tiền phòng ước tính, phòng có khách, giá trung bình, khách từ đâu, lượt khách đến theo tháng; tháng đang chạy tính đến hôm nay + đã đặt trước (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
@@ -216,8 +216,8 @@ Mỗi đặt phòng là một **thanh** kéo dài từ ngày nhận phòng tới
 
 | Thanh | Nghĩa | Bấm vào |
 |---|---|---|
-| Đỏ đậm | **Đã cọc** — đặt phòng trực tiếp đã nhập tiền cọc, hoặc khách đã nhận phòng | Sửa / huỷ |
-| Vàng, **!** trước tên | **Chưa cọc** — đặt phòng trực tiếp chưa nhận phòng, ô Đã cọc còn trống (giống app Zalo) | Sửa (nhập Đã cọc) / huỷ |
+| Đỏ đậm | **Đã cọc** — đặt phòng trực tiếp đã thu tiền (cọc hoặc thanh toán), hoặc khách đã nhận phòng | Sửa / huỷ |
+| Vàng, **!** trước tên | **Chưa cọc** — đặt phòng trực tiếp chưa nhận phòng, chưa thu đồng nào (giống app Zalo) | Sửa (Ghi nhận thanh toán) / huỷ |
 | Xám, ghi "Airbnb" / "Booking.com" | Đặt phòng từ OTA (đồng bộ iCal) | **Chỉ xem**, không sửa được |
 | Đỏ nhạt, có **✓** trước tên | **Đã trả phòng** — khách đã đi; các đêm từ ngày trả phòng trở đi đã trống, đặt khách khác được | **Chỉ xem**, không sửa được |
 | Đỏ nhạt viền đỏ, ghi "… · quá hạn" | **Quá hạn chưa trả phòng** — khách đã qua ngày trả mà chưa Check-out; thanh kéo dài tới hôm nay vì phòng vẫn có khách | Sửa / Check-out |
@@ -234,7 +234,7 @@ Chữ trên thanh: tên khách → nếu trống thì ghi chú → nếu trống
 
 **Đặt phòng mới:** chạm vào **ô trống** của một phòng → form điền sẵn phòng và ngày nhận phòng (trả phòng = hôm sau); hoặc nút **+ Đặt phòng** → chọn sẵn **phòng đầu tiên còn trống** đêm đó (homestay chỉ có 1 phòng đang nhận khách thì hiện tên phòng, không cần chọn). Danh sách phòng ghi số khách tối đa, ví dụ *"Limdim · tối đa 4 khách"*.
 
-Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Giá mỗi đêm (chỉ chủ) · Đã cọc → Ghi chú**. **Giá mỗi đêm** (#120) chỉ chủ thấy: để trống thì lấy giá phòng lúc lưu (cả giá thứ 6, thứ 7 của phòng); nhập giá thì mọi đêm theo giá đó. Sửa đặt phòng thì hiện giá đã chốt, có thêm ô **Thứ 6, thứ 7** — đổi giá phòng sau đó không làm đổi giá này, đổi phòng cũng giữ giá. Nhân viên không thấy và không gửi được giá. **Đã cọc**: số tiền khách đã cọc, chủ và nhân viên đều nhập / sửa được, để trống = chưa cọc; ghi vào Hoạt động. Chỉ phòng và ngày là bắt buộc. **Số điện thoại** (nếu nhập) phải gọi được: chỉ số, dấu cách và `+ - . ( )`, 8–15 chữ số — số nước ngoài như `+82 10-1234-5678` vẫn được; gõ sai như `09o5…` báo **"Số điện thoại không hợp lệ: cần 8–15 chữ số"** ngay dưới ô. Tên khách tối đa 100 ký tự. **Không còn Giữ chỗ** (#127, giống app Zalo): mọi đặt phòng là đặt chắc chắn; tiền cọc xem ở **Đã cọc**. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
+Thứ tự: **Phòng → Nhận / Trả phòng → dòng kiểm tra → Tên khách → Số điện thoại → Số khách (tối đa N) → Giá mỗi đêm (chỉ chủ) · Đã cọc → Ghi chú**. **Giá mỗi đêm** (#120) chỉ chủ thấy: để trống thì lấy giá phòng lúc lưu (cả giá thứ 6, thứ 7 của phòng); nhập giá thì mọi đêm theo giá đó. Sửa đặt phòng thì hiện giá đã chốt, có thêm ô **Thứ 6, thứ 7** — đổi giá phòng sau đó không làm đổi giá này, đổi phòng cũng giữ giá. Nhân viên không thấy và không gửi được giá. **Đã cọc** (chỉ khi tạo mới): số tiền khách đã cọc và hình thức (Tiền mặt / Chuyển khoản / Thẻ), chủ và nhân viên đều nhập được, để trống = chưa cọc; lưu thành khoản thu đầu tiên trong **Thanh toán** (#139), không lớn hơn tiền phòng. Sau đó thu thêm ở **Ghi nhận thanh toán**. Chỉ phòng và ngày là bắt buộc. **Số điện thoại** (nếu nhập) phải gọi được: chỉ số, dấu cách và `+ - . ( )`, 8–15 chữ số — số nước ngoài như `+82 10-1234-5678` vẫn được; gõ sai như `09o5…` báo **"Số điện thoại không hợp lệ: cần 8–15 chữ số"** ngay dưới ô. Tên khách tối đa 100 ký tự. **Không còn Giữ chỗ** (#127, giống app Zalo): mọi đặt phòng là đặt chắc chắn; tiền cọc xem ở **Đã cọc**. Bấm **Đặt phòng** để lưu, **Huỷ** quay về lịch.
 
 **Dòng kiểm tra** ngay dưới ngày, cập nhật **mỗi khi đổi phòng hoặc ngày, trước khi lưu**:
 - **"✓ Garden còn trống · 2 đêm (01/10–03/10)"** — đặt được;
@@ -251,13 +251,29 @@ Trang **Sửa đặt phòng** dùng cùng form: dòng kiểm tra ghi **"✓ Khô
 
   ![Mã trong Hôm nay](images/today-booking-code-phone.png) ![Mã trên trang sửa](images/booking-code-phone.png)
 
-**Sửa:** chạm vào thanh → form sửa. Đầu trang có khối nhận/trả phòng: **Check-in** khi khách đến (hoặc **Nhận phòng sớm** trước ngày đến, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)), **Check-out** khi khách đi (kể cả trả phòng sớm), hoặc giờ đã nhận / trả phòng. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang; ẩn khi khách đã nhận phòng) mở khung **Lý do huỷ** (#123): chọn **Khách huỷ**, **Không đến**, **Đặt nhầm** hoặc **Khác** (hiện ô để gõ lý do), rồi bấm **Xác nhận huỷ**. Bắt buộc có lý do; chưa chọn thì báo *"Lý do huỷ không thể để trống"*. Đặt phòng chuyển sang **đã huỷ**: không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay. Đặt phòng đã huỷ ghi *"Đã huỷ · lý do"* và có nút **Khôi phục đặt phòng** (nếu phòng vẫn trống những đêm đó; khôi phục thì bỏ lý do). Giữ / hoàn tiền cọc khi huỷ sẽ làm cùng phần thanh toán.
+**Sửa:** chạm vào thanh → form sửa. Đầu trang có khối nhận/trả phòng: **Check-in** khi khách đến (hoặc **Nhận phòng sớm** trước ngày đến, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)), **Check-out** khi khách đi (kể cả trả phòng sớm), hoặc giờ đã nhận / trả phòng. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang; ẩn khi khách đã nhận phòng) mở khung **Lý do huỷ** (#123): chọn **Khách huỷ**, **Không đến**, **Đặt nhầm** hoặc **Khác** (hiện ô để gõ lý do), rồi bấm **Xác nhận huỷ**. Bắt buộc có lý do; chưa chọn thì báo *"Lý do huỷ không thể để trống"*. Đặt phòng chuyển sang **đã huỷ**: không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay. Đặt phòng đã huỷ ghi *"Đã huỷ · lý do"* và có nút **Khôi phục đặt phòng** (nếu phòng vẫn trống những đêm đó; khôi phục thì bỏ lý do). Đã thu tiền thì khung huỷ hỏi thêm **Tiền cọc X**: **Giữ lại tiền cọc** (mặc định) hoặc, chỉ chủ, **Hoàn cọc · Tiền mặt / Chuyển khoản / Thẻ** (hoàn toàn bộ số đã thu, báo *"Đã huỷ đặt phòng. Đã hoàn X."*). Nhân viên chỉ giữ lại được: *"Chỉ chủ cơ sở hoàn cọc được."*
 
   ![Lý do huỷ](images/booking-cancel-phone.png) ![Đã huỷ](images/booking-cancelled-phone.png)
 
 | Đặt phòng đã huỷ |
 |---|
 | ![Khôi phục đặt phòng](images/booking-cancelled-phone.png) |
+
+### Thanh toán (#139)
+
+| Thanh toán | Ghi nhận · Chuyển khoản | Huỷ: giữ / hoàn cọc | Tài khoản chuyển khoản |
+|---|---|---|---|
+| ![Thanh toán](images/payments-phone.png) | ![Ghi nhận thanh toán](images/payment-sheet-phone.png) | ![Hoàn cọc](images/cancel-refund-phone.png) | ![Tài khoản](images/bank-account-phone.png) |
+
+Trang **Sửa đặt phòng** có khối **Thanh toán** ngay dưới khối nhận / trả phòng:
+- **Tiền phòng**: chủ thấy từng dòng *2 đêm × 450.000 ₫*, *1 đêm T6–T7 × 550.000 ₫*; nhân viên chỉ thấy tổng **Tiền phòng** (cần biết để thu tiền, không thấy giá mỗi đêm). Chưa có giá → *"Chưa có giá phòng"*.
+- Các khoản đã thu / hoàn: *Cọc · Tiền mặt · 22/10 · Chị Lan −300.000 ₫*. Chủ có nút **✕** xoá khoản ghi nhầm (có hỏi lại).
+- **Còn phải thu X** (cam), **Đã thu đủ ✓**, hoặc **Thu dư X** khi giá bị hạ sau khi thu.
+- **Ghi nhận thanh toán**: **Thu tiền / Hoàn tiền** (Hoàn tiền chỉ chủ), **Số tiền** (sẵn số còn phải thu, có thể thu một phần; `500k` cũng được), **Hình thức** Tiền mặt / Chuyển khoản / Thẻ, **Ghi chú**. Chọn **Chuyển khoản** thì hiện ngân hàng, số tài khoản, chủ tài khoản và **Nội dung: DP0142** (mã đặt phòng bỏ gạch). Thu quá số còn phải thu báo *"Số tiền không được lớn hơn số còn phải thu (X)"*; hoàn quá số đã thu cũng bị chặn. Đặt phòng đã huỷ chỉ hoàn tiền được.
+- **Nhận phòng / Trả phòng khi còn nợ**: nút thành hai — **Đã thu X, nhận phòng** (ghi khoản thu tiền mặt X rồi nhận phòng) và **Nhận phòng, ghi nợ**; thông báo ghi *"· đã thu X"* hoặc *"· còn nợ X"*. Giống ở Tổng quan và trang homestay.
+- **Tài khoản chuyển khoản** (chỉ chủ): khung gập cuối trang homestay, nhập **Ngân hàng**, **Số tài khoản**, **Chủ tài khoản**. Chưa nhập thì Chuyển khoản báo *"Chưa có tài khoản chuyển khoản"*.
+- Đặt phòng Airbnb / Booking.com / Agoda: khách trả trên OTA, không ghi nhận thanh toán ở đây.
+- Hoạt động ghi **Thu tiền** / **Hoàn tiền** / **Xoá khoản thu**: *300.000 ₫ · Chuyển khoản · DP-0142*. Đặt phòng có **Đã cọc** cũ được chuyển thành khoản *Cọc · Tiền mặt*.
 
 **Không cho đặt trùng:** đặt phòng (chưa huỷ) không được trùng ngày với đặt phòng khác **cùng phòng**, kể cả đặt phòng từ OTA → báo lỗi nêu rõ trùng **đêm nào** và **với đặt phòng nào**, ví dụ **"Trùng lịch đêm 05/10 với Airbnb (05/10–08/10). Đổi ngày hoặc huỷ đặt phòng bị trùng."**
 
@@ -520,6 +536,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #139 | **Thanh toán**: thu nhiều lần, hoàn tiền, Còn phải thu, Đã thu X khi nhận / trả phòng, giữ / hoàn cọc khi huỷ, tài khoản chuyển khoản ✅ (sau khi merge) |
 | #138 | Phòng có **Tầng**, **Loại phòng** (danh sách cố định), **Tiện nghi**, **Ghi chú nội bộ**; trang homestay xếp theo tầng; lọc lịch theo loại ✅ |
 | #125 | Kênh **Agoda**, **Hoa hồng %** từng kênh, **Đồng bộ tất cả** ✅ |
 | #124 | **Mã đặt phòng DP-0001** riêng từng homestay, hiện trên trang sửa, lịch và Hôm nay ✅ |
