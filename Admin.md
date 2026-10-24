@@ -275,6 +275,19 @@ Trang **Sửa đặt phòng** có khối **Thanh toán** ngay dưới khối nh�
 - Đặt phòng Airbnb / Booking.com / Agoda: khách trả trên OTA, không ghi nhận thanh toán ở đây.
 - Hoạt động ghi **Thu tiền** / **Hoàn tiền** / **Xoá khoản thu**: *300.000 ₫ · Chuyển khoản · DP-0142*. Đặt phòng có **Đã cọc** cũ được chuyển thành khoản *Cọc · Tiền mặt*.
 
+### Dịch vụ và giảm giá (#140)
+
+| Dịch vụ trên đặt phòng | Giảm giá | Danh sách dịch vụ (chủ) |
+|---|---|---|
+| ![Dịch vụ](images/folio-phone.png) | ![Giảm giá](images/discount-phone.png) | ![Danh sách dịch vụ](images/services-phone.png) |
+
+- **+ Thêm dịch vụ** (chủ và nhân viên) trong khối Thanh toán: chọn từ danh sách của homestay (*Giặt ủi · 30.000 ₫/kg*), nhập **số lượng**, bấm **Thêm**. Dòng dịch vụ ghi *Nước suối · 2 chai × 15.000 ₫ 30.000 ₫*, có **✕** để bỏ (có hỏi lại). Giá được chép lúc thêm: chủ đổi giá trong danh sách sau đó không làm đổi đặt phòng đã thêm.
+- **Giảm giá**: nhập số tiền (`50k`, `100.000`) hoặc phần trăm tiền phòng (`10%`), kèm **lý do** (bắt buộc). Không vượt quá tiền phòng (*"Giảm giá không được lớn hơn tiền phòng (X)"*); **nhân viên giảm tối đa 10%** (*"Giảm giá nhân viên giảm tối đa 10% tiền phòng (X)"*). Xoá trống ô số tiền → bỏ giảm giá. Dòng *Giảm giá · Khách quen −100.000 ₫*.
+- Có dịch vụ hoặc giảm giá thì hiện dòng **Tổng** = tiền phòng + dịch vụ − giảm giá; **Còn phải thu** = Tổng − đã thu. Nút **Đã thu X, nhận phòng / trả phòng** cũng tính theo Tổng.
+- **Dịch vụ** (chỉ chủ): khung gập trên trang homestay, mỗi dịch vụ một dòng **Tên · Giá · Đơn vị** (đơn vị để trống nếu tính một lần) với **Lưu** và **✕**; dòng cuối thêm dịch vụ mới. Trùng tên báo *"Tên dịch vụ đã tồn tại"*. Mọi homestay bắt đầu với 5 dịch vụ mẫu: Nước suối 15.000 ₫/chai, Giặt ủi 30.000 ₫/kg, Thuê xe máy 150.000 ₫/ngày, Nhận phòng sớm 100.000 ₫, Trả phòng muộn 150.000 ₫.
+- Hoạt động ghi **Thêm dịch vụ** / **Bỏ dịch vụ** (*Nước suối × 2 chai · 30.000 ₫ · DP-0142*) và *Sửa đặt phòng: giảm giá — → 100.000 ₫ (Khách quen)*, kèm tên người làm.
+- Phiếu thu gửi Zalo và hoá đơn điện tử: chưa làm.
+
 **Không cho đặt trùng:** đặt phòng (chưa huỷ) không được trùng ngày với đặt phòng khác **cùng phòng**, kể cả đặt phòng từ OTA → báo lỗi nêu rõ trùng **đêm nào** và **với đặt phòng nào**, ví dụ **"Trùng lịch đêm 05/10 với Airbnb (05/10–08/10). Đổi ngày hoặc huỷ đặt phòng bị trùng."**
 
 **Trùng lịch với OTA:** đặt phòng từ Airbnb / Booking.com **không thể từ chối** (OTA đã bán đêm đó). Nếu khách OTA đặt trùng ngày với một đặt phòng nhập tay, cả hai thanh có **viền đỏ**, phòng có dấu **⚠**, và đầu trang báo ví dụ *"⚠ Limdim: Airbnb 02/10–06/10 trùng với “Anh Minh”"*. Chủ nhà xử lý bằng cách đổi ngày, đổi phòng (huỷ rồi đặt lại) hoặc huỷ đặt phòng nhập tay.
@@ -536,6 +549,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #140 | **Dịch vụ** trên đặt phòng (danh sách riêng từng homestay, 5 dịch vụ mẫu), **Giảm giá** số tiền hoặc %, nhân viên tối đa 10%; Tổng = phòng + dịch vụ − giảm giá ✅ (sau khi merge) |
 | #139 | **Thanh toán**: thu nhiều lần, hoàn tiền, Còn phải thu, Đã thu X khi nhận / trả phòng, giữ / hoàn cọc khi huỷ, tài khoản chuyển khoản ✅ |
 | #138 | Phòng có **Tầng**, **Loại phòng** (danh sách cố định), **Tiện nghi**, **Ghi chú nội bộ**; trang homestay xếp theo tầng; lọc lịch theo loại ✅ |
 | #125 | Kênh **Agoda**, **Hoa hồng %** từng kênh, **Đồng bộ tất cả** ✅ |
