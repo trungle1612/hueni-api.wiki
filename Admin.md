@@ -121,7 +121,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 
 | Mục | Trạng thái | Ai thấy |
 |---|---|---|
-| Tổng quan | Đã có: việc **Hôm nay** (trả phòng, cần dọn, sắp đến, đang ở), bảng phòng của từng homestay, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
+| Tổng quan | Đã có: **Hôm nay / Ngày mai** (chờ đi, cần dọn, chờ đến, đang ở), **Cần xử lý**, bảng phòng của từng homestay, số phòng trống hôm nay, lỗi đồng bộ | Mọi người |
 | Lịch phòng | Đã có: lịch dạng timeline, đặt phòng / huỷ / khôi phục, thanh toán, Chưa cọc / Đã cọc (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Phòng | Đã có: danh sách phòng của mọi homestay mình là chủ, thêm / sửa phòng, kênh OTA (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) | Chủ (ít nhất một homestay) |
@@ -136,7 +136,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 |---|---|---|---|
 | ![Tổng quan](images/today-phone.png) | ![Trang homestay](images/place-phone.png) | ![Phòng](images/rooms-phone.png) | ![Sửa phòng](images/room-form-phone.png) |
 
-**Tổng quan** — trên cùng là 4 ô đếm: **Sắp đến · Đang ở · Trả phòng · Cần dọn** (mờ khi bằng 0). Tiếp theo là khối **Hôm nay** (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Bên dưới, mỗi homestay một thẻ; bấm tên homestay để mở trang homestay. Nhãn **Chủ / Nhân viên** chỉ hiện khi bạn thuộc từ 2 homestay.
+**Tổng quan** — trên cùng là nút chuyển **Hôm nay / Ngày mai** (#142), rồi 4 ô đếm: **Chờ đến · Chờ đi · Đang ở** (*1/2* = 1 trong 2 phòng đang nhận khách) **· Cần dọn** (mờ khi bằng 0), khung **Cần xử lý** và khối **Hôm nay** (xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)). Bên dưới, mỗi homestay một thẻ; bấm tên homestay để mở trang homestay. Nhãn **Chủ / Nhân viên** chỉ hiện khi bạn thuộc từ 2 homestay.
 
 **Quản trị viên** còn có danh sách **Homestay** cuối trang: **mọi** homestay với tên, thành viên (Chủ / Nhân viên) và **"Kênh OTA lỗi: N"** nếu đồng bộ đang lỗi — để biết cần gọi ai. Không có số phòng trống, giá hay khách; tên chỉ bấm được ở homestay mình là thành viên.
 
@@ -409,6 +409,19 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 |---|
 | ![Khách đang ở](images/booking-in-house-phone.png) |
 
+| Ngày mai |
+|---|
+| ![Ngày mai](images/tomorrow-phone.png) |
+
+**Cần xử lý · n** (#142, ngay dưới 4 ô đếm, chủ và nhân viên): những việc cần làm trước, mỗi dòng bấm để mở chỗ xử lý:
+- **Trùng lịch OTA** (đỏ): đặt phòng Airbnb / Booking.com / Agoda trùng đêm với đặt phòng trực tiếp, từ hôm nay trở đi (*Airbnb và Chị Lan · Phòng Limdim · 11/10*) → mở Lịch phòng từ ngày trùng.
+- **Khách đến, phòng chưa dọn**: khách Chờ đến hôm nay mà phòng còn *Chưa dọn* → mở thẻ phòng trên trang homestay.
+- **Chưa khai báo lưu trú**: khách đang ở chưa bấm Đã khai báo → mở đặt phòng.
+
+Hiện 3 dòng đầu, còn nữa thì bấm **Xem thêm N**. Không có gì thì khung này ẩn. Khung giống nhau ở Hôm nay và Ngày mai.
+
+**Ngày mai:** cùng các nhóm nhưng cho ngày mai, **không có nút** (chỉ có 📞 gọi khách): **Chờ đi** = khách sẽ trả phòng ngày mai, **Sẽ cần dọn** = phòng của họ, **Chờ đến** = khách nhận phòng ngày mai, **Đang ở** = khách ở tiếp qua đêm mai. Không có ai thì ghi *"Ngày mai chưa có khách đến hay đi."*
+
 Khối **Hôm nay** ở đầu Tổng quan là danh sách việc trong ngày, gộp mọi homestay của bạn (ai có từ 2 homestay sẽ thấy tên homestay trên từng dòng). Không có việc gì thì khối này ẩn.
 
 **Quản trị viên** chỉ có Hôm nay và bảng phòng ở homestay mình là **thành viên** (Chủ / Nhân viên), như mọi người. Không là thành viên ở đâu → không có Hôm nay, không có bảng phòng, chỉ có danh sách homestay (mục 6b).
@@ -417,9 +430,9 @@ Các nhóm xếp theo nhịp một ngày:
 
 | Nhóm | Ai | Nút |
 |---|---|---|
-| **Trả phòng** | Khách đã nhận phòng, hôm nay là ngày trả phòng. **"Quá hạn N ngày"** (đỏ) nếu đã qua ngày trả mà chưa bấm Check-out — phòng **vẫn tính là có khách** (không trống trên hueni.me, không đặt khách khác được) cho tới khi Check-out | **Check-out** |
+| **Chờ đi** | Khách đã nhận phòng, hôm nay là ngày trả phòng. **"Quá hạn N ngày"** (đỏ) nếu đã qua ngày trả mà chưa bấm Check-out — phòng **vẫn tính là có khách** (không trống trên hueni.me, không đặt khách khác được) cho tới khi Check-out | **Check-out** |
 | **Cần dọn** | Phòng chưa dọn | **Dọn xong** |
-| **Sắp đến** | Đặt phòng phủ hôm nay, khách chưa nhận phòng (khách của **đêm qua** vẫn nằm đây tới **06:00** sáng). **"Trễ N ngày"** nếu đã qua ngày nhận phòng; **"Phòng chưa dọn"** nếu phòng chưa dọn; **"Phòng còn khách"** (thay nút Check-in) nếu khách trước chưa trả phòng | 📞 gọi khách (nếu có số), **Không đến** (khách trễ), ô **Số khách** (nếu đặt phòng chưa có) + **Check-in** |
+| **Chờ đến** | Đặt phòng phủ hôm nay, khách chưa nhận phòng (khách của **đêm qua** vẫn nằm đây tới **06:00** sáng). **"Trễ N ngày"** nếu đã qua ngày nhận phòng; **"Phòng chưa dọn"** nếu phòng chưa dọn; **"Phòng còn khách"** (thay nút Check-in) nếu khách trước chưa trả phòng | 📞 gọi khách (nếu có số), **Không đến** (khách trễ), ô **Số khách** (nếu đặt phòng chưa có) + **Check-in** |
 | **Đang ở** | Khách đã nhận phòng, chưa tới ngày trả. **"Chưa khai báo lưu trú"** nếu chưa bấm Đã khai báo | **Đã khai báo** (trả phòng sớm: mở đặt phòng → Check-out) |
 
 Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, vì đặt phòng OTA chỉ xem).
@@ -555,6 +568,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #142 | Tổng quan: **Hôm nay / Ngày mai**, **Cần xử lý** (trùng lịch OTA, khách đến phòng chưa dọn, chưa khai báo lưu trú), ô đếm Chờ đến · Chờ đi · Đang ở x/y · Cần dọn ✅ (sau khi merge) |
 | #141 | **Báo cáo**: 7 ngày · Tháng này · tháng trước, doanh thu gồm dịch vụ − giảm giá, **Còn phải thu**, **Công nợ chưa thu** (quá hạn màu đỏ), **Thực nhận** theo hoa hồng, Top 5 phòng, **Xuất CSV** ✅ |
 | #140 | **Dịch vụ** trên đặt phòng (danh sách riêng từng homestay, 5 dịch vụ mẫu), **Giảm giá** số tiền hoặc %, nhân viên tối đa 10%; Tổng = phòng + dịch vụ − giảm giá ✅ |
 | #139 | **Thanh toán**: thu nhiều lần, hoàn tiền, Còn phải thu, Đã thu X khi nhận / trả phòng, giữ / hoàn cọc khi huỷ, tài khoản chuyển khoản ✅ |
