@@ -184,10 +184,13 @@ Trang homestay **không** có giá, số khách tối đa hay nút sửa phòng 
 **Báo lỗi** — lỗi hiện **ngay dưới ô** sai (viền đỏ), con trỏ nhảy tới ô sai đầu tiên; ô giá giữ nguyên chữ đã gõ để sửa.
 
 **Sửa phòng** — tiêu đề là **Phòng {tên}**, trên đó ghi homestay; nút ‹ quay về **Phòng**. Thứ tự: **Thông tin phòng** (tên, số khách tối đa, giá, trạng thái trên hueni.me) → **Kênh OTA** ([mục 6d](#6d-kênh-ota)) → **Lịch sử** (5 thay đổi gần nhất).
-- **Trạng thái**: chọn **Nhận khách** (hiện là phòng trống trên hueni.me khi chưa có khách), **Bảo trì** (đang sửa chữa: hiện thêm ô **Lý do** và **Dự kiến xong**, giống *Báo bảo trì…* trên trang homestay) hoặc **Tạm ngưng** (không cho thuê một thời gian dài: không hiện trên hueni.me và lịch phòng). Có hiệu lực **ngay** khi bấm Lưu. Chọn Nhận khách / Tạm ngưng khi đang Bảo trì = xong bảo trì. Không còn công tắc bấm một chạm trên thẻ phòng.
+- **Trạng thái**: chọn **Nhận đặt phòng mới** (hiện là phòng trống trên hueni.me khi chưa có khách), **Bảo trì** (đang sửa chữa: hiện thêm ô **Lý do** và **Dự kiến xong**, giống *Báo bảo trì…* trên trang homestay) hoặc **Tạm ngưng** (không cho thuê một thời gian dài: không hiện trên hueni.me và lịch phòng). Có hiệu lực **ngay** khi bấm Lưu. Chọn Nhận khách / Tạm ngưng khi đang Bảo trì = xong bảo trì. Không còn công tắc bấm một chạm trên thẻ phòng.
 
   ![Sửa phòng: Bảo trì](images/room-form-maintenance.png) ![Phòng: nhãn Bảo trì](images/rooms-maintenance.png)
-- Phòng **không xoá được**, để giữ lịch sử đặt phòng; đang sửa chữa thì chọn Bảo trì, không cho thuê nữa thì chọn Tạm ngưng.
+- **Số khách tối đa** hạ thấp hơn số khách của đặt phòng sắp tới vẫn **lưu**, thông báo nêu từng đặt phòng đó (*"Đặt phòng 01/10–03/10 có 4 khách, nhiều hơn tối đa 2."*) để chủ đổi phòng hoặc liên hệ khách (#122).
+- **Xoá phòng** (cuối trang, #122): chỉ xoá được phòng **chưa từng có đặt phòng** (thêm nhầm) — bấm **Xoá Phòng …**, xác nhận, phòng và kênh OTA của phòng bị xoá, ghi **Xoá phòng** vào Hoạt động. Còn đặt phòng sắp tới → liệt kê (khách · ngày, bấm mở) và nhắc đổi phòng / huỷ trước, hoặc Tạm ngưng. Chỉ có đặt phòng cũ → không xoá, để giữ lịch sử và Báo cáo; đang sửa chữa thì chọn Bảo trì, không cho thuê nữa thì chọn Tạm ngưng.
+
+  ![Còn đặt phòng sắp tới](images/room-delete-blocked-phone.png) ![Xoá phòng](images/room-delete-phone.png) ![Cảnh báo số khách](images/room-capacity-warning-phone.png)
 - **Đổi giá chỉ áp dụng cho đặt phòng mới** (#120): mỗi đặt phòng giữ giá lúc tạo. Lưu giá mới xong, lời nhắc ghi *"N đặt phòng sắp tới giữ giá cũ."*; giá T6–T7 thấp hơn ngày thường thì nhắc kiểm tra lại (vẫn lưu).
 
 **Nhập giá**: ô giá hiện sẵn dạng `450.000`; gõ kiểu Việt Nam đều được — `450000`, `450.000`, `450,000`, `450 000 ₫`, `450k`, `450 nghìn`, `1,2tr`, `1.5 triệu`. Gõ sai như `450kk` hay `-100` sẽ báo lỗi **"Giá mỗi đêm không phải là số"** thay vì lưu sai. Để trống = chưa có giá. Ô **Thứ 6, thứ 7** nhập giống vậy: đêm thứ 6 và thứ 7 tính giá này.
@@ -501,6 +504,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #122 | **Xoá phòng** chưa có đặt phòng, cảnh báo khi hạ số khách tối đa ✅ (sau khi merge) |
 | #121 | **Bảo trì** phòng: lý do + ngày dự kiến xong, khoá phòng trên lịch và hueni.me, nhân viên cũng báo được; chủ chọn được ở Sửa phòng cạnh Tạm ngưng ✅ |
 | #127 | Bỏ **Giữ chỗ** (giống app Zalo): mọi đặt phòng là chắc chắn; lịch tô vàng **! Chưa cọc**; nút **Khôi phục đặt phòng** cho đặt phòng đã huỷ ✅ |
 | #120 | Đặt phòng giữ giá đã chốt (đổi giá phòng chỉ áp dụng cho đặt phòng mới); giá thứ 6, thứ 7; báo cáo tính theo giá đã chốt; ô **Đã cọc** ✅ |
