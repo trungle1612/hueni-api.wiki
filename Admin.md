@@ -450,7 +450,7 @@ Chủ xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, ha
 
 **Trang Hoạt động:** trang homestay → nút **Hoạt động**. Mới nhất ở trên, nhóm theo ngày (Hôm nay, Hôm qua, Thứ hai 28/09…), 50 dòng một trang, bấm **Xem cũ hơn** để xem tiếp. Mỗi dòng: **biểu tượng màu** theo loại việc · nhãn **Phòng Sen** · **việc** (chữ đậm) · chi tiết; bên dưới là **người làm**, bên phải là **giờ**.
 
-**Lịch sử:** cuối trang **Sửa đặt phòng** (lịch sử của đặt phòng đó) và **Sửa phòng** (5 thay đổi gần nhất của phòng, đặt phòng và kênh OTA của phòng; **Xem tất cả hoạt động ›** mở trang Hoạt động). Ở đây không có nhãn phòng vì đã biết là phòng nào.
+**Lịch sử:** cuối trang **Sửa đặt phòng** (lịch sử của đặt phòng đó, gồm cả thu / hoàn tiền và dịch vụ) và **Sửa phòng** (5 thay đổi gần nhất của phòng, đặt phòng và kênh OTA của phòng; **Xem tất cả hoạt động ›** mở trang Hoạt động). Ở đây không có nhãn phòng vì đã biết là phòng nào.
 
 **Được ghi lại:**
 
