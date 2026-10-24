@@ -91,7 +91,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 | Kênh OTA: **Đồng bộ ngay** | ✅ | ✅ (trong trang Kênh OTA) |
 | Thành viên: thêm, đổi vai trò, xoá, link liên kết Zalo | ✅ | ❌ |
 | Hoạt động, Lịch sử (ai đổi gì) | ✅ | ❌ |
-| Báo cáo (công suất, doanh thu ước tính) | ✅ | ❌ không thấy mục trong menu |
+| Báo cáo (doanh thu, công nợ, xuất CSV) | ✅ | ❌ không thấy mục trong menu |
 
 Vai trò hiện bằng nhãn **"Chủ"** / **"Nhân viên"** trên thẻ homestay ở Tổng quan và cạnh tên homestay.
 
@@ -125,7 +125,7 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Lịch phòng | Đã có: lịch dạng timeline, đặt phòng / huỷ / khôi phục, thanh toán, Chưa cọc / Đã cọc (xem [mục 6c](#6c-lịch-phòng)) | Mọi người |
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Phòng | Đã có: danh sách phòng của mọi homestay mình là chủ, thêm / sửa phòng, kênh OTA (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) | Chủ (ít nhất một homestay) |
-| Báo cáo | Đã có: tiền phòng ước tính, phòng có khách, giá trung bình, khách từ đâu, lượt khách đến theo tháng; tháng đang chạy tính đến hôm nay + đã đặt trước (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
+| Báo cáo | Đã có: 7 ngày / theo tháng, doanh thu, phòng có khách, giá trung bình, còn phải thu, công nợ, theo nguồn đặt + thực nhận, lượt khách đến, xuất CSV; tháng đang chạy tính đến hôm nay + đã đặt trước (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
 | Người dùng | Đã có: tạo tài khoản, gán homestay, link liên kết Zalo / đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
 | Đồng bộ | Đã có: lịch sử từng lần đồng bộ iCal (xem [mục 6j](#6j-lịch-sử-đồng-bộ)) | Chỉ quản trị viên |
 
@@ -306,7 +306,7 @@ Kênh OTA là **link lịch iCal** của Airbnb / Booking.com / **Agoda** (#125)
 **Menu Kênh OTA** — mọi phòng, chia theo homestay; phòng có kênh **lỗi** đứng đầu. Mỗi phòng ghi từng kênh và lần đồng bộ gần nhất, nhãn **"n lỗi"** / **OK** / **"Chưa có kênh"**. Mỗi kênh có nút **↻ Đồng bộ ngay** (cả chủ và nhân viên). Chủ chạm vào tên phòng → trang Sửa phòng để thêm / xoá kênh.
 
 - **↻ Đồng bộ tất cả** (#125, cạnh tên homestay; chủ và nhân viên): đồng bộ mọi kênh của homestay, chạy nền → *"Đang đồng bộ 3 kênh của … Tải lại trang sau ít phút."* Kênh vừa đồng bộ trong 1 phút qua được bỏ qua.
-- **Hoa hồng** (#125, chỉ chủ): khung gập dưới tên homestay, dòng tóm tắt *"Airbnb 15,5% · Booking.com 18%"* hoặc *"Chưa nhập"*. Mở ra nhập **%** cho Airbnb / Booking.com / Agoda (nhận `15,5`; để trống = chưa biết; 0–100, sai thì báo *"Hoa hồng phải là số từ 0 đến 100."*), bấm **Lưu hoa hồng**. Áp dụng cho mọi phòng của homestay; sau này dùng để tính **Thực nhận** trong Báo cáo.
+- **Hoa hồng** (#125, chỉ chủ): khung gập dưới tên homestay, dòng tóm tắt *"Airbnb 15,5% · Booking.com 18%"* hoặc *"Chưa nhập"*. Mở ra nhập **%** cho Airbnb / Booking.com / Agoda (nhận `15,5`; để trống = chưa biết; 0–100, sai thì báo *"Hoa hồng phải là số từ 0 đến 100."*), bấm **Lưu hoa hồng**. Áp dụng cho mọi phòng của homestay; dùng để tính **Thực nhận** trong Báo cáo.
 
   ![Hoa hồng và Đồng bộ tất cả](images/channels-commissions-phone.png)
 
@@ -476,9 +476,11 @@ Chủ xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, ha
 
 ## 6i. Báo cáo
 
-![Báo cáo](images/report-phone.png)
+| Báo cáo 7 ngày | Công nợ, theo phòng, theo nguồn |
+|---|---|
+| ![Báo cáo](images/report-phone.png) | ![Công nợ](images/report-debts-phone.png) |
 
-Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link → "Bạn không có quyền"). Mở homestay đầu tiên mình là chủ; đổi homestay ở ô chọn trên cùng (giữ nguyên tháng). Xem **từng tháng**, bấm **‹ Tháng 9** / **Tháng 11 ›** để sang tháng trước / sau, **Về tháng này** để quay lại.
+Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link → "Bạn không có quyền"). Mở homestay đầu tiên mình là chủ; đổi homestay ở ô chọn trên cùng (giữ nguyên kỳ). Ba thẻ trên cùng (#141): **7 ngày** (6 ngày trước tới hôm nay, so với 7 ngày trước đó) · **Tháng này** · **Tháng 9** (tháng trước). Ở xem theo tháng, bấm **‹ Tháng 9** / **Tháng 11 ›** để sang tháng khác, **Về tháng này** để quay lại.
 
 - **Tháng đang chạy** tính từ ngày 1 **đến hôm nay** (ví dụ 1–20/10) và so với **cùng kỳ tháng trước** (1–20/9). Các đêm đã xác nhận **sau hôm nay** hiện riêng: "Đã đặt trước 3 đêm từ 21/10 đến cuối tháng · khoảng 1.200.000 ₫".
 - **Tháng sau** (chưa đến): chỉ hiện số đã đặt trước, không so sánh.
@@ -487,17 +489,20 @@ Menu **Báo cáo** (chỉ chủ; nhân viên không thấy mục này, mở link
 
 | Số | Nghĩa |
 |---|---|
-| **Tiền phòng (ước tính)** | Số to nhất trên trang. Mỗi đêm có khách × **giá đã chốt của đặt phòng đó** (đêm thứ 6, thứ 7 theo giá T6–T7), gồm cả đơn Airbnb / Booking.com (giá phòng lúc đồng bộ về, chưa trừ hoa hồng). Đặt phòng tạo khi phòng chưa có giá thì theo giá phòng hiện tại. Đêm **chưa có giá** không tính (bấm **Chưa có giá** để nhập giá phòng). |
+| **Doanh thu** | Số to nhất trên trang. Mỗi đêm có khách × **giá đã chốt của đặt phòng đó** (đêm thứ 6, thứ 7 theo giá T6–T7), cộng **dịch vụ** trừ **giảm giá** của đặt phòng (chia đều cho các đêm, nên đặt phòng qua hai tháng chia theo đêm), gồm cả **tiền chưa thu** và đơn Airbnb / Booking.com (giá phòng lúc đồng bộ về, chưa trừ hoa hồng). Đặt phòng tạo khi phòng chưa có giá thì theo giá phòng hiện tại. Đêm **chưa có giá** không tính tiền phòng (bấm **Chưa có giá** để nhập giá phòng). |
 | **Phòng có khách** | Số đêm có khách ÷ (số ngày × số phòng), ví dụ "8 trong 40 đêm". Không tính đặt phòng đã huỷ. Khách trả phòng sớm thì các đêm còn lại không tính; khách quá hạn tính tới hôm nay. |
-| **Giá trung bình mỗi đêm** | Tiền phòng ÷ số đêm có khách có giá. |
+| **Giá trung bình mỗi đêm** | Tiền phòng (không tính dịch vụ, giảm giá) ÷ số đêm có khách có giá. |
 | **Khách ở trung bình** | Số đêm trung bình của một lượt đặt đã xác nhận, khách đến trong kỳ. |
 | **Khách huỷ** | (Đã huỷ + Airbnb / Booking.com đã huỷ) ÷ tất cả lượt khách đến trong kỳ. |
+| **Còn phải thu** (màu cam) | Tổng **Còn phải thu** của các đặt phòng trực tiếp có đêm trong kỳ. Không hiện khi đã thu đủ. |
 
-- **Theo phòng:** đêm có khách / số ngày, tiền phòng từng phòng và dòng **Tổng**. Phòng đã tắt chỉ hiện nếu kỳ đó có đêm có khách.
-- **Khách từ đâu:** một thanh tỉ lệ đêm theo Trực tiếp / Airbnb / Booking.com, kèm bảng đêm · % và tiền phòng.
+- **Công nợ chưa thu:** từng đặt phòng còn nợ (*Chị Mai · Garden · DP-0003 · 18/10–21/10* và số tiền), bấm mở phần Thanh toán của đặt phòng. Khách đã trả phòng hoặc đã qua ngày trả mà chưa thu đủ → chữ đỏ **quá hạn**.
+- **Theo phòng:** đêm có khách / số ngày, doanh thu từng phòng và dòng **Tổng**. Hơn 5 phòng thì chỉ hiện **Top 5 phòng** doanh thu cao nhất (Tổng vẫn tính mọi phòng). Phòng đã tắt chỉ hiện nếu kỳ đó có đêm có khách.
+- **Theo nguồn đặt:** một thanh tỉ lệ đêm theo Trực tiếp / Airbnb / Booking.com / Agoda, kèm bảng **Doanh thu** và **Thực nhận** = doanh thu trừ **hoa hồng %** đã nhập ở Kênh OTA (*Airbnb · 2 đêm · hoa hồng 15%*). Chưa nhập hoa hồng thì ghi *chưa nhập % hoa hồng* và Thực nhận bằng doanh thu; Trực tiếp *không hoa hồng*.
+- **Xuất CSV** (góc phải): tải file mở được bằng Excel, mỗi đặt phòng có đêm trong kỳ một dòng: Mã, Phòng, Khách, Nhận phòng, Trả phòng, Nguồn, Đêm trong kỳ, Doanh thu trong kỳ, Còn phải thu.
 - **Lượt khách đến:** đặt phòng có **ngày nhận phòng** trong kỳ: đặt phòng, đã huỷ (**gồm khách không đến**), **Airbnb / Booking.com đã huỷ** (đặt phòng OTA mà đồng bộ đã xoá, đếm từ nhật ký Hoạt động). Dòng bằng 0 không hiện.
 - Tháng không có gì thì chỉ hiện một dòng, ví dụ "Tháng 1 không có đêm nào có khách và không có lượt đặt nào."
-- Giới hạn: tắt phòng giữa tháng thì vẫn tính cả tháng; chưa có tiền đã thu / đặt cọc.
+- Giới hạn: tắt phòng giữa tháng thì vẫn tính cả tháng; chưa có biểu đồ theo ngày như app Zalo.
 
 ## 6j. Lịch sử đồng bộ
 
@@ -550,6 +555,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #141 | **Báo cáo**: 7 ngày · Tháng này · tháng trước, doanh thu gồm dịch vụ − giảm giá, **Còn phải thu**, **Công nợ chưa thu** (quá hạn màu đỏ), **Thực nhận** theo hoa hồng, Top 5 phòng, **Xuất CSV** ✅ (sau khi merge) |
 | #140 | **Dịch vụ** trên đặt phòng (danh sách riêng từng homestay, 5 dịch vụ mẫu), **Giảm giá** số tiền hoặc %, nhân viên tối đa 10%; Tổng = phòng + dịch vụ − giảm giá ✅ |
 | #139 | **Thanh toán**: thu nhiều lần, hoàn tiền, Còn phải thu, Đã thu X khi nhận / trả phòng, giữ / hoàn cọc khi huỷ, tài khoản chuyển khoản ✅ |
 | #138 | Phòng có **Tầng**, **Loại phòng** (danh sách cố định), **Tiện nghi**, **Ghi chú nội bộ**; trang homestay xếp theo tầng; lọc lịch theo loại ✅ |
