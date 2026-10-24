@@ -270,7 +270,7 @@ Trang **Sửa đặt phòng** có khối **Thanh toán** ngay dưới khối nh�
 - Các khoản đã thu / hoàn: *Cọc · Tiền mặt · 22/10 · Chị Lan −300.000 ₫*. Chủ có nút **✕** xoá khoản ghi nhầm (có hỏi lại).
 - **Còn phải thu X** (cam), **Đã thu đủ ✓**, hoặc **Thu dư X** khi giá bị hạ sau khi thu.
 - **Ghi nhận thanh toán**: **Thu tiền / Hoàn tiền** (Hoàn tiền chỉ chủ), **Số tiền** (sẵn số còn phải thu, có thể thu một phần; `500k` cũng được), **Hình thức** Tiền mặt / Chuyển khoản / Thẻ, **Ghi chú**. Chọn **Chuyển khoản** thì hiện ngân hàng, số tài khoản, chủ tài khoản và **Nội dung: DP0142** (mã đặt phòng bỏ gạch). Thu quá số còn phải thu báo *"Số tiền không được lớn hơn số còn phải thu (X)"*; hoàn quá số đã thu cũng bị chặn. Đặt phòng đã huỷ chỉ hoàn tiền được.
-- **Nhận phòng / Trả phòng khi còn nợ**: nút thành hai — **Đã thu X, nhận phòng** (ghi khoản thu tiền mặt X rồi nhận phòng) và **Nhận phòng, ghi nợ**; thông báo ghi *"· đã thu X"* hoặc *"· còn nợ X"*. Giống ở Tổng quan và trang homestay.
+- **Nhận phòng / Trả phòng khi còn nợ**: nút thành hai — **Thu X và nhận phòng** (#149; ghi khoản thu tiền mặt X rồi nhận phòng; trả phòng: **Thu X và trả phòng**) và **Nhận phòng, ghi nợ**; thông báo ghi *"· đã thu X"* hoặc *"· còn nợ X"*. Giống ở Tổng quan và trang homestay.
 - **Tài khoản chuyển khoản** (chỉ chủ): khung gập cuối trang homestay, nhập **Ngân hàng**, **Số tài khoản**, **Chủ tài khoản**. Chưa nhập thì Chuyển khoản báo *"Chưa có tài khoản chuyển khoản"*.
 - Đặt phòng Airbnb / Booking.com / Agoda: khách trả trên OTA, không ghi nhận thanh toán ở đây.
 - Hoạt động ghi **Thu tiền** / **Hoàn tiền** / **Xoá khoản thu**: *300.000 ₫ · Chuyển khoản · DP-0142*. Đặt phòng có **Đã cọc** cũ được chuyển thành khoản *Cọc · Tiền mặt*.
@@ -283,7 +283,7 @@ Trang **Sửa đặt phòng** có khối **Thanh toán** ngay dưới khối nh�
 
 - **+ Thêm dịch vụ** (chủ và nhân viên) trong khối Thanh toán: chọn từ danh sách của homestay (*Giặt ủi · 30.000 ₫/kg*), nhập **số lượng**, bấm **Thêm**. Dòng dịch vụ ghi *Nước suối · 2 chai × 15.000 ₫ 30.000 ₫*, có **✕** để bỏ (có hỏi lại). Giá được chép lúc thêm: chủ đổi giá trong danh sách sau đó không làm đổi đặt phòng đã thêm.
 - **Giảm giá**: nhập số tiền (`50k`, `100.000`) hoặc phần trăm tiền phòng (`10%`), kèm **lý do** (bắt buộc). Không vượt quá tiền phòng (*"Giảm giá không được lớn hơn tiền phòng (X)"*); **nhân viên giảm tối đa 10%** (*"Giảm giá nhân viên giảm tối đa 10% tiền phòng (X)"*). Xoá trống ô số tiền → bỏ giảm giá. Dòng *Giảm giá · Khách quen −100.000 ₫*.
-- Có dịch vụ hoặc giảm giá thì hiện dòng **Tổng** = tiền phòng + dịch vụ − giảm giá; **Còn phải thu** = Tổng − đã thu. Nút **Đã thu X, nhận phòng / trả phòng** cũng tính theo Tổng.
+- Có dịch vụ hoặc giảm giá thì hiện dòng **Tổng** = tiền phòng + dịch vụ − giảm giá; **Còn phải thu** = Tổng − đã thu. Nút **Thu X và nhận phòng / trả phòng** cũng tính theo Tổng.
 - **Dịch vụ** (chỉ chủ): khung gập trên trang homestay, mỗi dịch vụ một dòng **Tên · Giá · Đơn vị** (đơn vị để trống nếu tính một lần) với **Lưu** và **✕**; dòng cuối thêm dịch vụ mới. Trùng tên báo *"Tên dịch vụ đã tồn tại"*. Mọi homestay bắt đầu với 5 dịch vụ mẫu: Nước suối 15.000 ₫/chai, Giặt ủi 30.000 ₫/kg, Thuê xe máy 150.000 ₫/ngày, Nhận phòng sớm 100.000 ₫, Trả phòng muộn 150.000 ₫.
 - Hoạt động ghi **Thêm dịch vụ** / **Bỏ dịch vụ** (*Nước suối × 2 chai · 30.000 ₫ · DP-0142*) và *Sửa đặt phòng: giảm giá — → 100.000 ₫ (Khách quen)*, kèm tên người làm.
 - Sửa danh sách dịch vụ cũng ghi vào Hoạt động: **Thêm vào danh sách dịch vụ** / **Xoá khỏi danh sách dịch vụ** (*Giặt ủi · 30.000 ₫/kg*), **Sửa dịch vụ** (*Nước suối: giá 15.000 ₫ → 12.000 ₫*). 5 dịch vụ mẫu lúc tạo homestay không ghi.
@@ -568,6 +568,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #149 | Nút thu tiền khi nhận / trả phòng đổi thành **Thu X và nhận phòng** ("Đã thu" dễ hiểu nhầm là đã thu rồi) ✅ (sau khi merge) |
 | #142 | Tổng quan: **Hôm nay / Ngày mai**, **Cần xử lý** (trùng lịch OTA, khách đến phòng chưa dọn, chưa khai báo lưu trú), ô đếm Chờ đến · Chờ đi · Đang ở x/y · Cần dọn ✅ (sau khi merge) |
 | #141 | **Báo cáo**: 7 ngày · Tháng này · tháng trước, doanh thu gồm dịch vụ − giảm giá, **Còn phải thu**, **Công nợ chưa thu** (quá hạn màu đỏ), **Thực nhận** theo hoa hồng, Top 5 phòng, **Xuất CSV** ✅ |
 | #140 | **Dịch vụ** trên đặt phòng (danh sách riêng từng homestay, 5 dịch vụ mẫu), **Giảm giá** số tiền hoặc %, nhân viên tối đa 10%; Tổng = phòng + dịch vụ − giảm giá ✅ |
