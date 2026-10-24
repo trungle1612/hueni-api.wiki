@@ -286,6 +286,7 @@ Trang **Sửa đặt phòng** có khối **Thanh toán** ngay dưới khối nh�
 - Có dịch vụ hoặc giảm giá thì hiện dòng **Tổng** = tiền phòng + dịch vụ − giảm giá; **Còn phải thu** = Tổng − đã thu. Nút **Đã thu X, nhận phòng / trả phòng** cũng tính theo Tổng.
 - **Dịch vụ** (chỉ chủ): khung gập trên trang homestay, mỗi dịch vụ một dòng **Tên · Giá · Đơn vị** (đơn vị để trống nếu tính một lần) với **Lưu** và **✕**; dòng cuối thêm dịch vụ mới. Trùng tên báo *"Tên dịch vụ đã tồn tại"*. Mọi homestay bắt đầu với 5 dịch vụ mẫu: Nước suối 15.000 ₫/chai, Giặt ủi 30.000 ₫/kg, Thuê xe máy 150.000 ₫/ngày, Nhận phòng sớm 100.000 ₫, Trả phòng muộn 150.000 ₫.
 - Hoạt động ghi **Thêm dịch vụ** / **Bỏ dịch vụ** (*Nước suối × 2 chai · 30.000 ₫ · DP-0142*) và *Sửa đặt phòng: giảm giá — → 100.000 ₫ (Khách quen)*, kèm tên người làm.
+- Sửa danh sách dịch vụ cũng ghi vào Hoạt động: **Thêm vào danh sách dịch vụ** / **Xoá khỏi danh sách dịch vụ** (*Giặt ủi · 30.000 ₫/kg*), **Sửa dịch vụ** (*Nước suối: giá 15.000 ₫ → 12.000 ₫*). 5 dịch vụ mẫu lúc tạo homestay không ghi.
 - Phiếu thu gửi Zalo và hoá đơn điện tử: chưa làm.
 
 **Không cho đặt trùng:** đặt phòng (chưa huỷ) không được trùng ngày với đặt phòng khác **cùng phòng**, kể cả đặt phòng từ OTA → báo lỗi nêu rõ trùng **đêm nào** và **với đặt phòng nào**, ví dụ **"Trùng lịch đêm 05/10 với Airbnb (05/10–08/10). Đổi ngày hoặc huỷ đặt phòng bị trùng."**
