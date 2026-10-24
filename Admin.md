@@ -550,7 +550,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
-| #140 | **Dịch vụ** trên đặt phòng (danh sách riêng từng homestay, 5 dịch vụ mẫu), **Giảm giá** số tiền hoặc %, nhân viên tối đa 10%; Tổng = phòng + dịch vụ − giảm giá ✅ (sau khi merge) |
+| #140 | **Dịch vụ** trên đặt phòng (danh sách riêng từng homestay, 5 dịch vụ mẫu), **Giảm giá** số tiền hoặc %, nhân viên tối đa 10%; Tổng = phòng + dịch vụ − giảm giá ✅ |
 | #139 | **Thanh toán**: thu nhiều lần, hoàn tiền, Còn phải thu, Đã thu X khi nhận / trả phòng, giữ / hoàn cọc khi huỷ, tài khoản chuyển khoản ✅ |
 | #138 | Phòng có **Tầng**, **Loại phòng** (danh sách cố định), **Tiện nghi**, **Ghi chú nội bộ**; trang homestay xếp theo tầng; lọc lịch theo loại ✅ |
 | #125 | Kênh **Agoda**, **Hoa hồng %** từng kênh, **Đồng bộ tất cả** ✅ |
