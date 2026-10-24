@@ -176,15 +176,11 @@ Trang homestay **không** có giá, số khách tối đa hay nút sửa phòng 
 
 **Phòng** (menu, chỉ chủ) — mỗi homestay mình là chủ một khối, có nút **+ Thêm phòng**. Mỗi phòng một dòng: **Phòng {tên}**, loại phòng · tầng (nếu có, #138), nhãn **Nhận khách** (xanh) / **Bảo trì đến dd/mm** (xám) / **Tạm ngưng** (vàng), số khách tối đa · giá mỗi đêm và giá **T6–T7** nếu có (giá **chỉ hiện trong trang quản trị**, không lên hueni.me) · số kênh OTA, nhãn **Lỗi đồng bộ** nếu có kênh lỗi, và nút **Sửa**. Phòng tạm ngưng xếp cuối. Lưu phòng xong quay về danh sách này.
 
-**Loại phòng** (#138, chỉ chủ): khung gập dưới danh sách phòng của mỗi homestay, dòng tóm tắt các loại (*Phòng gia đình · Phòng đôi*) hoặc *Chưa có*. Mở ra: sửa tên từng loại (**Lưu**), **Xoá** (có hỏi lại; loại đang có phòng dùng thì báo *"… đang có phòng dùng, đổi loại của các phòng đó trước."*), ô thêm loại mới (**+ Thêm**; trùng tên báo *"Tên loại phòng đã tồn tại"*). Cũng có thể gõ loại mới ngay trên form phòng. Loại phòng dùng để lọc Lịch phòng; sau này cho bảng giá và báo cáo theo loại.
-
-![Loại phòng](images/room-types-phone.png) Nhân viên và quản trị viên không là chủ homestay nào mở mục này → **"Bạn không có quyền"** (403).
-
 | Thêm phòng | Báo lỗi | Sau khi thêm |
 |---|---|---|
 | ![Thêm phòng](images/room-new-phone.png) | ![Thêm phòng: lỗi](images/room-new-errors-phone.png) | ![Sau khi thêm: Kênh OTA](images/room-added-phone.png) |
 
-**Thêm phòng** — **Tên phòng** (ví dụ 101, Sen, Gia đình; không cần ghi chữ "Phòng", hueni tự thêm), **Số khách tối đa** (sẵn 2, tính cả trẻ em), **Tầng** và **Loại phòng** (#138, không bắt buộc; ô Tầng gợi ý các tầng đã có; ô Loại phòng gợi ý các loại đã có của homestay, gõ tên mới thì tạo loại mới khi lưu, không phân biệt hoa thường; xoá trống = bỏ loại), **Tiện nghi** (Máy lạnh, Cửa sổ, Ban công, Bồn tắm, Bếp nhỏ, Bàn làm việc; hiện trên trang sửa đặt phòng cạnh loại phòng), **Ghi chú nội bộ** (chỉ chủ thấy, không lên hueni.me), **Giá mỗi đêm** và **Thứ 6, thứ 7** (cả hai không bắt buộc; để trống giá T6–T7 = như ngày thường). Phòng mới luôn **Nhận khách**, hiện trên hueni.me ngay sau khi lưu. Bấm **Thêm phòng** → mở trang của phòng đó, cuộn tới **Kênh OTA** với lời nhắc *"Đã thêm Phòng X. Phòng này có trên Airbnb / Booking.com? Dán link lịch bên dưới…"*. **Huỷ** quay về **Phòng**.
+**Thêm phòng** — **Tên phòng** (ví dụ 101, Sen, Gia đình; không cần ghi chữ "Phòng", hueni tự thêm), **Số khách tối đa** (sẵn 2, tính cả trẻ em), **Tầng** và **Loại phòng** (#138, không bắt buộc; ô Tầng gợi ý các tầng đã có; Loại phòng chọn trong danh sách cố định: Phòng đơn, Phòng đôi, Phòng gia đình, Dorm, Studio, Villa, hoặc *Chưa chọn*), **Tiện nghi** (Máy lạnh, Cửa sổ, Ban công, Bồn tắm, Bếp nhỏ, Bàn làm việc; hiện trên trang sửa đặt phòng cạnh loại phòng), **Ghi chú nội bộ** (chỉ chủ thấy, không lên hueni.me), **Giá mỗi đêm** và **Thứ 6, thứ 7** (cả hai không bắt buộc; để trống giá T6–T7 = như ngày thường). Phòng mới luôn **Nhận khách**, hiện trên hueni.me ngay sau khi lưu. Bấm **Thêm phòng** → mở trang của phòng đó, cuộn tới **Kênh OTA** với lời nhắc *"Đã thêm Phòng X. Phòng này có trên Airbnb / Booking.com? Dán link lịch bên dưới…"*. **Huỷ** quay về **Phòng**.
 
 | Tầng, loại, tiện nghi | Trang homestay theo tầng |
 |---|---|
@@ -524,7 +520,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
-| #138 | Phòng có **Tầng**, **Loại phòng** (danh sách riêng từng homestay), **Tiện nghi**, **Ghi chú nội bộ**; trang homestay xếp theo tầng; lọc lịch theo loại ✅ (sau khi merge) |
+| #138 | Phòng có **Tầng**, **Loại phòng** (danh sách cố định), **Tiện nghi**, **Ghi chú nội bộ**; trang homestay xếp theo tầng; lọc lịch theo loại ✅ (sau khi merge) |
 | #125 | Kênh **Agoda**, **Hoa hồng %** từng kênh, **Đồng bộ tất cả** ✅ |
 | #124 | **Mã đặt phòng DP-0001** riêng từng homestay, hiện trên trang sửa, lịch và Hôm nay ✅ |
 | #123 | **Huỷ đặt phòng có lý do** (Khách huỷ / Không đến / Đặt nhầm / Khác), hiện trên đặt phòng và trong Lịch sử ✅ |
