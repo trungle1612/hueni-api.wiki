@@ -242,7 +242,9 @@ Trang **Sửa đặt phòng** dùng cùng form: dòng kiểm tra ghi **"✓ Khô
 |---|
 | ![Đặt phòng: trùng lịch](images/booking-new-taken-phone.png) |
 
-**Sửa:** chạm vào thanh → form sửa. Đầu trang có khối nhận/trả phòng: **Check-in** khi khách đến (hoặc **Nhận phòng sớm** trước ngày đến, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)), **Check-out** khi khách đi (kể cả trả phòng sớm), hoặc giờ đã nhận / trả phòng. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang, có hỏi lại; ẩn khi khách đã nhận phòng) chuyển đặt phòng sang **đã huỷ** — không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay. Đặt phòng đã huỷ có nút **Khôi phục đặt phòng** (nếu phòng vẫn trống những đêm đó).
+**Sửa:** chạm vào thanh → form sửa. Đầu trang có khối nhận/trả phòng: **Check-in** khi khách đến (hoặc **Nhận phòng sớm** trước ngày đến, xem [mục 6g](#6g-hôm-nay-nhận--trả-phòng-dọn-phòng)), **Check-out** khi khách đi (kể cả trả phòng sớm), hoặc giờ đã nhận / trả phòng. Nút **Gọi** gọi ngay số điện thoại của khách. Nút **Huỷ đặt phòng** (cuối trang; ẩn khi khách đã nhận phòng) mở khung **Lý do huỷ** (#123): chọn **Khách huỷ**, **Không đến**, **Đặt nhầm** hoặc **Khác** (hiện ô để gõ lý do), rồi bấm **Xác nhận huỷ**. Bắt buộc có lý do; chưa chọn thì báo *"Lý do huỷ không thể để trống"*. Đặt phòng chuyển sang **đã huỷ**: không xoá, vẫn giữ làm lịch sử, phòng trống lại ngay. Đặt phòng đã huỷ ghi *"Đã huỷ · lý do"* và có nút **Khôi phục đặt phòng** (nếu phòng vẫn trống những đêm đó; khôi phục thì bỏ lý do). Giữ / hoàn tiền cọc khi huỷ sẽ làm cùng phần thanh toán.
+
+  ![Lý do huỷ](images/booking-cancel-phone.png) ![Đã huỷ](images/booking-cancelled-phone.png)
 
 | Đặt phòng đã huỷ |
 |---|
@@ -388,7 +390,7 @@ Bấm tên khách để mở đặt phòng (khách OTA → mở Lịch phòng, v
 - Khách đã nhận phòng thì không huỷ được đặt phòng.
 - **Dọn xong** chuyển phòng về sạch. Trạng thái dọn phòng **không** ảnh hưởng "Phòng trống" trên hueni.me.
 
-**Khách không đến (no-show):** khách trễ có nút **Không đến** cạnh Check-in. Bấm (có hỏi lại) → đặt phòng bị **huỷ**, ghi chú thêm "Không đến", phòng trống lại ngay. Chỉ dùng cho đặt phòng nhập tay; khách Airbnb / Booking.com thì huỷ trên OTA. Nhãn "Trễ N ngày" là lời nhắc mỗi ngày cho tới khi xử lý.
+**Khách không đến (no-show):** khách trễ có nút **Không đến** cạnh Check-in. Bấm (có hỏi lại) → đặt phòng bị **huỷ** với lý do **Không đến**, phòng trống lại ngay. Chỉ dùng cho đặt phòng nhập tay; khách Airbnb / Booking.com thì huỷ trên OTA. Nhãn "Trễ N ngày" là lời nhắc mỗi ngày cho tới khi xử lý.
 
 **Nhân viên** làm được hết các việc trên (check-in, check-out, không đến, dọn xong, sửa số khách, đổi phòng, đã khai báo), **trừ Hoàn tác** (chỉ chủ).
 
@@ -410,7 +412,7 @@ Chủ xem được **ai đã đổi gì** trong homestay: chủ, nhân viên, ha
 
 | Việc | Ví dụ |
 |---|---|
-| Đặt phòng | **Đặt phòng** · Chị Mai 05/10–07/10, **Huỷ** · 03/10–04/10, **Khôi phục**; lịch sử cũ còn dòng **Giữ chỗ** / **Xác nhận** |
+| Đặt phòng | **Đặt phòng** · Chị Mai 05/10–07/10, **Huỷ** · 03/10–04/10 · Khách huỷ (kèm lý do), **Khôi phục**; lịch sử cũ còn dòng **Giữ chỗ** / **Xác nhận** |
 | Sửa đặt phòng | **Sửa đặt phòng** · Chị Mai: đổi ngày 05/10–07/10 → 06/10–08/10, SĐT: — → 0905…, số khách: 2 → 3, sửa ghi chú (không hiện nội dung) |
 | Check-in / Check-out | **Nhận phòng** · Chị Mai, **Trả phòng** · Khách 04/10–05/10 (đặt phòng không có tên khách thì hiện ngày ở) |
 | Hoàn tác, đổi phòng, khai báo | **Hoàn tác nhận phòng** · Chị Mai, **Hoàn tác trả phòng**, **Đổi phòng** · Chị Mai: Garden → Limdim, **Khai báo lưu trú** · Chị Mai |
@@ -504,6 +506,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #123 | **Huỷ đặt phòng có lý do** (Khách huỷ / Không đến / Đặt nhầm / Khác), hiện trên đặt phòng và trong Lịch sử ✅ (sau khi merge) |
 | #122 | **Xoá phòng** chưa có đặt phòng, cảnh báo khi hạ số khách tối đa ✅ |
 | #121 | **Bảo trì** phòng: lý do + ngày dự kiến xong, khoá phòng trên lịch và hueni.me, nhân viên cũng báo được; chủ chọn được ở Sửa phòng cạnh Tạm ngưng ✅ |
 | #127 | Bỏ **Giữ chỗ** (giống app Zalo): mọi đặt phòng là chắc chắn; lịch tô vàng **! Chưa cọc**; nút **Khôi phục đặt phòng** cho đặt phòng đã huỷ ✅ |
