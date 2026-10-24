@@ -266,9 +266,14 @@ Mọi thay đổi (đặt, huỷ, khôi phục) cập nhật **"Phòng trống" 
 |---|---|
 | ![Kênh OTA](images/feeds-phone.png) | ![Kênh OTA trong trang Sửa phòng](images/room-feeds-phone.png) |
 
-Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng; hueni tự đồng bộ **mỗi giờ** (chi tiết: [[Calendar Feed|Calendar-Feed]]).
+Kênh OTA là **link lịch iCal** của Airbnb / Booking.com / **Agoda** (#125) cho từng phòng; hueni tự đồng bộ **mỗi giờ** (chi tiết: [[Calendar Feed|Calendar-Feed]]).
 
 **Menu Kênh OTA** — mọi phòng, chia theo homestay; phòng có kênh **lỗi** đứng đầu. Mỗi phòng ghi từng kênh và lần đồng bộ gần nhất, nhãn **"n lỗi"** / **OK** / **"Chưa có kênh"**. Mỗi kênh có nút **↻ Đồng bộ ngay** (cả chủ và nhân viên). Chủ chạm vào tên phòng → trang Sửa phòng để thêm / xoá kênh.
+
+- **↻ Đồng bộ tất cả** (#125, cạnh tên homestay; chủ và nhân viên): đồng bộ mọi kênh của homestay, chạy nền → *"Đang đồng bộ 3 kênh của … Tải lại trang sau ít phút."* Kênh vừa đồng bộ trong 1 phút qua được bỏ qua.
+- **Hoa hồng** (#125, chỉ chủ): khung gập dưới tên homestay, dòng tóm tắt *"Airbnb 15,5% · Booking.com 18%"* hoặc *"Chưa nhập"*. Mở ra nhập **%** cho Airbnb / Booking.com / Agoda (nhận `15,5`; để trống = chưa biết; 0–100, sai thì báo *"Hoa hồng phải là số từ 0 đến 100."*), bấm **Lưu hoa hồng**. Áp dụng cho mọi phòng của homestay; sau này dùng để tính **Thực nhận** trong Báo cáo.
+
+  ![Hoa hồng và Đồng bộ tất cả](images/channels-commissions-phone.png)
 
 **Trang Sửa phòng → mục Kênh OTA** — mỗi kênh một thẻ:
 - tên kênh và **tên miền** của link (`www.airbnb.com/…`). Phần còn lại của link **không bao giờ hiện**, vì chứa mã truy cập bí mật;
@@ -279,7 +284,7 @@ Kênh OTA là **link lịch iCal** của Airbnb / Booking.com cho từng phòng;
 
 **OTA huỷ khi khách đang ở:** đồng bộ **không bao giờ xoá** đặt phòng OTA đã **check-in**. Nếu Airbnb / Booking.com bỏ đặt phòng đó khỏi lịch trong lúc khách đang ở, hueni giữ nguyên, gắn nhãn đỏ **"OTA đã huỷ"** (lịch: **⚠** trước tên) và ghi vào Hoạt động *"OTA đã huỷ, khách đang ở"* để chủ nhà xử lý. OTA có lại đặt phòng → nhãn tự mất. Đặt phòng OTA chưa check-in thì vẫn bị xoá như trước.
 
-**Thêm kênh:** chọn kênh (Airbnb / Booking.com / iCal khác), dán link `.ics`, bấm **Thêm và đồng bộ** → hueni đồng bộ ngay để biết link dùng được không: **"Đã thêm và đồng bộ."** hoặc **"Đã thêm, nhưng đồng bộ lỗi. …"** (kênh vẫn được lưu, sửa link thì xoá rồi thêm lại). Từ chối: link không phải `http(s)`, trỏ vào mạng nội bộ, hoặc **đã thêm** cho phòng này → **"Link iCal không hợp lệ"** / **"Link iCal đã tồn tại"**.
+**Thêm kênh:** chọn kênh (Airbnb / Booking.com / Agoda / iCal khác), dán link `.ics`, bấm **Thêm và đồng bộ** → hueni đồng bộ ngay để biết link dùng được không: **"Đã thêm và đồng bộ."** hoặc **"Đã thêm, nhưng đồng bộ lỗi. …"** (kênh vẫn được lưu, sửa link thì xoá rồi thêm lại). Từ chối: link không phải `http(s)`, trỏ vào mạng nội bộ, hoặc **đã thêm** cho phòng này → **"Link iCal không hợp lệ"** / **"Link iCal đã tồn tại"**.
 
 ## 6e. Người dùng
 
@@ -510,6 +515,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #109 | Mục **Phòng** cho chủ: danh sách phòng, Nhận khách / Tạm ngưng, trang thêm / sửa phòng gọn hơn (lỗi dưới từng ô, giá `450k`, thêm xong tới Kênh OTA), lỗi đồng bộ bằng lời ✅ |
 | #111 | Đặt phòng: kiểm tra phòng trống và số đêm ngay khi chọn ngày, chọn sẵn phòng trống, ô lớn hơn, lỗi dưới từng ô ✅ |
 | #117 | Báo cáo dễ đọc: tiền phòng lên đầu, bỏ ADR / RevPAR, tháng đang chạy tính đến hôm nay + đã đặt trước, tháng trống một dòng ✅ |
+| #125 | Kênh **Agoda**, **Hoa hồng %** từng kênh, **Đồng bộ tất cả** ✅ (sau khi merge) |
 | #124 | **Mã đặt phòng DP-0001** riêng từng homestay, hiện trên trang sửa, lịch và Hôm nay ✅ |
 | #123 | **Huỷ đặt phòng có lý do** (Khách huỷ / Không đến / Đặt nhầm / Khác), hiện trên đặt phòng và trong Lịch sử ✅ |
 | #122 | **Xoá phòng** chưa có đặt phòng, cảnh báo khi hạ số khách tối đa ✅ |
