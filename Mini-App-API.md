@@ -1,186 +1,870 @@
-API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`), thay dữ liệu giả trong app. Đường dẫn `/api/v1/…`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155).
+API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ liệu và cùng quy tắc với trang quản trị: Mini App chỉ là một giao diện khác, mọi kiểm tra (trùng lịch, quyền chủ / nhân viên, tiền) nằm ở server.
 
-## Đăng nhập (#152)
-
-Giống hệt **Đăng nhập bằng Zalo** trên web (api.hueni.me):
-
-1. Mini App gọi `getAccessToken()` của zmp-sdk (và nên gọi thêm `getPhoneNumber()` để lấy `token` số điện thoại, khi người dùng đồng ý).
-2. `POST /api/v1/session` với `{ "access_token": "…", "phone_token": "…" }` (`phone_token` không bắt buộc). hueni-api hỏi Zalo (`graph.zalo.me/v2.0/me`, kèm `appsecret_proof`) để lấy **Zalo id**. Token của app Zalo khác bị Zalo từ chối.
-3. Tìm người dùng theo thứ tự, như trên web:
-   - Zalo id đã liên kết với một tài khoản → đăng nhập.
-   - Chưa có: **số điện thoại của tài khoản Zalo** (từ `phone_token`, Zalo đã xác minh) trùng số của chủ / nhân viên chưa liên kết Zalo → liên kết luôn rồi đăng nhập (#98). Không bao giờ áp dụng cho quản trị viên.
-   - Vẫn không có → **đăng ký chủ nhà** (bên dưới).
-4. Đăng nhập được → trả về:
-
-```json
-{ "token": "…", "expires_at": "2026-11-23T20:00:00+07:00",
-  "user": { "id": 3, "name": "Chị Lan" },
-  "places": [ { "id": 1, "slug": "tomo-homestay", "name": "Tomo Homestay", "role": "owner" } ] }
+```
+https://api.hueni.me/api/v1
 ```
 
-Sau đó mọi request gửi header `Authorization: Bearer <token>`.
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155, chưa có).
 
-| Trường hợp | Mã | `error` |
-|---|---|---|
-| Zalo không xác nhận token (hết hạn, sai app, Zalo lỗi) | 401 | `zalo_rejected` |
-| Zalo id chưa có tài khoản → kèm `registration_token` và yêu cầu đăng ký gần nhất (`registration`, có thể `null`) | 403 | `not_registered` |
-| Thiếu token, token sai hoặc hết hạn | 401 | `unauthorized` |
-| Không có quyền (nhân viên làm việc của chủ) | 403 | `forbidden` |
-| Không thuộc homestay của mình | 404 | `not_found` |
-| Đăng nhập quá 10 lần / 3 phút | 429 | `rate_limited` |
+**Mục lục**
 
-Lỗi luôn có `message` tiếng Việt để hiện cho người dùng.
+- [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
+- [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
+- [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch)
+- [Phía Mini App](#phía-mini-app)
 
-- Token dùng được **30 ngày kể từ lần dùng cuối** (dùng app thường xuyên thì không phải đăng nhập lại). Server chỉ lưu mã băm SHA-256, không lưu token.
-- `DELETE /api/v1/session`: đăng xuất (xoá token này).
-- **Tạo link liên kết Zalo** / **Tạo link đặt lại mật khẩu** trên web cũng xoá mọi token Mini App của người đó.
-- `GET /api/v1/me`: tên và các homestay (`id, slug, name, role`), giống kiểu `Place` trong Mini App.
-- CORS: mọi origin (không dùng cookie, chỉ token). Trả lời sẵn preflight `OPTIONS`.
-- Quyền giống trang quản trị: chỉ homestay mình là thành viên; chủ / nhân viên như bảng quyền ở [[Admin]].
+---
 
-## Đăng ký chủ nhà trong Mini App
+## Xác thực
 
-Giống trang `/dang-ky` trên web. Sau `not_registered`, gửi header `X-Registration-Token: <registration_token>` (hết hạn sau **30 phút**, như trên web; hết hạn → 401 `registration_expired`, đăng nhập Zalo lại để lấy token mới). Zalo id chỉ nằm trong token đã ký, không bao giờ lấy từ dữ liệu gửi lên.
+Mọi request (trừ đăng nhập và đăng ký) gửi token của **hueni-api** trong header:
 
-- `GET /api/v1/registration`: yêu cầu gần nhất (`status` = `pending` / `approved` / `rejected`, tên, SĐT, homestay) hoặc `null`.
-- `POST /api/v1/registration` với `{ "registration": { "name", "phone_number", "place_name", "maps_url" } }`: gửi yêu cầu, báo Telegram cho quản trị viên. Đang có yêu cầu chờ duyệt → 409 `pending`. Bị từ chối thì gửi lại được.
-- `PATCH /api/v1/registration`: sửa yêu cầu **đang chờ duyệt** (link của quản trị viên vẫn dùng được).
-- Sai dữ liệu → 422 `invalid` với `errors` theo từng ô (`{ "phone_number": ["Số điện thoại cần đủ 10 số…"] }`).
-- Đã được duyệt (hoặc đã liên kết) → 409 `registered`: gọi lại `POST /api/v1/session`.
+```
+Authorization: Bearer 7mQ2vZ9xKpL4nR8sT1wY3bC6dF5gH0jA
+```
 
-Quản trị viên duyệt ở **Người dùng** như với đăng ký trên web. Nhân viên không đăng ký: chủ thêm họ ở **Thành viên**, rồi họ đăng nhập Mini App bằng Zalo có cùng số điện thoại (cần `phone_token`), hoặc mở link liên kết Zalo chủ gửi.
+Token lấy từ [`POST /session`](#đăng-nhập), **không phải** access token của Zalo (access token Zalo chỉ dùng một lần để đăng nhập).
 
-## Đọc dữ liệu (#153)
+- Dùng được **30 ngày kể từ lần dùng cuối**. Server chỉ lưu mã băm SHA-256.
+- Mất hiệu lực khi đăng xuất, hoặc khi trên web bấm **Tạo link liên kết Zalo** / **Tạo link đặt lại mật khẩu** cho người đó.
+- Thiếu, sai hoặc hết hạn → `401 unauthorized`.
 
-Mọi request cần `Authorization: Bearer <token>`. `:id` là `id` trong `places` của `/me`. Homestay không thuộc mình → 404 `not_found`. Chủ và nhân viên gọi được tất cả; **nhân viên không bao giờ nhận `price` / `weekend_price` (giá mỗi đêm) và ghi chú phòng `note`**, như trang quản trị. Ngày là `YYYY-MM-DD`, giờ là ISO 8601 (giờ Việt Nam).
+Quyền giống trang quản trị: chỉ thấy homestay mình là thành viên. Trong mỗi homestay, **chủ** (`owner`) làm được mọi việc; **nhân viên** (`staff`) làm việc ở quầy nhưng không thấy giá mỗi đêm và không làm việc chỉ dành cho chủ (ghi rõ ở từng endpoint).
 
-| Endpoint | Trả về |
+CORS: mọi origin (không dùng cookie). Server trả lời sẵn preflight `OPTIONS`.
+
+## Lỗi
+
+hueni-api dùng mã HTTP thông thường: `2xx` thành công, `4xx` do dữ liệu gửi lên hoặc quyền, `5xx` lỗi server.
+
+| Mã | Ý nghĩa |
 |---|---|
-| `GET /api/v1/places/:id/rooms` | `{ rooms: [Room] }`, theo tầng (chưa ghi tầng cuối), phòng tạm ngưng cuối mỗi tầng |
-| `GET /api/v1/places/:id/today` | Hôm nay: `{ date, arrivals, departures, in_house: [Booking], dirty_rooms: [Room], issues: [Issue] }` |
-| `GET /api/v1/places/:id/today?day=mai` | Ngày mai: cùng các danh sách cho ngày mai; `issues` (Cần xử lý) vẫn là của hôm nay |
-| `GET /api/v1/places/:id/board` | Sơ đồ phòng hôm nay: `{ date, days: [{ room, state, booking, next }] }` |
-| `GET /api/v1/places/:id/calendar?from=&to=` | Lịch: `{ from, to, rooms, bookings, conflicts, maintenance_conflicts }` |
-| `GET /api/v1/bookings/:id` | Chi tiết đặt phòng: Booking + tiền, thanh toán, dịch vụ |
+| `200` | Thành công |
+| `201` | Đã tạo (đặt phòng, thanh toán, dịch vụ, phiên, yêu cầu đăng ký) |
+| `204` | Thành công, không có nội dung (đăng xuất) |
+| `400` | Thiếu khối dữ liệu bắt buộc (ví dụ không có `booking`) |
+| `401` | Chưa đăng nhập / token hết hạn; Zalo không xác nhận token; token đăng ký hết hạn |
+| `403` | Không có quyền (nhân viên làm việc của chủ); tài khoản Zalo chưa đăng ký |
+| `404` | Không tồn tại hoặc không thuộc homestay của mình |
+| `409` | Xung đột trạng thái (đã có yêu cầu đăng ký đang chờ, đã được duyệt…) |
+| `422` | Dữ liệu sai hoặc thao tác bị từ chối theo quy tắc (trùng lịch, phòng đang có khách…) |
+| `429` | Gửi quá nhiều lần, thử lại sau ít phút |
 
-**Room**
+**Đối tượng lỗi**
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `error` | string | Mã lỗi cố định để Mini App xử lý, xem bảng dưới |
+| `message` | string | Câu tiếng Việt để hiện ngay cho người dùng |
+| `errors` | object | Chỉ có với `invalid`: lỗi theo từng ô, mỗi ô là danh sách câu đầy đủ. `base` = lỗi không thuộc ô nào |
 
 ```json
-{ "id": 1, "place_id": 1, "name": "Limdim", "max_guests": 4, "active": true, "housekeeping": "clean", "floor": 2,
-  "kind": "Phòng đôi", "amenities": ["Máy lạnh", "Ban công"],
-  "maintenance": { "reason": "Hỏng máy lạnh", "until": "2026-10-25" },
-  "price": 500000, "weekend_price": 600000, "note": "Chìa khoá ở quầy" }
+{
+  "error": "invalid",
+  "message": "Trùng lịch đêm 21/10 với Chị Hoa (20/10–22/10). Đổi ngày hoặc huỷ đặt phòng bị trùng.",
+  "errors": {
+    "base": ["Trùng lịch đêm 21/10 với Chị Hoa (20/10–22/10). Đổi ngày hoặc huỷ đặt phòng bị trùng."]
+  }
+}
 ```
 
-- `housekeeping`: `clean` | `dirty` | `maintenance`. `maintenance` chỉ có khi đang bảo trì; `until` là **ngày cuối cùng bị chặn (tính cả ngày đó)**.
-- `kind`, `amenities`: nhãn tiếng Việt để hiện, `null` / `[]` khi chưa chọn.
-- `price`, `weekend_price`, `note`: chỉ chủ nhà.
+| `error` | Mã | Khi nào |
+|---|---|---|
+| `unauthorized` | 401 | Thiếu token, token sai hoặc hết hạn → đăng nhập lại |
+| `zalo_rejected` | 401 | Zalo không xác nhận access token (hết hạn, sai app, Zalo lỗi) |
+| `registration_expired` | 401 | Token đăng ký quá 30 phút → đăng nhập Zalo lại |
+| `not_registered` | 403 | Tài khoản Zalo chưa có trong hueni → [đăng ký chủ nhà](#đăng-ký-chủ-nhà) |
+| `forbidden` | 403 | Không có quyền làm việc này |
+| `not_found` | 404 | Không tìm thấy (không có `message`) |
+| `bad_request` | 400 | Thiếu dữ liệu gửi lên |
+| `pending` | 409 | Đã có yêu cầu đăng ký đang chờ duyệt |
+| `not_pending` | 409 | Không có yêu cầu đăng ký nào đang chờ để sửa |
+| `registered` | 409 | Tài khoản đã được duyệt / liên kết → gọi lại `POST /session` |
+| `invalid` | 422 | Dữ liệu sai hoặc bị từ chối, xem `errors` |
+| `rate_limited` | 429 | Quá 10 lần / 3 phút (đăng nhập, đăng ký) |
 
-**Booking**
+## Quy ước
+
+- Gửi JSON: `Content-Type: application/json`.
+- **Ngày** `"2026-10-20"` (giờ Huế). **Thời điểm** ISO 8601 có múi giờ: `"2026-10-20T14:05:12.000+07:00"`.
+- **Khoảng ngày** `start_date` / `end_date`: `end_date` **không tính**, là ngày trả phòng (ngày đó phòng trống). 20/10 → 22/10 = 2 đêm.
+- **Tiền** là số nguyên VND (`500000`). Ô tiền gửi lên nhận cả `"500k"`, `"1.2tr"`, `"500.000"`.
+- Trường không có giá trị trả về `null`. Một số trường chỉ có mặt khi có nghĩa (ghi *có điều kiện*) hoặc chỉ cho chủ (ghi *chỉ chủ*): nhân viên **không bao giờ** nhận `price`, `weekend_price` và ghi chú phòng `note`.
+- `:id` của homestay là `id` trong `places` của [`GET /me`](#lấy-người-dùng-hiện-tại).
+
+---
+
+## Phiên đăng nhập
+
+Đăng nhập giống hệt **Đăng nhập bằng Zalo** trên web: cùng một app Zalo, cùng tài khoản.
+
+### Đăng nhập
+
+```
+POST /api/v1/session
+```
+
+Đổi access token Zalo lấy token hueni-api. Server hỏi Zalo (`graph.zalo.me/v2.0/me`, kèm `appsecret_proof`) để lấy Zalo id, rồi tìm người dùng theo thứ tự:
+
+1. Zalo id đã liên kết → đăng nhập.
+2. Chưa liên kết: **số điện thoại của tài khoản Zalo** (từ `phone_token`, Zalo đã xác minh) trùng số của chủ / nhân viên chưa có Zalo → liên kết luôn rồi đăng nhập. Không áp dụng cho quản trị viên.
+3. Vẫn không có → `403 not_registered` kèm `registration_token` để [đăng ký chủ nhà](#đăng-ký-chủ-nhà).
+
+Không cần header `Authorization`.
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `access_token` | string | bắt buộc | Từ `getAccessToken()` của zmp-sdk |
+| `phone_token` | string | không bắt buộc | `token` từ `getPhoneNumber()` khi người dùng đồng ý; dùng cho bước 2 |
+
+**Trả về** token, hạn dùng, người dùng và các homestay.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/session \
+  -H "Content-Type: application/json" \
+  -d '{ "access_token": "zmp-access-token", "phone_token": "zmp-phone-token" }'
+```
 
 ```json
-{ "id": 12, "code": "DP-0142", "room_id": 1, "start_date": "2026-10-20", "end_date": "2026-10-22",
+{
+  "token": "7mQ2vZ9xKpL4nR8sT1wY3bC6dF5gH0jA",
+  "expires_at": "2026-11-19T10:00:00.000+07:00",
+  "user": { "id": 3, "name": "Chị Hoa" },
+  "places": [
+    { "id": 1, "slug": "demo-song-huong", "name": "Demo Sông Hương", "role": "owner" }
+  ]
+}
+```
+
+Chưa đăng ký (`403`):
+
+```json
+{
+  "error": "not_registered",
+  "message": "Tài khoản Zalo này chưa có trong hueni.",
+  "registration_token": "eyJfcmFpbHMi…",
+  "registration": null
+}
+```
+
+`registration` = [yêu cầu đăng ký](#đối-tượng-registration) gần nhất của Zalo này, hoặc `null`.
+
+### Đăng xuất
+
+```
+DELETE /api/v1/session
+```
+
+Xoá token đang dùng. **Trả về** `204`, không có nội dung.
+
+```bash
+curl -X DELETE https://api.hueni.me/api/v1/session -H "Authorization: Bearer $TOKEN"
+```
+
+---
+
+## Người dùng
+
+### Đối tượng Place
+
+Một homestay người dùng là thành viên.
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | Dùng trong mọi đường dẫn `/places/:id/…` |
+| `slug` | string | Mã homestay trên hueni.me |
+| `name` | string | Tên homestay |
+| `role` | string | `owner` (chủ) hoặc `staff` (nhân viên) |
+
+### Lấy người dùng hiện tại
+
+```
+GET /api/v1/me
+```
+
+**Trả về** `user` và danh sách `places` (sắp theo tên).
+
+```bash
+curl https://api.hueni.me/api/v1/me -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "user": { "id": 3, "name": "Chị Hoa" },
+  "places": [
+    { "id": 1, "slug": "demo-song-huong", "name": "Demo Sông Hương", "role": "owner" },
+    { "id": 2, "slug": "demo-kim-long", "name": "Demo Kim Long", "role": "staff" }
+  ]
+}
+```
+
+---
+
+## Đăng ký chủ nhà
+
+Giống trang `/dang-ky` trên web. Dùng sau khi đăng nhập trả `not_registered`: gửi header `X-Registration-Token: <registration_token>` (hết hạn sau **30 phút**) thay cho `Authorization`. Zalo id chỉ nằm trong token đã ký, không bao giờ lấy từ dữ liệu gửi lên.
+
+Quản trị viên được báo qua Telegram, gọi số hueni của homestay để xác minh rồi duyệt ở **Người dùng**. Duyệt xong, gọi lại `POST /session` là vào được. Nhân viên không đăng ký: chủ thêm họ ở **Thành viên**, rồi họ đăng nhập bằng Zalo có cùng số điện thoại (cần `phone_token`).
+
+### Đối tượng Registration
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `status` | string | `pending` (chờ duyệt), `approved`, `rejected` |
+| `name` | string | Tên chủ nhà |
+| `phone_number` | string | 10 số, bắt đầu bằng 0 |
+| `place_name` | string | Tên homestay chủ nhà nhập |
+| `maps_url` | string | Link Google Maps của homestay, có thể `null` |
+| `homestay` | string | Tên homestay trên hueni.me khớp với `place_name`, hoặc tên đã nhập |
+| `created_at` | timestamp | |
+
+### Xem yêu cầu gần nhất
+
+```
+GET /api/v1/registration
+```
+
+**Trả về** `{ "registration": Registration | null }`.
+
+### Gửi yêu cầu
+
+```
+POST /api/v1/registration
+```
+
+**Tham số** (trong `registration`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `name` | string | bắt buộc | |
+| `phone_number` | string | bắt buộc | Nhận `+84 912 345 678`, lưu `0912345678` |
+| `place_name` | string | bắt buộc | |
+| `maps_url` | string | không bắt buộc | Link Google Maps |
+
+**Trả về** `201` với `{ "registration": Registration }`. Đang có yêu cầu chờ duyệt → `409 pending`. Bị từ chối thì gửi lại được.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/registration \
+  -H "X-Registration-Token: $REGISTRATION_TOKEN" -H "Content-Type: application/json" \
+  -d '{ "registration": { "name": "Chị Hoa", "phone_number": "0912345678", "place_name": "Demo Sông Hương" } }'
+```
+
+```json
+{
+  "registration": {
+    "id": 7, "status": "pending", "name": "Chị Hoa", "phone_number": "0912345678",
+    "place_name": "Demo Sông Hương", "maps_url": null, "homestay": "Demo Sông Hương",
+    "created_at": "2026-10-20T10:00:00.000+07:00"
+  }
+}
+```
+
+### Sửa yêu cầu đang chờ
+
+```
+PATCH /api/v1/registration
+```
+
+Cùng tham số với gửi yêu cầu. Chỉ sửa được yêu cầu `pending` (không có → `409 not_pending`). **Trả về** `{ "registration": Registration }`.
+
+---
+
+## Phòng
+
+### Đối tượng Room
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `place_id` | integer | Homestay |
+| `name` | string | Tên phòng |
+| `max_guests` | integer | Số khách tối đa |
+| `active` | boolean | `false` = tạm ngưng nhận khách |
+| `housekeeping` | string | `clean` (sạch), `dirty` (chưa dọn), `maintenance` (bảo trì) |
+| `floor` | integer | Tầng, có thể `null` |
+| `kind` | string | Loại phòng (nhãn tiếng Việt: Phòng đôi, Phòng gia đình…), có thể `null` |
+| `amenities` | array | Tiện nghi (nhãn tiếng Việt: Máy lạnh, Ban công…) |
+| `maintenance` | object | *Có điều kiện*: chỉ khi đang bảo trì. `reason` và `until` = **ngày cuối cùng** bị chặn (tính cả ngày đó) |
+| `price` | integer | *Chỉ chủ.* Giá mỗi đêm, có thể `null` |
+| `weekend_price` | integer | *Chỉ chủ.* Giá đêm thứ 6, thứ 7 khi khác, có thể `null` |
+| `note` | string | *Chỉ chủ.* Ghi chú nội bộ |
+
+```json
+{
+  "id": 1, "place_id": 1, "name": "Sen", "max_guests": 2, "active": true, "housekeeping": "maintenance",
+  "floor": 2, "kind": "Phòng đôi", "amenities": ["Máy lạnh", "Ban công"],
+  "maintenance": { "reason": "Hỏng máy lạnh", "until": "2026-10-25" },
+  "price": 350000, "weekend_price": 400000, "note": "Chìa khoá ở quầy"
+}
+```
+
+### Danh sách phòng
+
+```
+GET /api/v1/places/:id/rooms
+```
+
+Mọi phòng của homestay, theo tầng (chưa ghi tầng cuối cùng), trong mỗi tầng phòng tạm ngưng xếp cuối. Chủ và nhân viên.
+
+**Trả về** `{ "rooms": [Room] }`.
+
+```bash
+curl https://api.hueni.me/api/v1/places/1/rooms -H "Authorization: Bearer $TOKEN"
+```
+
+### Dọn xong
+
+```
+POST /api/v1/rooms/:id/clean
+```
+
+Phòng chuyển sang `clean`. Với phòng đang bảo trì, đây là **Xong bảo trì**. Chủ và nhân viên.
+
+**Trả về** Room.
+
+### Bảo trì
+
+```
+PATCH /api/v1/rooms/:id/maintenance
+```
+
+Chặn phòng từ hôm nay đến hết `maintenance_until`: không nhận đặt phòng mới, không nhận phòng, không đổi phòng vào, không tính là phòng trống. Không đặt được khi phòng đang có khách. Hết hạn, phòng tự chuyển sang `dirty`. Chủ và nhân viên.
+
+**Tham số** (trong `room`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `maintenance_reason` | string | bắt buộc | Tối đa 200 ký tự |
+| `maintenance_until` | date | bắt buộc | Không trước hôm nay |
+
+**Trả về** Room.
+
+```bash
+curl -X PATCH https://api.hueni.me/api/v1/rooms/1/maintenance \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "room": { "maintenance_reason": "Hỏng máy lạnh", "maintenance_until": "2026-10-25" } }'
+```
+
+---
+
+## Đặt phòng
+
+### Đối tượng Booking
+
+Xuất hiện trong danh sách (Hôm nay, sơ đồ phòng, lịch).
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `code` | string | Mã đặt phòng `DP-0142`, riêng từng homestay |
+| `room_id` | integer | |
+| `start_date` | date | Ngày nhận phòng |
+| `end_date` | date | Ngày trả phòng (không tính đêm đó) |
+| `status` | string | `confirmed` hoặc `cancelled` |
+| `source` | string | `manual` (đặt trực tiếp) hoặc `ical` (từ OTA, chỉ đọc) |
+| `provider` | string | Kênh OTA: `airbnb`, `booking`, `agoda`, `other`; `null` với đặt trực tiếp |
+| `label` | string | Tên để hiện: tên khách, ghi chú, hoặc tên kênh |
+| `guest_name` | string | |
+| `guest_phone` | string | |
+| `guests` | integer | Số khách |
+| `note` | string | |
+| `cancel_reason` | string | Lý do huỷ |
+| `checked_in_at` | timestamp | Đã nhận phòng lúc |
+| `checked_out_at` | timestamp | Đã trả phòng lúc |
+| `declared_at` | timestamp | Đã khai báo lưu trú lúc |
+| `removed_from_feed_at` | timestamp | OTA đã huỷ một đặt phòng khách đang ở |
+| `discount` | object | *Có điều kiện*: `{ amount, reason }` khi có giảm giá |
+| `awaiting_deposit` | boolean | Chưa cọc: đặt trực tiếp, chưa nhận phòng, chưa trả đồng nào |
+| `price` | integer | *Chỉ chủ.* Giá mỗi đêm đã chốt khi đặt |
+| `weekend_price` | integer | *Chỉ chủ.* Giá đêm thứ 6, thứ 7 đã chốt |
+
+### Đối tượng Booking detail
+
+Booking cộng thêm tiền. Mọi endpoint thay đổi một đặt phòng đều trả về đối tượng này.
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| *mọi trường của Booking* | | |
+| `room_total` | integer | Tiền phòng mọi đêm; `null` khi có đêm chưa có giá |
+| `total` | integer | Tổng = tiền phòng + dịch vụ − giảm giá |
+| `paid` | integer | Đã trả (trừ tiền đã hoàn) |
+| `due` | integer | Còn phải thu = `total − paid`. Luôn `null` với đặt phòng OTA (khách trả trên OTA) |
+| `payments` | array | [Payment](#đối-tượng-payment), cũ trước |
+| `charges` | array | [Charge](#đối-tượng-charge), cũ trước |
+
+Nhân viên thấy `room_total`, `total`, `paid`, `due`, thanh toán và dịch vụ (họ thu tiền ở quầy), không thấy `price` / `weekend_price`.
+
+```json
+{
+  "id": 12, "code": "DP-0142", "room_id": 1, "start_date": "2026-10-20", "end_date": "2026-10-22",
   "status": "confirmed", "source": "manual", "provider": null, "label": "Chị Hoa",
-  "guest_name": "Chị Hoa", "guest_phone": "0905…", "guests": 2, "note": null, "cancel_reason": null,
+  "guest_name": "Chị Hoa", "guest_phone": "0905000111", "guests": 2, "note": null, "cancel_reason": null,
   "checked_in_at": null, "checked_out_at": null, "declared_at": null, "removed_from_feed_at": null,
   "discount": { "amount": 50000, "reason": "Khách quen" }, "awaiting_deposit": false,
-  "price": 500000, "weekend_price": 600000 }
+  "price": 500000, "weekend_price": 600000,
+  "room_total": 1000000, "total": 1190000, "paid": 300000, "due": 890000,
+  "payments": [
+    { "id": 5, "amount": 300000, "kind": "payment", "method": "bank", "note": "Cọc",
+      "at": "2026-10-18T09:12:00.000+07:00", "by": "Chị Hoa" }
+  ],
+  "charges": [
+    { "id": 3, "name": "Thuê xe máy", "unit": "ngày", "price": 120000, "qty": 2, "amount": 240000,
+      "at": "2026-10-20T15:00:00.000+07:00" }
+  ]
+}
 ```
 
-- `end_date` **không tính** (ngày trả phòng là ngày trống). `status`: `confirmed` | `cancelled` (không còn Giữ chỗ).
-- `source`: `manual` | `ical`; `provider` (`airbnb` / `booking` / `agoda` / `other`) chỉ có với đặt phòng OTA. `label`: tên để hiện (tên khách, ghi chú hoặc tên kênh).
-- `awaiting_deposit`: Chưa cọc (đặt trực tiếp, chưa nhận phòng, chưa trả đồng nào).
-- `discount` chỉ có khi có giảm giá. `price` / `weekend_price`: giá đã chốt, **chỉ chủ nhà**.
+### Lấy đặt phòng
 
-**Hôm nay** dùng chung model `Today` với Tổng quan trên web: `arrivals` = khách đến (cả khách đến sau nửa đêm tới 06:00), `departures` = khách đang ở có ngày trả hôm nay hoặc trước đó, `in_house` = khách đang ở, `dirty_rooms` = phòng chưa dọn (Ngày mai: phòng sẽ trống sau khi khách đi). `Issue`:
+```
+GET /api/v1/bookings/:id
+```
+
+Cả đặt phòng trực tiếp và OTA. **Trả về** Booking detail.
+
+### Kiểm tra còn trống
+
+```
+GET /api/v1/places/:id/availability
+```
+
+Dòng "còn trống / trùng lịch" trực tiếp của form đặt phòng. Chạy đúng các kiểm tra khi lưu: ngày hợp lệ, trùng lịch, bảo trì.
+
+**Tham số** (query)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `room_id` | integer | bắt buộc | |
+| `start_date` | date | bắt buộc | |
+| `end_date` | date | bắt buộc | |
+| `booking_id` | integer | không bắt buộc | Đặt phòng đang sửa, để không tự trùng với chính nó |
+
+**Trả về**
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `available` | boolean | |
+| `problems` | array | Các câu lỗi, rỗng khi còn trống |
+| `free_room_ids` | array | Phòng khác còn trống những đêm đó; chỉ có phần tử khi phòng đã chọn không được |
+
+```bash
+curl "https://api.hueni.me/api/v1/places/1/availability?room_id=1&start_date=2026-10-21&end_date=2026-10-23" \
+  -H "Authorization: Bearer $TOKEN"
+```
 
 ```json
-{ "kind": "error", "title": "Trùng lịch OTA", "detail": "Airbnb và Chị Hoa · Phòng Limdim · 21/10", "booking_id": 12, "date": "2026-10-21" }
+{
+  "available": false,
+  "problems": ["Trùng lịch đêm 21/10 với Chị Hoa (20/10–22/10). Đổi ngày hoặc huỷ đặt phòng bị trùng."],
+  "free_room_ids": [2, 5]
+}
 ```
 
-`kind`: `error` = trùng lịch OTA (mở lịch tại `date`), `clean` = khách đến mà phòng chưa dọn, `stay` = chưa khai báo lưu trú. `date` chỉ có với `error`.
+### Tạo đặt phòng
 
-**Sơ đồ phòng** (`RoomDay`): `state` = `off` (tạm ngưng) | `leaving` (đến ngày trả, khách còn ở) | `occupied` | `maintenance` | `arriving` (chờ khách) | `free`. `booking` = khách đang ở hoặc đang chờ, `next` = đặt phòng kế tiếp; `null` khi không có.
+```
+POST /api/v1/places/:id/bookings
+```
 
-**Lịch**: phòng đang hoạt động × các ngày `[from, to)`. Mặc định `from` = hôm nay, 14 ngày; tối đa 62 ngày (`to` xa hơn bị cắt, `to` trả về là ngày thực dùng). `bookings` = đặt phòng đã xác nhận có đêm trong khoảng, cộng khách còn ở quá hạn. `conflicts` = `[{ "ota_id", "manual_id" }]` (OTA trùng đặt trực tiếp, chủ nhà xử lý). `maintenance_conflicts` = id các đặt phòng rơi vào ngày bảo trì.
+Đặt phòng trực tiếp. Chủ và nhân viên. Không được trùng đặt phòng khác của phòng đó, không rơi vào ngày bảo trì.
 
-**Chi tiết đặt phòng** = Booking (cả đặt phòng OTA) thêm:
+**Tham số** (trong `booking`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `room_id` | integer | bắt buộc | Phòng của homestay này |
+| `start_date` | date | bắt buộc | |
+| `end_date` | date | bắt buộc | Sau `start_date` ít nhất 1 đêm |
+| `guest_name` | string | | Tối đa 100 ký tự |
+| `guest_phone` | string | | 8–15 chữ số |
+| `guests` | integer | | 1 đến `max_guests` của phòng |
+| `note` | string | | |
+| `deposit` | money | | Đã cọc: thành khoản thanh toán đầu tiên, không quá tiền phòng |
+| `deposit_method` | string | | `cash` (mặc định), `bank`, `card` |
+| `price` | money | *chỉ chủ* | Giá mỗi đêm; để trống = giá phòng lúc lưu. Nhân viên gửi bị bỏ qua |
+| `weekend_price` | money | *chỉ chủ* | Giá đêm thứ 6, thứ 7 |
+
+**Trả về** `201` với Booking detail.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/places/1/bookings \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "booking": { "room_id": 1, "start_date": "2026-10-21", "end_date": "2026-10-23",
+        "guest_name": "Anh Tuấn", "guests": 2, "deposit": "200k", "deposit_method": "bank" } }'
+```
+
+### Sửa hoặc huỷ đặt phòng
+
+```
+PATCH /api/v1/bookings/:id
+```
+
+Chỉ đặt phòng trực tiếp (OTA → `404`). Khách đã trả phòng thì không sửa được (`422`). Chủ và nhân viên. Chỉ gửi các trường cần đổi.
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `booking.start_date`, `booking.end_date`, `booking.guest_name`, `booking.guest_phone`, `booking.guests`, `booking.note` | | | Như khi tạo |
+| `booking.price`, `booking.weekend_price` | money | *chỉ chủ* | Đổi giá đã chốt |
+| `booking.status` | string | | `cancelled` = huỷ, `confirmed` = khôi phục |
+| `booking.cancel_reason` | string | khi huỷ | `Khách huỷ`, `Không đến`, `Đặt nhầm` hoặc tự ghi (tối đa 200 ký tự) |
+| `refund_method` | string | *chỉ chủ* | Khi huỷ mà khách đã trả tiền: `cash` / `bank` / `card` để **hoàn hết**. Không gửi (hoặc nhân viên) = giữ tiền |
+
+Không huỷ được khi khách đã nhận phòng. Khôi phục xoá lý do huỷ.
+
+**Trả về** Booking detail.
+
+```bash
+curl -X PATCH https://api.hueni.me/api/v1/bookings/12 \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "booking": { "status": "cancelled", "cancel_reason": "Khách huỷ" }, "refund_method": "bank" }'
+```
+
+### Giảm giá
+
+```
+PATCH /api/v1/bookings/:id/discount
+```
+
+Chỉ đặt phòng trực tiếp. Chủ: tối đa bằng tiền phòng. Nhân viên: tối đa **10%** tiền phòng.
+
+**Tham số** (trong `booking`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `discount` | string | | `"50k"`, `"50000"` hoặc `"10%"` (của tiền phòng). Rỗng = bỏ giảm giá |
+| `discount_reason` | string | khi có giảm | Tối đa 200 ký tự |
+
+**Trả về** Booking detail.
+
+### Nhận phòng
+
+```
+POST /api/v1/bookings/:id/check_in
+```
+
+Cả đặt phòng OTA. Chủ và nhân viên. Bị từ chối khi phòng còn khách chưa trả, đặt phòng đã huỷ hoặc đã kết thúc. Khách đến sau nửa đêm (trước 06:00) vẫn tính cho hôm trước. Nhận phòng sớm (trước ngày đến, chỉ đặt trực tiếp, phòng trống từ hôm nay) chuyển `start_date` về hôm nay.
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `guests` | integer | khi đặt phòng chưa có số khách | Số khách thực tế |
+| `collect` | boolean | | `true` = **Thu X và nhận phòng**: ghi luôn một khoản tiền mặt bằng số còn phải thu. Không gửi = ghi nợ |
+
+**Trả về** Booking detail.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/bookings/12/check_in \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "guests": 2, "collect": true }'
+```
+
+### Trả phòng
+
+```
+POST /api/v1/bookings/:id/check_out
+```
+
+Phòng chuyển sang `dirty`; các đêm còn lại được giải phóng (ngày đặt giữ nguyên làm lịch sử). Chủ và nhân viên.
+
+**Tham số** `collect` như khi nhận phòng.
+
+**Trả về** Booking detail.
+
+### Không đến
+
+```
+POST /api/v1/bookings/:id/no_show
+```
+
+Huỷ với lý do *Không đến*. Chủ và nhân viên. **Trả về** Booking detail.
+
+### Đổi phòng
+
+```
+POST /api/v1/bookings/:id/move
+```
+
+Khách đang ở (đặt trực tiếp) chuyển sang phòng trống khác cùng homestay; cả đặt phòng chuyển theo, phòng cũ thành `dirty`. Chủ và nhân viên.
+
+**Tham số** `room_id` (integer, bắt buộc). **Trả về** Booking detail.
+
+### Đã khai báo lưu trú
+
+```
+POST /api/v1/bookings/:id/declare
+```
+
+Đánh dấu đã khai báo lưu trú (chỉ là nhắc việc). Khách phải đã nhận phòng. Chủ và nhân viên. **Trả về** Booking detail.
+
+### Hoàn tác nhận / trả phòng
+
+```
+POST /api/v1/bookings/:id/undo_check_in
+POST /api/v1/bookings/:id/undo_check_out
+```
+
+Sửa một lần bấm nhầm, **trong ngày**. **Chỉ chủ.** **Trả về** Booking detail.
+
+---
+
+## Thanh toán
+
+Chỉ đặt phòng trực tiếp (OTA → `404`). Không sửa được một khoản đã ghi: ghi nhầm thì chủ xoá rồi ghi lại.
+
+### Đối tượng Payment
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `amount` | integer | Số tiền; **âm** với tiền hoàn |
+| `kind` | string | `payment` (thu) hoặc `refund` (hoàn) |
+| `method` | string | `cash` (tiền mặt), `bank` (chuyển khoản), `card` (thẻ) |
+| `note` | string | |
+| `at` | timestamp | |
+| `by` | string | Người ghi, có thể `null` |
+
+### Ghi thanh toán
+
+```
+POST /api/v1/bookings/:id/payments
+```
+
+Thu: chủ và nhân viên. Hoàn: **chỉ chủ**. Thu không vượt *Còn phải thu*, hoàn không vượt *Đã trả*; đặt phòng đã huỷ chỉ hoàn được.
+
+**Tham số** (trong `payment`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `amount` | money | bắt buộc | Lớn hơn 0 |
+| `payment_method` | string | bắt buộc | `cash`, `bank`, `card` |
+| `kind` | string | | `payment` (mặc định) hoặc `refund` |
+| `note` | string | | Tối đa 200 ký tự |
+
+**Trả về** `201` với Booking detail.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/bookings/12/payments \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "payment": { "amount": "300k", "payment_method": "bank" } }'
+```
+
+### Xoá thanh toán
+
+```
+DELETE /api/v1/bookings/:id/payments/:payment_id
+```
+
+**Chỉ chủ.** **Trả về** Booking detail.
+
+---
+
+## Dịch vụ
+
+Danh mục dịch vụ do chủ đặt cho từng homestay (trên web). Thêm vào đặt phòng thì tên, giá, đơn vị được **chép** vào hoá đơn: đổi danh mục sau không làm đổi hoá đơn cũ.
+
+### Đối tượng Service
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `name` | string | Nước suối, Giặt ủi… |
+| `price` | integer | Đơn giá |
+| `unit` | string | chai, kg, ngày… có thể `null` |
+
+### Đối tượng Charge
+
+Một dịch vụ trên hoá đơn của đặt phòng.
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `name` | string | |
+| `unit` | string | |
+| `price` | integer | Đơn giá lúc thêm |
+| `qty` | integer | Số lượng |
+| `amount` | integer | `price × qty` |
+| `at` | timestamp | |
+
+### Danh mục dịch vụ
+
+```
+GET /api/v1/places/:id/services
+```
+
+Chủ và nhân viên. **Trả về** `{ "services": [Service] }`, theo tên.
+
+### Thêm dịch vụ vào đặt phòng
+
+```
+POST /api/v1/bookings/:id/charges
+```
+
+Chỉ đặt phòng trực tiếp chưa huỷ. Chủ và nhân viên.
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `service_id` | integer | bắt buộc | Dịch vụ trong danh mục của homestay |
+| `quantity` | integer | | 1–999, mặc định 1 |
+
+**Trả về** `201` với Booking detail.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/bookings/12/charges \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "service_id": 4, "quantity": 2 }'
+```
+
+### Bỏ dịch vụ
+
+```
+DELETE /api/v1/bookings/:id/charges/:charge_id
+```
+
+Chủ và nhân viên. **Trả về** Booking detail.
+
+---
+
+## Hôm nay
+
+Cùng logic với **Tổng quan** trên web (model `Today`), cho một homestay.
+
+### Đối tượng Today
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `date` | date | Ngày của các danh sách (hôm nay, hoặc ngày mai) |
+| `arrivals` | array | [Booking] khách đến (gồm khách đến sau nửa đêm, tới 06:00) |
+| `departures` | array | [Booking] khách đang ở có ngày trả hôm nay hoặc đã quá hạn |
+| `in_house` | array | [Booking] khách đang ở |
+| `dirty_rooms` | array | [Room] phòng chưa dọn (ngày mai: phòng sẽ trống sau khi khách đi) |
+| `issues` | array | [Issue] **Cần xử lý**, luôn của hôm nay |
+
+### Đối tượng Issue
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `kind` | string | `error` = trùng lịch OTA; `clean` = khách đến mà phòng chưa dọn; `stay` = chưa khai báo lưu trú |
+| `title` | string | Tiêu đề tiếng Việt |
+| `detail` | string | Chi tiết: khách, phòng, ngày |
+| `booking_id` | integer | Đặt phòng cần mở |
+| `date` | date | Chỉ với `error`: ngày nên mở lịch; còn lại `null` |
+
+### Lấy Hôm nay
+
+```
+GET /api/v1/places/:id/today
+```
+
+Chủ và nhân viên.
+
+**Tham số** (query) `day` = `mai` để lấy **Ngày mai**: các danh sách cho ngày mai, `issues` vẫn của hôm nay.
+
+**Trả về** Today.
+
+```bash
+curl "https://api.hueni.me/api/v1/places/1/today?day=mai" -H "Authorization: Bearer $TOKEN"
+```
 
 ```json
-{ "room_total": 1000000, "total": 1190000, "paid": 300000, "due": 890000,
-  "payments": [ { "id": 5, "amount": 300000, "kind": "payment", "method": "bank", "note": "Cọc", "at": "…", "by": "Chị Lan" } ],
-  "charges": [ { "id": 3, "name": "Xe máy", "unit": "ngày", "price": 120000, "qty": 2, "amount": 240000, "at": "…" } ] }
+{
+  "date": "2026-10-21",
+  "arrivals": [ { "id": 14, "code": "DP-0144", "room_id": 2, "label": "Airbnb", "…": "…" } ],
+  "departures": [],
+  "in_house": [],
+  "dirty_rooms": [],
+  "issues": [
+    { "kind": "error", "title": "Trùng lịch OTA", "detail": "Airbnb và Chị Hoa · Phòng Sen · 21/10",
+      "booking_id": 12, "date": "2026-10-21" }
+  ]
+}
 ```
 
-- `room_total` = tiền phòng mọi đêm; `total` = tiền phòng + dịch vụ − giảm giá; `paid` = đã trả trừ hoàn tiền; `due` = Còn phải thu. `room_total` / `total` / `due` là `null` khi có đêm chưa có giá; `due` luôn `null` với đặt phòng OTA (khách trả trên OTA).
-- `payments[].amount` **âm** với hoàn tiền (`kind: "refund"`); `method`: `cash` | `bank` | `card`.
-- Nhân viên thấy `room_total`, `total`, `due`, thanh toán và dịch vụ (họ thu tiền ở quầy), không thấy giá mỗi đêm.
+---
 
-## Ghi dữ liệu (#154)
+## Sơ đồ phòng
 
-Cùng quy tắc với trang quản trị (cùng hàm của model, cùng quyền chủ / nhân viên). Gửi JSON (`Content-Type: application/json`).
+Trạng thái từng phòng hôm nay, cùng logic với trang homestay trên web (model `RoomDay`).
 
-- **Thành công**: mọi thao tác trên đặt phòng trả về **chi tiết đặt phòng** (như `GET /api/v1/bookings/:id`) sau khi đổi; tạo mới (đặt phòng, thanh toán, dịch vụ) trả **201**. Thao tác trên phòng trả về **Room**.
-- **Bị từ chối / sai dữ liệu**: **422**
+### Đối tượng RoomDay
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `room` | object | Room |
+| `state` | string | `off` (tạm ngưng), `leaving` (đến ngày trả, khách còn ở), `occupied` (có khách), `maintenance` (bảo trì), `arriving` (chờ khách), `free` (trống) |
+| `booking` | object | Booking đang ở hoặc đang chờ, hoặc `null` |
+| `next` | object | Booking kế tiếp, hoặc `null` |
+
+### Lấy sơ đồ phòng
+
+```
+GET /api/v1/places/:id/board
+```
+
+Chủ và nhân viên. Phòng xếp như [danh sách phòng](#danh-sách-phòng).
+
+**Trả về** `{ "date": date, "days": [RoomDay] }`.
+
+---
+
+## Lịch
+
+### Lấy lịch
+
+```
+GET /api/v1/places/:id/calendar
+```
+
+Phòng đang hoạt động × các ngày `[from, to)`, như trang Lịch trên web. Chủ và nhân viên.
+
+**Tham số** (query)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `from` | date | | Mặc định hôm nay |
+| `to` | date | | Không tính; mặc định `from` + 14 ngày, tối đa `from` + 62 ngày (xa hơn bị cắt) |
+
+**Trả về**
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `from`, `to` | date | Khoảng thực dùng |
+| `rooms` | array | [Room] đang hoạt động, theo tên |
+| `bookings` | array | [Booking] đã xác nhận có đêm trong khoảng, cộng khách còn ở quá hạn |
+| `conflicts` | array | `{ ota_id, manual_id }`: đặt phòng OTA trùng đặt trực tiếp, chủ cần xử lý |
+| `maintenance_conflicts` | array | Id các đặt phòng rơi vào ngày bảo trì |
+
+```bash
+curl "https://api.hueni.me/api/v1/places/1/calendar?from=2026-10-20&to=2026-11-03" -H "Authorization: Bearer $TOKEN"
+```
 
 ```json
-{ "error": "invalid", "message": "Trùng lịch đêm 21/10 với Chị Hoa (20/10–22/10). Đổi ngày hoặc huỷ đặt phòng bị trùng.",
-  "errors": { "base": ["Trùng lịch đêm 21/10 với Chị Hoa (20/10–22/10). Đổi ngày hoặc huỷ đặt phòng bị trùng."] } }
+{
+  "from": "2026-10-20", "to": "2026-11-03",
+  "rooms": [ { "id": 1, "name": "Sen", "…": "…" } ],
+  "bookings": [ { "id": 12, "room_id": 1, "start_date": "2026-10-20", "end_date": "2026-10-22", "…": "…" } ],
+  "conflicts": [ { "ota_id": 14, "manual_id": 12 } ],
+  "maintenance_conflicts": []
+}
 ```
 
-`errors` theo từng ô (`guests`, `start_date`, `cancel_reason`, `discount`, `amount`…), mỗi ô là câu đầy đủ tiếng Việt để hiện ngay dưới ô đó; `base` = lỗi không thuộc ô nào (trùng lịch, phòng đang có khách…). `message` = tất cả gộp thành một câu.
-- Thiếu khối dữ liệu bắt buộc (ví dụ không có `booking`) → **400** `bad_request`. Nhân viên làm việc của chủ → **403** `forbidden`. Không thuộc homestay của mình → **404**.
-- Lịch sử (Hoạt động) ghi tên người dùng Mini App như trên web.
-
-### Đặt phòng
-
-| Endpoint | Dữ liệu gửi | Ai |
-|---|---|---|
-| `GET /api/v1/places/:id/availability?room_id=&start_date=&end_date=&booking_id=` | `booking_id` khi đang sửa (không tự trùng với chính nó) | Chủ, nhân viên |
-| `POST /api/v1/places/:id/bookings` | `{ booking: { room_id, start_date, end_date, guest_name, guest_phone, guests, note, deposit, deposit_method, price, weekend_price } }` | Chủ, nhân viên |
-| `PATCH /api/v1/bookings/:id` | `{ booking: { start_date, end_date, guest_name, guest_phone, guests, note, price, weekend_price, status, cancel_reason }, refund_method }` | Chủ, nhân viên |
-| `PATCH /api/v1/bookings/:id/discount` | `{ booking: { discount: "50k" \| "10%" \| "", discount_reason } }` | Chủ, nhân viên (tối đa 10%) |
-| `POST /api/v1/bookings/:id/check_in` | `{ guests, collect }` | Chủ, nhân viên |
-| `POST /api/v1/bookings/:id/check_out` | `{ collect }` | Chủ, nhân viên |
-| `POST /api/v1/bookings/:id/no_show` | | Chủ, nhân viên |
-| `POST /api/v1/bookings/:id/move` | `{ room_id }` | Chủ, nhân viên |
-| `POST /api/v1/bookings/:id/declare` | | Chủ, nhân viên |
-| `POST /api/v1/bookings/:id/undo_check_in`, `undo_check_out` | | Chỉ chủ |
-
-- **Kiểm tra còn trống** trả `{ "available": false, "problems": ["Trùng lịch đêm …"], "free_room_ids": [2, 5] }`: chạy đúng các kiểm tra khi lưu (ngày, trùng lịch, bảo trì). `free_room_ids` = phòng khác còn trống những đêm đó, chỉ có khi phòng đã chọn không được.
-- **Tạo đặt phòng**: `price` / `weekend_price` chỉ chủ gửi được (nhân viên gửi cũng bị bỏ qua); để trống = lấy giá phòng lúc lưu. `deposit` (Đã cọc, nhận `"300k"`) + `deposit_method` (`cash` / `bank` / `card`) thành khoản thanh toán đầu tiên.
-- **Sửa / huỷ**: chỉ đặt phòng trực tiếp (đặt phòng OTA → 404). Huỷ = `status: "cancelled"` kèm `cancel_reason` (`Khách huỷ`, `Không đến`, `Đặt nhầm` hoặc tự ghi); khôi phục = `status: "confirmed"`. Huỷ khi khách đã trả tiền: gửi `refund_method` để **hoàn hết** (chỉ chủ; nhân viên gửi bị bỏ qua, tiền giữ lại). Khách đã trả phòng thì không sửa được.
-- **Nhận phòng**: `guests` bắt buộc khi đặt phòng chưa có số khách. `collect: true` = *Thu X và nhận phòng*: thu luôn số còn phải thu bằng tiền mặt; không gửi = ghi nợ. Nhận phòng sớm (trước ngày đến) chuyển ngày đến về hôm nay. Đặt phòng OTA cũng nhận / trả phòng được.
-- **Trả phòng**: phòng chuyển sang *chưa dọn*; `collect` như trên.
-- **Không đến**: huỷ với lý do *Không đến*. **Đổi phòng**: khách đang ở sang phòng trống khác cùng homestay, phòng cũ thành *chưa dọn*. **Hoàn tác**: trong ngày.
-
-### Thanh toán và dịch vụ (chỉ đặt phòng trực tiếp)
-
-| Endpoint | Dữ liệu gửi | Ai |
-|---|---|---|
-| `POST /api/v1/bookings/:id/payments` | `{ payment: { amount, payment_method, kind, note } }` | Thu: chủ, nhân viên. Hoàn (`kind: "refund"`): chỉ chủ |
-| `DELETE /api/v1/bookings/:id/payments/:payment_id` | | Chỉ chủ (xoá khoản ghi nhầm) |
-| `GET /api/v1/places/:id/services` | | Chủ, nhân viên |
-| `POST /api/v1/bookings/:id/charges` | `{ service_id, quantity }` | Chủ, nhân viên |
-| `DELETE /api/v1/bookings/:id/charges/:charge_id` | | Chủ, nhân viên |
-
-- `amount` nhận số hoặc `"300k"`. Thu không vượt *Còn phải thu*, hoàn không vượt *Đã trả*; đặt phòng đã huỷ chỉ hoàn được.
-- Dịch vụ lấy từ danh mục của homestay (`services`: `{ id, name, price, unit }`); tên, giá, đơn vị được chép vào hoá đơn, đổi danh mục sau không làm đổi.
-
-### Phòng
-
-| Endpoint | Dữ liệu gửi | Ai |
-|---|---|---|
-| `POST /api/v1/rooms/:id/clean` | | Chủ, nhân viên (Dọn xong; phòng bảo trì = Xong bảo trì) |
-| `PATCH /api/v1/rooms/:id/maintenance` | `{ room: { maintenance_reason, maintenance_until } }` | Chủ, nhân viên |
-
-Bảo trì chặn phòng từ hôm nay đến hết `maintenance_until`; không đặt được khi phòng đang có khách.
+---
 
 ## Phía Mini App
 
-- Lưu `token` bằng `nativeStorage` / `setStorage` của zmp-sdk, không dùng cookie.
+- Lưu token bằng `nativeStorage` / `setStorage` của zmp-sdk, không dùng cookie.
 - Mọi request: `Authorization: Bearer <token>`.
-- Gặp **401** → gọi lại `getAccessToken()` rồi `POST /api/v1/session` trong nền (Zalo không hỏi lại khi người dùng đã cho phép), chỉ hiện màn đăng nhập khi lần đầu dùng hoặc khi `not_registered`.
-- **Đăng xuất**: `DELETE /api/v1/session` rồi xoá token đã lưu.
+- Gặp **401** → gọi lại `getAccessToken()` rồi `POST /session` trong nền (Zalo không hỏi lại khi người dùng đã cho phép); chỉ hiện màn đăng nhập lần đầu hoặc khi `not_registered`.
+- **Đăng xuất**: `DELETE /session` rồi xoá token đã lưu.
+- Hiện `message` của lỗi; với `invalid`, hiện từng câu trong `errors` dưới ô tương ứng, `errors.base` ở đầu form.
+- Sau mỗi thao tác, dùng Booking detail trả về để cập nhật màn hình thay vì gọi lại `GET`.
 
 **Cần kiểm tra trước pilot:** Mini App và đăng nhập Zalo trên web phải là **cùng một app Zalo** (cùng `ZALO_APP_ID`), vì Zalo id khác nhau giữa các app. Nếu khác, người dùng Mini App sẽ nhận `not_registered`.
