@@ -50,6 +50,72 @@ Giống trang `/dang-ky` trên web. Sau `not_registered`, gửi header `X-Regist
 
 Quản trị viên duyệt ở **Người dùng** như với đăng ký trên web. Nhân viên không đăng ký: chủ thêm họ ở **Thành viên**, rồi họ đăng nhập Mini App bằng Zalo có cùng số điện thoại (cần `phone_token`), hoặc mở link liên kết Zalo chủ gửi.
 
+## Đọc dữ liệu (#153)
+
+Mọi request cần `Authorization: Bearer <token>`. `:slug` là `slug` trong `places` của `/me`. Homestay không thuộc mình → 404 `not_found`. Chủ và nhân viên gọi được tất cả; **nhân viên không bao giờ nhận `price` / `weekend_price` (giá mỗi đêm) và ghi chú phòng `note`**, như trang quản trị. Ngày là `YYYY-MM-DD`, giờ là ISO 8601 (giờ Việt Nam).
+
+| Endpoint | Trả về |
+|---|---|
+| `GET /app/v1/places/:slug/rooms` | `{ rooms: [Room] }`, theo tầng (chưa ghi tầng cuối), phòng tạm ngưng cuối mỗi tầng |
+| `GET /app/v1/places/:slug/today` | Hôm nay: `{ date, arrivals, departures, in_house: [Booking], dirty_rooms: [Room], issues: [Issue] }` |
+| `GET /app/v1/places/:slug/today?day=mai` | Ngày mai: cùng các danh sách cho ngày mai; `issues` (Cần xử lý) vẫn là của hôm nay |
+| `GET /app/v1/places/:slug/board` | Sơ đồ phòng hôm nay: `{ date, days: [{ room, state, booking, next }] }` |
+| `GET /app/v1/places/:slug/calendar?from=&to=` | Lịch: `{ from, to, rooms, bookings, conflicts, maintenance_conflicts }` |
+| `GET /app/v1/bookings/:id` | Chi tiết đặt phòng: Booking + tiền, thanh toán, dịch vụ |
+
+**Room**
+
+```json
+{ "id": 1, "place_id": 1, "name": "Limdim", "max_guests": 4, "active": true, "housekeeping": "clean", "floor": 2,
+  "kind": "Phòng đôi", "amenities": ["Máy lạnh", "Ban công"],
+  "maintenance": { "reason": "Hỏng máy lạnh", "until": "2026-10-25" },
+  "price": 500000, "weekend_price": 600000, "note": "Chìa khoá ở quầy" }
+```
+
+- `housekeeping`: `clean` | `dirty` | `maintenance`. `maintenance` chỉ có khi đang bảo trì; `until` là **ngày cuối cùng bị chặn (tính cả ngày đó)**.
+- `kind`, `amenities`: nhãn tiếng Việt để hiện, `null` / `[]` khi chưa chọn.
+- `price`, `weekend_price`, `note`: chỉ chủ nhà.
+
+**Booking**
+
+```json
+{ "id": 12, "code": "DP-0142", "room_id": 1, "start_date": "2026-10-20", "end_date": "2026-10-22",
+  "status": "confirmed", "source": "manual", "provider": null, "label": "Chị Hoa",
+  "guest_name": "Chị Hoa", "guest_phone": "0905…", "guests": 2, "note": null, "cancel_reason": null,
+  "checked_in_at": null, "checked_out_at": null, "declared_at": null, "removed_from_feed_at": null,
+  "discount": { "amount": 50000, "reason": "Khách quen" }, "awaiting_deposit": false,
+  "price": 500000, "weekend_price": 600000 }
+```
+
+- `end_date` **không tính** (ngày trả phòng là ngày trống). `status`: `confirmed` | `cancelled` (không còn Giữ chỗ).
+- `source`: `manual` | `ical`; `provider` (`airbnb` / `booking` / `agoda` / `other`) chỉ có với đặt phòng OTA. `label`: tên để hiện (tên khách, ghi chú hoặc tên kênh).
+- `awaiting_deposit`: Chưa cọc (đặt trực tiếp, chưa nhận phòng, chưa trả đồng nào).
+- `discount` chỉ có khi có giảm giá. `price` / `weekend_price`: giá đã chốt, **chỉ chủ nhà**.
+
+**Hôm nay** dùng chung model `Today` với Tổng quan trên web: `arrivals` = khách đến (cả khách đến sau nửa đêm tới 06:00), `departures` = khách đang ở có ngày trả hôm nay hoặc trước đó, `in_house` = khách đang ở, `dirty_rooms` = phòng chưa dọn (Ngày mai: phòng sẽ trống sau khi khách đi). `Issue`:
+
+```json
+{ "kind": "error", "title": "Trùng lịch OTA", "detail": "Airbnb và Chị Hoa · Phòng Limdim · 21/10", "booking_id": 12, "date": "2026-10-21" }
+```
+
+`kind`: `error` = trùng lịch OTA (mở lịch tại `date`), `clean` = khách đến mà phòng chưa dọn, `stay` = chưa khai báo lưu trú. `date` chỉ có với `error`.
+
+**Sơ đồ phòng** (`RoomDay`): `state` = `off` (tạm ngưng) | `leaving` (đến ngày trả, khách còn ở) | `occupied` | `maintenance` | `arriving` (chờ khách) | `free`. `booking` = khách đang ở hoặc đang chờ, `next` = đặt phòng kế tiếp; `null` khi không có.
+
+**Lịch**: phòng đang hoạt động × các ngày `[from, to)`. Mặc định `from` = hôm nay, 14 ngày; tối đa 62 ngày (`to` xa hơn bị cắt, `to` trả về là ngày thực dùng). `bookings` = đặt phòng đã xác nhận có đêm trong khoảng, cộng khách còn ở quá hạn. `conflicts` = `[{ "ota_id", "manual_id" }]` (OTA trùng đặt trực tiếp, chủ nhà xử lý). `maintenance_conflicts` = id các đặt phòng rơi vào ngày bảo trì.
+
+**Chi tiết đặt phòng** = Booking (cả đặt phòng OTA) thêm:
+
+```json
+{ "room_total": 1000000, "total": 1190000, "paid": 300000, "due": 890000,
+  "payments": [ { "id": 5, "amount": 300000, "kind": "payment", "method": "bank", "note": "Cọc", "at": "…", "by": "Chị Lan" } ],
+  "charges": [ { "id": 3, "name": "Xe máy", "unit": "ngày", "price": 120000, "qty": 2, "amount": 240000, "at": "…" } ] }
+```
+
+- `room_total` = tiền phòng mọi đêm; `total` = tiền phòng + dịch vụ − giảm giá; `paid` = đã trả trừ hoàn tiền; `due` = Còn phải thu. `room_total` / `total` / `due` là `null` khi có đêm chưa có giá; `due` luôn `null` với đặt phòng OTA (khách trả trên OTA).
+- `payments[].amount` **âm** với hoàn tiền (`kind: "refund"`); `method`: `cash` | `bank` | `card`.
+- Nhân viên thấy `room_total`, `total`, `due`, thanh toán và dịch vụ (họ thu tiền ở quầy), không thấy giá mỗi đêm.
+
 ## Phía Mini App
 
 - Lưu `token` bằng `nativeStorage` / `setStorage` của zmp-sdk, không dùng cookie.
