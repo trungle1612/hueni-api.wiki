@@ -4,14 +4,14 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
 - [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
-- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động)
 - [Phía Mini App](#phía-mini-app)
 
 ---
@@ -1066,6 +1066,66 @@ Tải lịch của kênh ngay (chờ kết quả, tối đa khoảng 15 giây). 
 ```bash
 curl -X POST https://api.hueni.me/api/v1/calendar_feeds/3/sync -H "Authorization: Bearer $TOKEN"
 ```
+
+---
+
+## Hoạt động
+
+Ai đã làm gì, như trang **Hoạt động** và khối **Lịch sử** của đặt phòng trên web: cùng câu chữ (server viết sẵn tiếng Việt, Mini App chỉ hiện). **Chỉ chủ** (nhân viên → `403`). Mới nhất trước, 50 dòng mỗi trang; Mini App tự nhóm theo ngày.
+
+### Đối tượng Activity
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | Dùng làm `before` để lấy trang sau |
+| `at` | timestamp | |
+| `kind` | string | Loại để chọn biểu tượng / màu: `check_in`, `check_out`, `clean`, `booking`, `cancel`, `edit`, `sync`, `room`, `feed`, `error`, `ok`, `stay` (`hold` chỉ có trong lịch sử cũ, trước khi bỏ Giữ chỗ) |
+| `action` | string | Việc đã làm: *Nhận phòng*, *Thu tiền*, *Đồng bộ lỗi*… |
+| `detail` | string | Chi tiết, có thể `null`: khách, ngày, số tiền, thay đổi (`giá 450.000 ₫ → 500.000 ₫`) |
+| `actor` | string | Tên người làm, tên kênh OTA (Airbnb, Booking.com…) khi đồng bộ, hoặc *Hệ thống* |
+| `room_id` | integer | Có thể `null` |
+| `room_name` | string | Tên phòng lúc xem, có thể `null` |
+
+### Hoạt động của homestay
+
+```
+GET /api/v1/places/:id/activity
+```
+
+**Tham số** (query) `before` = `next_before` của trang trước (bỏ trống = trang đầu; giá trị sai cũng ra trang đầu).
+
+**Trả về**
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `activities` | array | [Activity], mới nhất trước, tối đa 50 |
+| `next_before` | integer | Gửi làm `before` để xem cũ hơn; `null` khi đã hết (đúng 50 dòng cuối thì trang sau rỗng) |
+
+```bash
+curl "https://api.hueni.me/api/v1/places/1/activity" -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "activities": [
+    { "id": 912, "at": "2026-10-20T14:05:12.000+07:00", "kind": "check_in", "action": "Nhận phòng",
+      "detail": "Chị Hoa", "actor": "Em Hằng", "room_id": 1, "room_name": "Sen" },
+    { "id": 911, "at": "2026-10-20T14:04:40.000+07:00", "kind": "ok", "action": "Thu tiền",
+      "detail": "890.000 ₫ · Tiền mặt · DP-0142", "actor": "Em Hằng", "room_id": 1, "room_name": "Sen" },
+    { "id": 905, "at": "2026-10-20T10:00:03.000+07:00", "kind": "error", "action": "Đồng bộ lỗi",
+      "detail": "Link iCal không còn dùng được. Lấy link mới trên Airbnb / Booking.com rồi thêm lại kênh.", "actor": "Airbnb", "room_id": 2, "room_name": "Cúc" }
+  ],
+  "next_before": null
+}
+```
+
+### Lịch sử của đặt phòng
+
+```
+GET /api/v1/bookings/:id/history
+```
+
+Chỉ các thay đổi của đặt phòng này, gồm thanh toán và dịch vụ của nó. Cả đặt phòng OTA. Cùng tham số `before` và cùng dạng trả về như Hoạt động.
 
 ---
 
