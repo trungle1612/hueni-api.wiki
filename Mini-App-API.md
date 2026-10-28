@@ -4,14 +4,14 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155, chưa có).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
 - [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
-- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo)
 - [Phía Mini App](#phía-mini-app)
 
 ---
@@ -854,6 +854,133 @@ curl "https://api.hueni.me/api/v1/places/1/calendar?from=2026-10-20&to=2026-11-0
   "conflicts": [ { "ota_id": 14, "manual_id": 12 } ],
   "maintenance_conflicts": []
 }
+```
+
+---
+
+## Tìm đặt phòng
+
+### Tìm
+
+```
+POST /api/v1/places/:id/search
+```
+
+Tìm đặt phòng trong homestay này (cả trực tiếp và OTA, cả đã huỷ). Chủ và nhân viên. Từ khoá gửi trong **body**, không đặt trên URL, để tên và số điện thoại khách không nằm trong lịch sử trình duyệt hay log (server cũng ẩn `q` khỏi log).
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `q` | string | bắt buộc | Tên khách (từ 2 ký tự, không cần dấu: `hoa` tìm được *Hoà*, *Hoa*), số điện thoại (từ 3 chữ số, `84…` hay `0…` đều được), hoặc mã đặt phòng (`DP-0142`, `142`). Tối đa 50 ký tự; rỗng = không có kết quả |
+
+**Trả về**
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `in_house` | array | [Booking] khách đang ở, ai trả phòng sớm trước |
+| `upcoming` | array | [Booking] sắp đến (đã xác nhận, chưa nhận phòng), gần nhất trước |
+| `past` | array | [Booking] còn lại (đã trả phòng, đã huỷ…), mới nhất trước, tối đa 30 |
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/places/1/search \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "q": "hoa" }'
+```
+
+```json
+{
+  "in_house": [],
+  "upcoming": [ { "id": 14, "code": "DP-0144", "label": "Anh Hoà", "start_date": "2026-10-25", "…": "…" } ],
+  "past": [ { "id": 12, "code": "DP-0142", "label": "Chị Hoa", "start_date": "2026-10-18", "…": "…" } ]
+}
+```
+
+---
+
+## Báo cáo
+
+Cùng số liệu với trang **Báo cáo** trên web (model `Report`). **Chỉ chủ** (nhân viên → `403`).
+
+### Đối tượng Report
+
+Một đêm = một ngày có khách ngủ. Kỳ đang diễn ra tính **đến hôm nay** (`last`); các đêm đã đặt sau hôm nay nằm ở `ahead`. Tỉ lệ là số từ 0 đến 1, `null` khi không có gì để chia.
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `period` | string | `"2026-10"` (tháng) hoặc `"7d"` (7 ngày qua) |
+| `first`, `finish` | date | Đầu và cuối kỳ |
+| `last` | date | Ngày cuối được tính (hôm nay nếu kỳ đang diễn ra) |
+| `days` | integer | Số ngày từ `first` đến `last` |
+| `current` | boolean | Kỳ đang diễn ra |
+| `future` | boolean | Tháng sau: chỉ có đêm đã đặt trước |
+| `empty` | boolean | Không có đêm, đặt phòng hay huỷ nào |
+| `revenue` | integer | Doanh thu: mỗi đêm theo giá đã chốt + dịch vụ − giảm giá chia đều theo đêm; gồm cả tiền chưa thu |
+| `sold` | integer | Số đêm có khách |
+| `available` | integer | Số đêm có thể bán (phòng × ngày) |
+| `occupancy` | number | Công suất = `sold / available` |
+| `adr` | integer | Giá phòng trung bình mỗi đêm (bỏ các đêm chưa có giá) |
+| `unpriced` | boolean | Có đêm chưa có giá |
+| `alos` | number | Số đêm trung bình mỗi lượt khách (đặt phòng đã xác nhận) |
+| `booking_count` | integer | Số đặt phòng có ngày đến trong kỳ |
+| `outcomes` | object | `{ confirmed, cancelled }` trong số đó (cancelled gồm không đến) |
+| `ota_cancelled` | integer | Đặt phòng OTA đã bị kênh huỷ |
+| `cancellation_rate` | number | Tỉ lệ huỷ, gồm OTA huỷ |
+| `ahead`, `ahead_revenue` | integer | Đêm đã đặt sau hôm nay trong kỳ và doanh thu của chúng |
+| `due` | integer | Tổng còn phải thu của `debts` |
+| `channels` | array | Theo nguồn đặt: `{ key, label, nights, bookings, revenue, commission, net }`. `key` = `manual` / `airbnb` / `booking` / `agoda` / `other`; `commission` = % hoa hồng chủ đặt ở Kênh OTA (`null` = chưa đặt); `net` = Thực nhận |
+| `rooms` | array | Từng phòng: `{ room_id, name, sold, revenue }` (`revenue` `null` khi phòng chưa có giá) |
+| `top_rooms` | array | 5 phòng doanh thu cao nhất, cùng dạng |
+| `debts` | array | Công nợ chưa thu: [Booking] trực tiếp có đêm trong kỳ còn nợ, thêm `due` và `overdue` (khách đã đi hoặc lẽ ra đã đi), trả phòng sớm nhất trước |
+| `previous` | object | *Có điều kiện* (không có với tháng sau): kỳ trước để so sánh: `{ first, last, revenue, occupancy, adr, alos, cancellation_rate }`. Tháng đang diễn ra so với cùng số ngày của tháng trước; 7 ngày so với 7 ngày trước đó |
+
+### Lấy báo cáo
+
+```
+GET /api/v1/places/:id/report
+```
+
+**Tham số** (query)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `month` | string | | `YYYY-MM`; mặc định tháng này. Sai định dạng = tháng này |
+| `period` | string | | `7d` = 7 ngày qua (bỏ qua `month`) |
+
+**Trả về** Report.
+
+```bash
+curl "https://api.hueni.me/api/v1/places/1/report?month=2026-10" -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "period": "2026-10", "first": "2026-10-01", "finish": "2026-10-31", "last": "2026-10-20", "days": 20,
+  "current": true, "future": false, "empty": false,
+  "revenue": 12450000, "sold": 31, "available": 100, "occupancy": 0.31, "adr": 401613, "unpriced": false,
+  "alos": 2.1, "booking_count": 14, "outcomes": { "confirmed": 13, "cancelled": 1 }, "ota_cancelled": 1,
+  "cancellation_rate": 0.13, "ahead": 9, "ahead_revenue": 3600000, "due": 890000,
+  "channels": [
+    { "key": "manual", "label": "Trực tiếp", "nights": 18, "bookings": 8, "revenue": 7200000, "commission": null, "net": 7200000 },
+    { "key": "airbnb", "label": "Airbnb", "nights": 13, "bookings": 6, "revenue": 5250000, "commission": 15, "net": 4462500 }
+  ],
+  "rooms": [ { "room_id": 1, "name": "Sen", "sold": 9, "revenue": 3150000 } ],
+  "top_rooms": [ { "room_id": 1, "name": "Sen", "sold": 9, "revenue": 3150000 } ],
+  "debts": [ { "id": 12, "code": "DP-0142", "label": "Chị Hoa", "end_date": "2026-10-22", "due": 890000, "overdue": false, "…": "…" } ],
+  "previous": { "first": "2026-09-01", "last": "2026-09-20", "revenue": 10100000, "occupancy": 0.27, "adr": 390000, "alos": 1.9, "cancellation_rate": 0.1 }
+}
+```
+
+### Xuất CSV
+
+```
+GET /api/v1/places/:id/report.csv
+```
+
+Cùng tham số. **Trả về** file CSV (UTF-8 có BOM để Excel đọc được tiếng Việt), mỗi dòng một đặt phòng có đêm trong kỳ: Mã, Phòng, Khách, Nhận phòng, Trả phòng, Nguồn, Đêm trong kỳ, Doanh thu trong kỳ, Còn phải thu. Tên file `bao-cao-<slug>-<first>-<last>.csv`.
+
+```bash
+curl -o bao-cao.csv "https://api.hueni.me/api/v1/places/1/report.csv?period=7d" -H "Authorization: Bearer $TOKEN"
 ```
 
 ---
