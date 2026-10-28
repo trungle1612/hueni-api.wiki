@@ -4,14 +4,14 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
 - [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
-- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota)
 - [Phía Mini App](#phía-mini-app)
 
 ---
@@ -48,8 +48,8 @@ hueni-api dùng mã HTTP thông thường: `2xx` thành công, `4xx` do dữ li�
 | `403` | Không có quyền (nhân viên làm việc của chủ); tài khoản Zalo chưa đăng ký |
 | `404` | Không tồn tại hoặc không thuộc homestay của mình |
 | `409` | Xung đột trạng thái (đã có yêu cầu đăng ký đang chờ, đã được duyệt…) |
-| `422` | Dữ liệu sai hoặc thao tác bị từ chối theo quy tắc (trùng lịch, phòng đang có khách…) |
-| `429` | Gửi quá nhiều lần, thử lại sau ít phút |
+| `422` | Dữ liệu sai hoặc thao tác bị từ chối theo quy tắc (trùng lịch, phòng đang có khách…); đồng bộ OTA lỗi |
+| `429` | Gửi quá nhiều lần (đăng nhập, đăng ký) hoặc vừa đồng bộ kênh, thử lại sau |
 
 **Đối tượng lỗi**
 
@@ -82,7 +82,8 @@ hueni-api dùng mã HTTP thông thường: `2xx` thành công, `4xx` do dữ li�
 | `not_pending` | 409 | Không có yêu cầu đăng ký nào đang chờ để sửa |
 | `registered` | 409 | Tài khoản đã được duyệt / liên kết → gọi lại `POST /session` |
 | `invalid` | 422 | Dữ liệu sai hoặc bị từ chối, xem `errors` |
-| `rate_limited` | 429 | Quá 10 lần / 3 phút (đăng nhập, đăng ký) |
+| `rate_limited` | 429 | Quá 10 lần / 3 phút (đăng nhập, đăng ký); kênh vừa đồng bộ chưa đến 1 phút |
+| `sync_failed` | 422 | Đồng bộ kênh OTA lỗi; kèm `feed` với lý do |
 
 ## Quy ước
 
@@ -747,6 +748,7 @@ Cùng logic với **Tổng quan** trên web (model `Today`), cho một homestay.
 | `in_house` | array | [Booking] khách đang ở |
 | `dirty_rooms` | array | [Room] phòng chưa dọn (ngày mai: phòng sẽ trống sau khi khách đi) |
 | `issues` | array | [Issue] **Cần xử lý**, luôn của hôm nay |
+| `feed_errors` | integer | Số kênh OTA đang lỗi đồng bộ, cho mục **Lỗi đồng bộ (n)** (xem [Kênh OTA](#kênh-ota)) |
 
 ### Đối tượng Issue
 
@@ -784,7 +786,8 @@ curl "https://api.hueni.me/api/v1/places/1/today?day=mai" -H "Authorization: Bea
   "issues": [
     { "kind": "error", "title": "Trùng lịch OTA", "detail": "Airbnb và Chị Hoa · Phòng Sen · 21/10",
       "booking_id": 12, "date": "2026-10-21" }
-  ]
+  ],
+  "feed_errors": 1
 }
 ```
 
@@ -981,6 +984,87 @@ Cùng tham số. **Trả về** file CSV (UTF-8 có BOM để Excel đọc đư�
 
 ```bash
 curl -o bao-cao.csv "https://api.hueni.me/api/v1/places/1/report.csv?period=7d" -H "Authorization: Bearer $TOKEN"
+```
+
+---
+
+## Kênh OTA
+
+Lịch iCal của Airbnb / Booking.com / Agoda gắn với từng phòng; hueni tự đồng bộ mỗi giờ. Mini App **chỉ xem** tình trạng và bấm **Đồng bộ ngay**; thêm / xoá kênh làm trên web (chủ). Không bao giờ trả về link đầy đủ (link chứa mã truy cập của OTA), chỉ tên miền.
+
+### Đối tượng Feed
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `room_id` | integer | |
+| `provider` | string | `airbnb`, `booking`, `agoda`, `other` |
+| `label` | string | Airbnb, Booking.com, Agoda, iCal |
+| `host` | string | Tên miền của link (`www.airbnb.com`) |
+| `last_synced_at` | timestamp | Lần đồng bộ thành công gần nhất, có thể `null` |
+| `last_error_at` | timestamp | Lần lỗi gần nhất, `null` khi lần cuối thành công |
+| `error` | string | `null` khi lần cuối thành công. `gone` = link không còn dùng được, `parse` = không đọc được thành lịch iCal, `fetch` = không tải được lúc này (tự thử lại mỗi giờ) |
+| `error_message` | string | Việc cần làm, tiếng Việt, ứng với `error` |
+
+### Đối tượng RoomFeeds
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | Phòng |
+| `name` | string | |
+| `active` | boolean | |
+| `feeds` | array | [Feed], cũ trước. Rỗng = **Chưa có kênh** |
+
+### Danh sách kênh
+
+```
+GET /api/v1/places/:id/calendar_feeds
+```
+
+Mọi phòng của homestay với các kênh của nó; phòng có kênh lỗi xếp trước, rồi theo tên. Chủ và nhân viên.
+
+**Trả về** `{ "rooms": [RoomFeeds] }`.
+
+```bash
+curl https://api.hueni.me/api/v1/places/1/calendar_feeds -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "rooms": [
+    {
+      "id": 1, "name": "Sen", "active": true,
+      "feeds": [
+        { "id": 3, "room_id": 1, "provider": "airbnb", "label": "Airbnb", "host": "www.airbnb.com",
+          "last_synced_at": "2026-10-20T09:00:04.000+07:00", "last_error_at": "2026-10-20T10:00:03.000+07:00",
+          "error": "gone", "error_message": "Link iCal không còn dùng được. Lấy link mới trên Airbnb / Booking.com rồi thêm lại kênh." }
+      ]
+    },
+    { "id": 2, "name": "Cúc", "active": true, "feeds": [] }
+  ]
+}
+```
+
+### Đồng bộ ngay
+
+```
+POST /api/v1/calendar_feeds/:id/sync
+```
+
+Tải lịch của kênh ngay (chờ kết quả, tối đa khoảng 15 giây). Đồng bộ lỗi thì không đặt phòng nào bị đổi. Mỗi kênh tối đa **1 lần / phút**. Thay đổi được ghi vào Lịch sử dưới tên kênh (Airbnb, Booking.com…). Chủ và nhân viên.
+
+**Trả về** Feed khi thành công. Vừa đồng bộ chưa đến 1 phút → `429 rate_limited`. Lỗi → `422`:
+
+```json
+{
+  "error": "sync_failed",
+  "message": "Đồng bộ lỗi. Không tải được lịch lúc này. hueni tự thử lại mỗi giờ.",
+  "feed": { "id": 3, "error": "fetch", "error_message": "Không tải được lịch lúc này. hueni tự thử lại mỗi giờ.", "…": "…" }
+}
+```
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/calendar_feeds/3/sync -H "Authorization: Bearer $TOKEN"
 ```
 
 ---
