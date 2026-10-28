@@ -52,15 +52,15 @@ Quản trị viên duyệt ở **Người dùng** như với đăng ký trên we
 
 ## Đọc dữ liệu (#153)
 
-Mọi request cần `Authorization: Bearer <token>`. `:slug` là `slug` trong `places` của `/me`. Homestay không thuộc mình → 404 `not_found`. Chủ và nhân viên gọi được tất cả; **nhân viên không bao giờ nhận `price` / `weekend_price` (giá mỗi đêm) và ghi chú phòng `note`**, như trang quản trị. Ngày là `YYYY-MM-DD`, giờ là ISO 8601 (giờ Việt Nam).
+Mọi request cần `Authorization: Bearer <token>`. `:id` là `id` trong `places` của `/me`. Homestay không thuộc mình → 404 `not_found`. Chủ và nhân viên gọi được tất cả; **nhân viên không bao giờ nhận `price` / `weekend_price` (giá mỗi đêm) và ghi chú phòng `note`**, như trang quản trị. Ngày là `YYYY-MM-DD`, giờ là ISO 8601 (giờ Việt Nam).
 
 | Endpoint | Trả về |
 |---|---|
-| `GET /api/v1/places/:slug/rooms` | `{ rooms: [Room] }`, theo tầng (chưa ghi tầng cuối), phòng tạm ngưng cuối mỗi tầng |
-| `GET /api/v1/places/:slug/today` | Hôm nay: `{ date, arrivals, departures, in_house: [Booking], dirty_rooms: [Room], issues: [Issue] }` |
-| `GET /api/v1/places/:slug/today?day=mai` | Ngày mai: cùng các danh sách cho ngày mai; `issues` (Cần xử lý) vẫn là của hôm nay |
-| `GET /api/v1/places/:slug/board` | Sơ đồ phòng hôm nay: `{ date, days: [{ room, state, booking, next }] }` |
-| `GET /api/v1/places/:slug/calendar?from=&to=` | Lịch: `{ from, to, rooms, bookings, conflicts, maintenance_conflicts }` |
+| `GET /api/v1/places/:id/rooms` | `{ rooms: [Room] }`, theo tầng (chưa ghi tầng cuối), phòng tạm ngưng cuối mỗi tầng |
+| `GET /api/v1/places/:id/today` | Hôm nay: `{ date, arrivals, departures, in_house: [Booking], dirty_rooms: [Room], issues: [Issue] }` |
+| `GET /api/v1/places/:id/today?day=mai` | Ngày mai: cùng các danh sách cho ngày mai; `issues` (Cần xử lý) vẫn là của hôm nay |
+| `GET /api/v1/places/:id/board` | Sơ đồ phòng hôm nay: `{ date, days: [{ room, state, booking, next }] }` |
+| `GET /api/v1/places/:id/calendar?from=&to=` | Lịch: `{ from, to, rooms, bookings, conflicts, maintenance_conflicts }` |
 | `GET /api/v1/bookings/:id` | Chi tiết đặt phòng: Booking + tiền, thanh toán, dịch vụ |
 
 **Room**
