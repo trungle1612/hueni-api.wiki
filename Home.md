@@ -3,7 +3,7 @@
 1. **API công khai** `GET /v1/vacancy` — số phòng trống hôm nay của từng homestay, cho tab **Phòng trống** trên hueni.me.
 2. **Trang quản trị** `/admin` — chủ homestay và nhân viên quản lý phòng, lịch, đặt phòng, nhận / trả phòng; quản trị viên quản lý tài khoản.
 3. **Đồng bộ iCal** — lấy lịch đặt phòng từ Airbnb / Booking.com mỗi giờ.
-4. **API cho Zalo Mini App** `/app/v1` — đang làm (#119 nhóm C), xem [[Mini-App-API]].
+4. **API cho Zalo Mini App** `/api/v1` — đang làm (#119 nhóm C), xem [[Mini-App-API]].
 
 ## Trang
 
