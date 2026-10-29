@@ -4,14 +4,14 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164), khách (#165).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
 - [Homestay](#homestay) · [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
-- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn) · [Khách](#khách)
 - [Phía Mini App](#phía-mini-app)
 
 ---
@@ -1431,6 +1431,86 @@ curl -X POST https://api.hueni.me/api/v1/groups/3/payments \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "payment": { "amount": "600k", "payment_method": "bank" } }'
 ```
+
+---
+
+## Khách
+
+Hồ sơ khách (#165), riêng từng homestay. Chủ và nhân viên. Một khách = các đặt phòng **trực tiếp** cùng số điện thoại (chỉ so chữ số, `+84 912…` = `0912…`); không có SĐT thì cùng tên (bỏ dấu). Đặt phòng OTA không có hồ sơ. Không tự gộp: khách đổi số thì thành khách mới.
+
+**Tên và SĐT không bao giờ nằm trong URL**: danh sách là `POST` với `q` trong body (không ghi vào log), hồ sơ mở qua một đặt phòng của khách.
+
+### Đối tượng Guest
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `booking_id` | integer | Đặt phòng mới nhất của khách; dùng để mở hồ sơ |
+| `name` | string | Tên trên đặt phòng mới nhất |
+| `phone` | string | SĐT trên đặt phòng mới nhất |
+| `visits` | integer | Lần ở (không tính đặt phòng đã huỷ) |
+| `returning` | boolean | Khách quen: ở từ 2 lần |
+| `first_stay` | date | Ngày nhận phòng của lần đầu |
+| `last_stay` | date | Ngày nhận phòng của lần mới nhất |
+| `flag` | string | Cần lưu ý: lý do, `null` khi không đánh dấu |
+
+### Đối tượng Guest profile
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| *mọi trường của Guest* | | |
+| `note` | string | Ghi chú cho lễ tân |
+| `paid` | integer | Đã trả, mọi đặt phòng |
+| `due` | integer | Còn nợ, các đặt phòng chưa huỷ |
+| `bookings` | array | [Booking] mọi đặt phòng của khách, mới nhất trước |
+
+Booking detail có thêm `guest_flag`: lý do *Cần lưu ý* của khách đó, để lễ tân thấy trên mọi đặt phòng.
+
+### Danh sách / tìm khách
+
+```
+POST /api/v1/places/:id/guests
+```
+
+**Tham số** (body) `q`: tên (có hoặc không dấu), SĐT hoặc mã DP. Bỏ trống = khách có lần ở gần nhất. Tối đa 50, lần ở mới nhất trước.
+
+**Trả về** `{ "guests": [Guest] }`.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/places/1/guests \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{ "q": "hoa" }'
+```
+
+```json
+{ "guests": [
+  { "booking_id": 142, "name": "Chị Hoa", "phone": "0912000111", "visits": 2, "returning": true,
+    "first_stay": "2026-08-01", "last_stay": "2026-10-20", "flag": null }
+] }
+```
+
+### Lấy hồ sơ khách
+
+```
+GET /api/v1/bookings/:id/guest
+```
+
+Hồ sơ của khách trong đặt phòng `:id`. Đặt phòng OTA, hoặc không có tên và SĐT → `404`. **Trả về** Guest profile.
+
+### Sửa ghi chú / đánh dấu
+
+```
+PATCH /api/v1/bookings/:id/guest
+```
+
+Chủ và nhân viên. Đánh dấu và bỏ đánh dấu được ghi vào [Hoạt động](#hoạt-động) (*Đánh dấu khách cần lưu ý* · tên · lý do), không có SĐT. Ghi chú không ghi vào Hoạt động.
+
+**Tham số** (trong `guest`)
+
+| Tên | Kiểu | Mô tả |
+|---|---|---|
+| `note` | string | Ghi chú cho lễ tân, tối đa 1000 ký tự |
+| `flag` | string | Lý do *Cần lưu ý*, tối đa 200 ký tự; chuỗi rỗng = bỏ đánh dấu |
+
+**Trả về** Guest profile.
 
 ---
 
