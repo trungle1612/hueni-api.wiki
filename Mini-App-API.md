@@ -4,14 +4,14 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
 - [Homestay](#homestay) · [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
-- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn) · [Khách](#khách) · [Buồng phòng](#buồng-phòng)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn) · [Khách](#khách) · [Buồng phòng](#buồng-phòng) · [Giao ca](#giao-ca)
 - [Phía Mini App](#phía-mini-app)
 
 ---
@@ -925,6 +925,8 @@ Cùng logic với **Tổng quan** trên web (model `Today`), cho một homestay.
 
 ### Lấy Hôm nay
 
+*Chỉ chủ:* `cash_differences` = các lần [chốt ca](#giao-ca) lệch hôm nay `{ id, at, by, expected, counted, difference, note }`; nhân viên nhận `null`.
+
 ```
 GET /api/v1/places/:id/today
 ```
@@ -1596,6 +1598,102 @@ PATCH /api/v1/rooms/:id/damage
 Chủ và nhân viên. Ghi chú trên phòng đến khi xoá; không chặn phòng (muốn chặn thì chủ đặt [Bảo trì](#bảo-trì)). Ghi vào Hoạt động. Chưa lưu ảnh.
 
 **Tham số** (trong `room`) `damage_note`: tối đa 200 ký tự, rỗng = đã xử lý. **Trả về** Cleaning.
+
+---
+
+## Giao ca
+
+Két tiền mặt của homestay (#167), một két mỗi homestay. Chủ và nhân viên. **Một ca = mọi thứ từ lần chốt ca trước**, không theo giờ. Server tính số *Phải có trong két*; Mini App chỉ hiện và gửi số đếm.
+
+`expected` = `opening` (số để lại két ở lần chốt trước) + tiền mặt thu − tiền mặt hoàn − khoản chi, từ lần chốt trước. Chuyển khoản và thẻ hiện riêng (`other`), không vào két.
+
+### Đối tượng Shift
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `since` | timestamp | Lần chốt ca trước, `null` khi chưa chốt lần nào |
+| `opening` | integer | Tiền đầu ca: `keep` của lần chốt trước, 0 nếu chưa có |
+| `cash_in` | integer | Tiền mặt đã thu |
+| `cash_out` | integer | Tiền mặt đã hoàn cho khách |
+| `expenses_total` | integer | Tổng khoản chi |
+| `expected` | integer | Phải có trong két |
+| `other` | object | `{ bank, card }`: thu trừ hoàn, không vào két |
+| `expenses` | array | `{ id, amount, reason, at, by, user_id }` |
+| `last_close` | object | [ShiftClose] lần chốt trước, có thể `null` |
+
+### Đối tượng ShiftClose
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `at` | timestamp | |
+| `by` | string | Người chốt |
+| `opening` | integer | |
+| `expected` | integer | Số app tính lúc chốt |
+| `counted` | integer | Số đếm được |
+| `difference` | integer | `counted − expected`: âm = thiếu, dương = thừa |
+| `denominations` | object | `{ "500000": 2, … }` khi đếm theo mệnh giá, có thể `null` |
+| `keep` | integer | Để lại két cho ca sau (phần còn lại giao chủ) |
+| `handed_to_id`, `handed_to` | integer, string | Người nhận ca |
+| `note` | string | |
+
+### Xem ca hiện tại
+
+```
+GET /api/v1/places/:id/shift
+```
+
+**Trả về** Shift.
+
+```json
+{ "since": "2026-10-20T06:02:11.000+07:00", "opening": 1000000, "cash_in": 1800000, "cash_out": 0,
+  "expenses_total": 150000, "expected": 2650000, "other": { "bank": 2400000, "card": 0 },
+  "expenses": [ { "id": 4, "amount": 150000, "reason": "Mua nước suối, giấy vệ sinh", "at": "2026-10-20T09:15:00.000+07:00", "by": "Em Hằng", "user_id": 5 } ],
+  "last_close": { "id": 9, "keep": 1000000, "...": "…" } }
+```
+
+### Ghi khoản chi
+
+```
+POST /api/v1/places/:id/cash_expenses
+```
+
+**Tham số** (trong `expense`): `amount` (money, > 0, bắt buộc), `reason` (bắt buộc, tối đa 200 ký tự). **Trả về** `201` với Shift. Ghi vào Hoạt động.
+
+### Sửa / xoá khoản chi
+
+```
+PATCH  /api/v1/cash_expenses/:id
+DELETE /api/v1/cash_expenses/:id
+```
+
+Người ghi khoản đó hoặc chủ (người khác → `403`), **trước khi chốt ca** (sau → `422` *Ca đã chốt, không sửa được khoản chi này.*). Cùng tham số. **Trả về** Shift.
+
+### Chốt ca và bàn giao
+
+```
+POST /api/v1/places/:id/shift/close
+```
+
+**Tham số** (trong `shift_close`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `counted` | money | bắt buộc nếu không gửi `denominations` | Nhập tổng |
+| `denominations` | object | | Đếm theo mệnh giá: `{ "500000": 2, "200000": 1, … }` (500k, 200k, 100k, 50k, 20k, 10k); có thì `counted` = tổng |
+| `keep` | money | bắt buộc | Để lại két, không quá `counted` |
+| `handed_to_id` | integer | | Người nhận ca: thành viên của homestay |
+| `note` | string | bắt buộc khi lệch | Lý do thiếu / thừa, tối đa 500 ký tự |
+
+Lệch thì chủ thấy ở **Hôm nay** (`cash_differences`, chỉ chủ, các lần chốt lệch trong ngày) và trong Hoạt động (*Chốt ca lệch* · Thiếu 50.000 ₫ · lý do). Chưa có thông báo đẩy.
+
+**Trả về** `201` `{ close: ShiftClose, shift: Shift }` (ca mới, bắt đầu từ `keep`).
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/places/1/shift/close \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "shift_close": { "counted": "2.6tr", "keep": "1tr", "handed_to_id": 7, "note": "Thối nhầm cho khách" } }'
+```
 
 ---
 
