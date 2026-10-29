@@ -4,14 +4,14 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164), khách (#165).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
 - [Homestay](#homestay) · [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
-- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn) · [Khách](#khách)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn) · [Khách](#khách) · [Buồng phòng](#buồng-phòng)
 - [Phía Mini App](#phía-mini-app)
 
 ---
@@ -1511,6 +1511,91 @@ Chủ và nhân viên. Đánh dấu và bỏ đánh dấu được ghi vào [Ho�
 | `flag` | string | Lý do *Cần lưu ý*, tối đa 200 ký tự; chuỗi rỗng = bỏ đánh dấu |
 
 **Trả về** Guest profile.
+
+---
+
+## Buồng phòng
+
+Việc dọn phòng hôm nay (#166). Chủ và nhân viên. Checklist cố định 5 việc. **Dọn sau trả phòng** = mọi phòng *chưa dọn* (`housekeeping = dirty`: sau trả phòng, đổi phòng, hết bảo trì); **Dọn hằng ngày** = phòng có khách đang ở, không lưu việc. **Xong** cần người làm và đủ 5 việc, rồi phòng thành `clean` như [Dọn xong](#dọn-xong) (ghi vào Hoạt động). Việc của ngày trước chưa xong bị bỏ: hôm nay bắt đầu lại.
+
+### Đối tượng Cleaning
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `room_id` | integer | |
+| `room_name` | string | |
+| `kind` | string | `checkout` (dọn sau trả phòng) hoặc `daily` (dọn hằng ngày) |
+| `urgent` | boolean | Gấp · khách đến hôm nay |
+| `damage_note` | string | Báo hỏng / thiếu đồ của phòng, có thể `null` |
+| `task` | object | Việc hôm nay, `null` khi chưa ai bắt đầu (và luôn `null` với `daily`): `{ id, assignee_id, assignee_name, checks: [5 boolean], started_at, done_at }` |
+
+Room có thêm `damage_note` (mọi người đều thấy).
+
+### Danh sách việc dọn
+
+```
+GET /api/v1/places/:id/housekeeping
+```
+
+Phòng đang nhận khách. Gấp trước, rồi dọn sau trả phòng, rồi dọn hằng ngày; cùng nhóm theo tên phòng. Phòng dọn xong hôm nay vẫn có trong danh sách (`task.done_at`) để Hoàn tác. Nhóm theo người làm: Mini App tự nhóm theo `assignee_id`, người chọn được lấy từ [Thành viên](#thành-viên).
+
+**Trả về** `{ date, checklist: [5 nhãn], rows: [Cleaning] }`.
+
+```json
+{
+  "date": "2026-10-20",
+  "checklist": ["Thay ga, vỏ gối, khăn tắm", "Lau phòng tắm, bồn cầu", "Hút bụi, lau sàn", "Bổ sung nước suối, giấy, xà phòng", "Kiểm tra đồ để quên, đồ hỏng"],
+  "rows": [
+    { "kind": "checkout", "urgent": true, "room_id": 1, "room_name": "Sen", "damage_note": null,
+      "task": { "id": 7, "assignee_id": 5, "assignee_name": "Em Hằng", "checks": [true, true, false, false, false], "started_at": "2026-10-20T10:05:00.000+07:00", "done_at": null } },
+    { "kind": "daily", "urgent": false, "room_id": 2, "room_name": "Cúc", "damage_note": "Vòi sen rỉ nước", "task": null }
+  ]
+}
+```
+
+### Giao việc / đánh dấu / bắt đầu
+
+```
+PATCH /api/v1/rooms/:id/cleaning
+```
+
+Chỉ phòng *chưa dọn* (khác → `422` *Phòng không cần dọn*). Gửi trường nào sửa trường đó.
+
+**Tham số** (trong `cleaning`)
+
+| Tên | Kiểu | Mô tả |
+|---|---|---|
+| `assignee_id` | integer | Người làm: thành viên của homestay |
+| `checks` | array | Đủ 5 `true` / `false`, theo thứ tự `checklist` |
+| `start` | boolean | `true` = Bắt đầu (ghi `started_at` lần đầu) |
+
+**Trả về** Cleaning.
+
+### Xong, phòng sẵn sàng
+
+```
+POST /api/v1/rooms/:id/cleaning/finish
+```
+
+`422` khi chưa chọn người (*Chọn người dọn trước*) hoặc chưa đủ việc (*Đánh dấu đủ 5 việc trước khi xong*). **Trả về** Cleaning; phòng thành `clean`.
+
+### Hoàn tác dọn xong
+
+```
+POST /api/v1/rooms/:id/cleaning/undo
+```
+
+Trong ngày, khi phòng vẫn `clean`: phòng lại *chưa dọn*, việc mở lại như trước. Chưa có việc dọn xong hôm nay → `404`. **Trả về** Cleaning.
+
+### Báo hỏng / thiếu đồ
+
+```
+PATCH /api/v1/rooms/:id/damage
+```
+
+Chủ và nhân viên. Ghi chú trên phòng đến khi xoá; không chặn phòng (muốn chặn thì chủ đặt [Bảo trì](#bảo-trì)). Ghi vào Hoạt động. Chưa lưu ảnh.
+
+**Tham số** (trong `room`) `damage_note`: tối đa 200 ký tự, rỗng = đã xử lý. **Trả về** Cleaning.
 
 ---
 
