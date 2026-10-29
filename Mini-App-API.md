@@ -4,14 +4,14 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
 - [Homestay](#homestay) · [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
-- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn)
 - [Phía Mini App](#phía-mini-app)
 
 ---
@@ -505,6 +505,8 @@ Xuất hiện trong danh sách (Hôm nay, sơ đồ phòng, lịch).
 | `checked_out_at` | timestamp | Đã trả phòng lúc |
 | `declared_at` | timestamp | Đã khai báo lưu trú lúc |
 | `removed_from_feed_at` | timestamp | OTA đã huỷ một đặt phòng khách đang ở |
+| `group_id` | integer | Đoàn của đặt phòng, `null` nếu không có ([Đoàn](#đoàn)) |
+| `pays_own` | boolean | *Khách tự trả* trong đoàn một hoá đơn |
 | `discount` | object | *Có điều kiện*: `{ amount, reason }` khi có giảm giá |
 | `awaiting_deposit` | boolean | Chưa cọc: đặt trực tiếp, chưa nhận phòng, chưa trả đồng nào |
 | `price` | integer | *Chỉ chủ.* Giá mỗi đêm đã chốt khi đặt |
@@ -1287,6 +1289,148 @@ GET /api/v1/bookings/:id/history
 ```
 
 Chỉ các thay đổi của đặt phòng này, gồm thanh toán và dịch vụ của nó. Cả đặt phòng OTA. Cùng tham số `before` và cùng dạng trả về như Hoạt động.
+
+---
+
+## Đoàn
+
+Đặt phòng theo đoàn (#164): nhiều phòng, một người liên hệ. Mỗi phòng là một **đặt phòng thường** có `group_id`, nên vẫn hiện ở Hôm nay, Lịch, Báo cáo và theo mọi quy tắc (trùng lịch, bảo trì, nhận / trả phòng). Chủ và nhân viên; **giá đoàn** (`discount_pct`) chỉ chủ đặt, lúc tạo đoàn. Mã đoàn `DOAN-0001`, riêng từng homestay.
+
+Giá đoàn được **chốt vào Giảm giá** của từng đặt phòng (`discount.reason` = *Giá đoàn DOAN-0001*), nên `total` / `due`, *Còn phải thu* và *Công nợ chưa thu* trong Báo cáo tự khớp. **Bỏ phòng khỏi đoàn** = huỷ đặt phòng đó ([Sửa hoặc huỷ đặt phòng](#sửa-hoặc-huỷ-đặt-phòng), lý do tuỳ ý). **Hoàn tác** = hoàn tác của từng đặt phòng.
+
+### Đối tượng Group
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `code` | string | `DOAN-0001` |
+| `name` | string | Tên đoàn |
+| `contact` | string | Trưởng đoàn |
+| `phone` | string | |
+| `origin` | string | Nguồn: *Công ty lữ hành*, *Điện thoại / Zalo*, *Trực tiếp* (chữ tự do, tối đa 100 ký tự) |
+| `discount_pct` | integer | Giá đoàn: % giảm tiền phòng, 0–100 |
+| `bill` | string | `one` (một hoá đơn cho đoàn) hoặc `split` (tách theo phòng) |
+| `bookings` | array | [Booking detail] các phòng của đoàn, theo tên phòng; phòng đã bỏ khỏi đoàn không có |
+| `total` | integer | Tổng các phòng **tính vào đoàn**: mọi phòng khi `split`; khi `one` trừ phòng *Khách tự trả* |
+| `paid` | integer | Đã trả, cùng các phòng đó |
+| `due` | integer | Còn phải thu, cùng các phòng đó |
+
+Booking có thêm `group_id` (`null` nếu không thuộc đoàn) và `pays_own` (*Khách tự trả*, chỉ có ý nghĩa khi đoàn `one`).
+
+### Tạo đoàn
+
+```
+POST /api/v1/places/:id/groups
+```
+
+Đặt **tất cả phòng hoặc không phòng nào**: một phòng không đặt được thì cả đoàn không được tạo, lỗi ghi rõ phòng nào. Mỗi phòng: khách = tên đoàn, SĐT = SĐT đoàn, số khách = tối đa của phòng.
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `group.name` | string | bắt buộc | Tối đa 100 ký tự |
+| `group.contact` | string | | |
+| `group.phone` | string | | |
+| `group.origin` | string | | |
+| `group.discount_pct` | integer | | *Chỉ chủ* (nhân viên gửi thì bị bỏ qua). Mặc định 0 |
+| `group.bill` | string | | `one` (mặc định) hoặc `split` |
+| `room_ids` | array | bắt buộc | Ít nhất 2 phòng của homestay |
+| `start_date` | date | bắt buộc | |
+| `end_date` | date | bắt buộc | |
+
+**Trả về** `201` với Group. `422` khi trùng lịch / bảo trì / ít hơn 2 phòng:
+
+```json
+{ "error": "invalid", "message": "Phòng Cúc: Trùng lịch đêm 11/11 với Chị Hoa (11/11–13/11). Đổi ngày hoặc huỷ đặt phòng bị trùng.",
+  "errors": { "base": ["Phòng Cúc: Trùng lịch đêm 11/11 với Chị Hoa (11/11–13/11). Đổi ngày hoặc huỷ đặt phòng bị trùng."] } }
+```
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/places/1/groups \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "group": { "name": "Đoàn Sao Mai", "contact": "Anh Minh", "phone": "0901234567", "discount_pct": 10 },
+        "room_ids": [1, 2], "start_date": "2026-11-10", "end_date": "2026-11-12" }'
+```
+
+```json
+{
+  "id": 3, "code": "DOAN-0003", "name": "Đoàn Sao Mai", "contact": "Anh Minh", "phone": "0901234567",
+  "origin": null, "discount_pct": 10, "bill": "one",
+  "bookings": [
+    { "id": 201, "code": "DP-0150", "room_id": 2, "group_id": 3, "pays_own": false, "guest_name": "Đoàn Sao Mai",
+      "start_date": "2026-11-10", "end_date": "2026-11-12", "guests": 2,
+      "discount": { "amount": 60000, "reason": "Giá đoàn DOAN-0003" }, "room_total": 600000, "total": 540000, "paid": 0, "due": 540000, "...": "…" },
+    { "id": 200, "code": "DP-0149", "room_id": 1, "group_id": 3, "...": "…", "total": 900000, "due": 900000 }
+  ],
+  "total": 1440000, "paid": 0, "due": 1440000
+}
+```
+
+### Lấy đoàn
+
+```
+GET /api/v1/groups/:id
+```
+
+**Trả về** Group. Mở từ một Booking có `group_id`.
+
+### Sửa đoàn
+
+```
+PATCH /api/v1/groups/:id
+```
+
+**Tham số** (trong `group`): `name`, `contact`, `phone`, `origin`, `bill`. Giá đoàn không đổi sau khi tạo (gửi `discount_pct` bị bỏ qua). Đổi tên đoàn không đổi tên khách trên các đặt phòng đã có. **Trả về** Group.
+
+### Thêm phòng vào đoàn
+
+```
+POST /api/v1/groups/:id/bookings
+```
+
+**Tham số**: `room_id`, `start_date`, `end_date` (bắt buộc cả ba). Đặt như khi tạo đoàn, cùng giá đoàn. **Trả về** `201` với Group; `422` với lý do (`errors.base` = *Phòng X: …*).
+
+### Đổi phòng / Khách tự trả
+
+```
+PATCH /api/v1/groups/:id/bookings/:booking_id
+```
+
+**Tham số** (trong `booking`)
+
+| Tên | Kiểu | Mô tả |
+|---|---|---|
+| `room_id` | integer | Phòng mới. Khách đang ở → như [Đổi phòng](#đổi-phòng) (phòng cũ thành chưa dọn); chưa đến → đổi phòng của đặt phòng, kiểm tra trùng lịch như khi lưu; đã trả phòng → `422` |
+| `pays_own` | boolean | `true` = *Khách tự trả*, `false` = *Tính vào đoàn* |
+
+Gửi cả hai thì cả hai cùng được lưu hoặc không. **Trả về** Group; `422` với lỗi của đặt phòng. Đặt phòng đã bỏ khỏi đoàn → `404`.
+
+### Nhận phòng cả đoàn
+
+```
+POST /api/v1/groups/:id/check_in
+```
+
+Nhận phòng mọi phòng chưa nhận, **tất cả hoặc không**, cùng quy tắc như [Nhận phòng](#nhận-phòng) (phòng chưa có số khách lấy tối đa của phòng; không thu tiền). **Trả về** Group; `422` với *Phòng X: lý do*, hoặc *Cả đoàn đã nhận phòng*.
+
+### Thu tiền cho đoàn
+
+```
+POST /api/v1/groups/:id/payments
+```
+
+Một hoá đơn: số tiền được chia thành **một Payment cho mỗi phòng tính vào đoàn**, lấp *Còn phải thu* từng phòng theo tên phòng. Không vượt `due` của đoàn. Ghi chú mặc định *Thu theo đoàn DOAN-0001*. Hoàn tiền / xoá khoản: theo từng đặt phòng ([Thanh toán](#thanh-toán)).
+
+**Tham số** (trong `payment`): `amount` (money, bắt buộc), `payment_method` (`cash`, `bank`, `card`, bắt buộc), `note`.
+
+**Trả về** Group.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/groups/3/payments \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "payment": { "amount": "600k", "payment_method": "bank" } }'
+```
 
 ---
 
