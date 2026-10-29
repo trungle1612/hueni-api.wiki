@@ -4,14 +4,14 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
 - [Homestay](#homestay) · [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
-- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn) · [Khách](#khách) · [Buồng phòng](#buồng-phòng) · [Giao ca](#giao-ca)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn) · [Khách](#khách) · [Buồng phòng](#buồng-phòng) · [Giao ca](#giao-ca) · [Nhân viên](#nhân-viên)
 - [Phía Mini App](#phía-mini-app)
 
 ---
@@ -643,7 +643,7 @@ Chỉ đặt phòng trực tiếp (OTA → `404`). Khách đã trả phòng thì
 | `booking.price`, `booking.weekend_price` | money | *chỉ chủ* | Đổi giá đã chốt |
 | `booking.status` | string | | `cancelled` = huỷ, `confirmed` = khôi phục |
 | `booking.cancel_reason` | string | khi huỷ | `Khách huỷ`, `Không đến`, `Đặt nhầm` hoặc tự ghi (tối đa 200 ký tự) |
-| `refund_method` | string | *chỉ chủ* | Khi huỷ mà khách đã trả tiền: `cash` / `bank` / `card` để **hoàn hết**. Không gửi (hoặc nhân viên) = giữ tiền |
+| `refund_method` | string | *quyền `refund`* | Khi huỷ mà khách đã trả tiền: `cash` / `bank` / `card` để **hoàn hết**. Không gửi (hoặc không có quyền) = giữ tiền |
 
 Không huỷ được khi khách đã nhận phòng. Khôi phục xoá lý do huỷ.
 
@@ -661,7 +661,7 @@ curl -X PATCH https://api.hueni.me/api/v1/bookings/12 \
 PATCH /api/v1/bookings/:id/discount
 ```
 
-Chỉ đặt phòng trực tiếp. Chủ: tối đa bằng tiền phòng. Nhân viên: tối đa **10%** tiền phòng.
+Chỉ đặt phòng trực tiếp. Chủ: tối đa bằng tiền phòng. Nhân viên có quyền `discount` (bật sẵn, [Nhân viên](#nhân-viên)): tối đa **10%** tiền phòng; không có quyền → `403`.
 
 **Tham số** (trong `booking`)
 
@@ -766,7 +766,7 @@ Chỉ đặt phòng trực tiếp (OTA → `404`). Không sửa được một k
 POST /api/v1/bookings/:id/payments
 ```
 
-Thu: chủ và nhân viên. Hoàn: **chỉ chủ**. Thu không vượt *Còn phải thu*, hoàn không vượt *Đã trả*; đặt phòng đã huỷ chỉ hoàn được.
+Thu: chủ và nhân viên. Hoàn: chủ và nhân viên có quyền `refund` ([Nhân viên](#nhân-viên)); không có quyền → `403`, gửi [Xin hoàn tiền](#xin-hoàn-tiền). Thu không vượt *Còn phải thu*, hoàn không vượt *Đã trả*; đặt phòng đã huỷ chỉ hoàn được.
 
 **Tham số** (trong `payment`)
 
@@ -1068,7 +1068,7 @@ curl -X POST https://api.hueni.me/api/v1/places/1/search \
 
 ## Báo cáo
 
-Cùng số liệu với trang **Báo cáo** trên web (model `Report`). **Chỉ chủ** (nhân viên → `403`).
+Cùng số liệu với trang **Báo cáo** trên web (model `Report`). **Chủ**, và nhân viên có quyền `report` ([Nhân viên](#nhân-viên)); còn lại → `403`.
 
 ### Đối tượng Report
 
@@ -1257,7 +1257,7 @@ Ai đã làm gì, như trang **Hoạt động** và khối **Lịch sử** của
 GET /api/v1/places/:id/activity
 ```
 
-**Tham số** (query) `before` = `next_before` của trang trước (bỏ trống = trang đầu; giá trị sai cũng ra trang đầu).
+**Tham số** (query) `before` = `next_before` của trang trước (bỏ trống = trang đầu; giá trị sai cũng ra trang đầu). `filter` (#168): `cancel` (Huỷ: huỷ / xoá đặt phòng), `price` (Giá: đổi giá phòng, giá đặt phòng, giảm giá, danh mục dịch vụ), `money` (Tiền: thu, hoàn, xin hoàn, dịch vụ, khoản chi, chốt ca); bỏ trống = Tất cả.
 
 **Trả về**
 
@@ -1694,6 +1694,127 @@ curl -X POST https://api.hueni.me/api/v1/places/1/shift/close \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "shift_close": { "counted": "2.6tr", "keep": "1tr", "handed_to_id": 7, "note": "Thối nhầm cho khách" } }'
 ```
+
+---
+
+## Nhân viên
+
+Thành viên của homestay và quyền của họ (#168, ADR-001 trong hueni-workspace). **Chỉ chủ** (nhân viên → `403`), trừ *Xin hoàn tiền*. Vai trò vẫn là `owner` (chủ) và `staff` (nhân viên); nhân viên có thêm **quyền thêm** riêng ở từng homestay. Chủ có mọi quyền.
+
+| Quyền | Nghĩa | Không có quyền |
+|---|---|---|
+| `discount` | Giảm giá đến 10% tiền phòng. **Bật sẵn** cho nhân viên mới | [Giảm giá](#giảm-giá) → `403` |
+| `refund` | Hoàn tiền không cần duyệt ([Ghi thanh toán](#ghi-thanh-toán) `kind: refund`, huỷ kèm `refund_method`) | `403`; gửi [Xin hoàn tiền](#xin-hoàn-tiền) |
+| `report` | Xem [Báo cáo](#báo-cáo) và Xuất CSV | `403` |
+
+`GET /me` trả thêm `permissions` cho mỗi homestay (chủ: cả ba), để Mini App ẩn nút.
+
+**Khoá** một nhân viên: mất quyền vào homestay này (mọi request về nó → `404`, không còn trong `/me`) và bị **đăng xuất khỏi app và web ở mọi thiết bị**. Không khoá được chủ. Mở khoá: đăng nhập lại là vào được.
+
+Mọi thay đổi (thêm, đổi vai trò / quyền, khoá, xoá) được ghi vào [Hoạt động](#hoạt-động).
+
+### Đối tượng Member
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | Id thành viên (dùng trong URL) |
+| `user_id` | integer | |
+| `name` | string | |
+| `phone` | string | |
+| `role` | string | `owner` hoặc `staff` |
+| `permissions` | array | Quyền thêm; chủ: cả ba |
+| `locked` | boolean | Đã khoá |
+| `invited` | boolean | Chờ nhận lời mời: chưa liên kết Zalo |
+| `last_active_at` | timestamp | Lần cuối dùng app hoặc web, có thể `null` |
+
+### Danh sách nhân viên
+
+```
+GET /api/v1/places/:id/memberships
+```
+
+Chủ trước, rồi theo tên. **Trả về** `{ "members": [Member] }`. (Danh sách chọn người của nhân viên vẫn là [Thành viên](#thành-viên): chỉ tên và vai trò.)
+
+### Mời nhân viên
+
+```
+POST /api/v1/places/:id/memberships
+```
+
+**Tham số** (trong `member`): `name` (bắt buộc), `phone_number` (bắt buộc, 10 số bắt đầu bằng 0; `+84…` được đổi), `role` (`owner` / `staff`), `permissions` (mảng, mặc định `["discount"]`). Số đã có tài khoản → `422` (*nhờ quản trị viên thêm vào homestay*). Không giới hạn số tài khoản.
+
+**Trả về** `201` `{ member: Member, setup_link }`: link dùng một lần (7 ngày) để gửi qua Zalo; người nhận mở link để liên kết Zalo rồi đăng nhập bằng Zalo.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/places/1/memberships \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "member": { "name": "Anh Tú", "phone_number": "0911222333", "role": "staff", "permissions": ["discount", "report"] } }'
+```
+
+### Đổi vai trò / quyền
+
+```
+PATCH /api/v1/memberships/:id
+```
+
+**Tham số** (trong `member`): `role`, `permissions` (gửi cả mảng; `[]` = bỏ hết). Homestay phải còn ít nhất một chủ. **Trả về** `{ member: Member }`.
+
+### Khoá / mở khoá
+
+```
+POST /api/v1/memberships/:id/lock
+POST /api/v1/memberships/:id/unlock
+```
+
+**Trả về** `{ member: Member }`. Khoá chủ → `422`.
+
+### Tạo link liên kết Zalo mới
+
+```
+POST /api/v1/memberships/:id/setup_link
+```
+
+Mất máy, đổi Zalo: huỷ liên kết Zalo cũ, đăng xuất mọi nơi, trả link mới. Chỉ cho người mà mọi homestay của họ đều do bạn làm chủ, không cho chính bạn (→ `403`). **Trả về** `{ member, setup_link }`.
+
+### Xoá thành viên
+
+```
+DELETE /api/v1/memberships/:id
+```
+
+**Trả về** `204`. Chủ cuối cùng → `422`.
+
+### Đối tượng RefundRequest
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `amount` | integer | |
+| `payment_method` | string | `cash`, `bank`, `card` |
+| `note` | string | |
+| `status` | string | `pending` (chờ duyệt), `approved`, `rejected` |
+| `at`, `by` | timestamp, string | Lúc gửi, người gửi |
+| `decided_at` | timestamp | |
+| `payment_id` | integer | Khoản hoàn đã ghi khi duyệt |
+| `booking` | object | `{ id, code, label, room_name, paid }` |
+
+### Xin hoàn tiền
+
+```
+POST /api/v1/bookings/:id/refund_requests
+```
+
+Chủ và nhân viên. Không quá số đã thu. **Tham số** (trong `refund_request`): `amount`, `payment_method`, `note`. **Trả về** `201` RefundRequest.
+
+### Chờ duyệt
+
+```
+GET  /api/v1/places/:id/refund_requests
+POST /api/v1/refund_requests/:id/approve
+POST /api/v1/refund_requests/:id/reject
+```
+
+**Chỉ chủ.** Danh sách các yêu cầu đang chờ, cũ nhất trước: `{ "refund_requests": [RefundRequest] }`. **Duyệt** ghi khoản hoàn (người ghi = người xin) theo quy tắc của [Thanh toán](#thanh-toán); không ghi được → `422` với lý do. Yêu cầu đã xử lý → `422`. Trả về RefundRequest. Gửi, duyệt, từ chối đều ở Hoạt động.
 
 ---
 

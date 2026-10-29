@@ -91,9 +91,13 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 | Kênh OTA: **Đồng bộ ngay** | ✅ | ✅ (trong trang Kênh OTA) |
 | Thành viên: thêm, đổi vai trò, xoá, link liên kết Zalo | ✅ | ❌ |
 | Hoạt động, Lịch sử (ai đổi gì) | ✅ | ❌ |
-| Báo cáo (doanh thu, công nợ, xuất CSV) | ✅ | ❌ không thấy mục trong menu |
+| Báo cáo (doanh thu, công nợ, xuất CSV) | ✅ | ❌ không thấy mục trong menu; có quyền **Xem báo cáo** thì mở được bằng link |
+| Giảm giá (tối đa 10%) | ✅ (tối đa tiền phòng) | ✅ khi có quyền **Giảm giá** (bật sẵn) |
+| Hoàn tiền, huỷ kèm hoàn tiền | ✅ | ✅ khi có quyền **Hoàn tiền không cần duyệt** |
 
 Vai trò hiện bằng nhãn **"Chủ"** / **"Nhân viên"** trên thẻ homestay ở Tổng quan và cạnh tên homestay.
+
+**Quyền thêm và khoá** (#168, đặt trong Zalo Mini App → Nhân viên): chủ bật cho từng nhân viên *Giảm giá*, *Hoàn tiền không cần duyệt*, *Xem báo cáo*. Nhân viên **bị khoá** mất quyền vào homestay đó (cả trang quản trị) và bị đăng xuất mọi nơi. Thêm / đổi quyền / khoá thành viên được ghi vào **Hoạt động**.
 
 **Phạm vi truy cập:**
 - Mở link tới homestay **mình không thuộc về** (hoặc dữ liệu đã bị xoá) → trang **"Không tìm thấy"** (404, như thể không tồn tại), để không lộ thông tin của người khác.
