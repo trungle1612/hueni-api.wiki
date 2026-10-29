@@ -4,13 +4,13 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
-- [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
+- [Homestay](#homestay) · [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
 - [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động)
 - [Phía Mini App](#phía-mini-app)
 
@@ -274,6 +274,72 @@ Cùng tham số với gửi yêu cầu. Chỉ sửa được yêu cầu `pending
 
 ---
 
+## Homestay
+
+Cài đặt của một homestay. Thông tin hueni.me (địa chỉ, điện thoại, đánh giá…) do hueni quản lý, không sửa ở đây.
+
+### Đối tượng Place detail
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id`, `slug`, `name`, `role` | | Như [Place](#đối-tượng-place) |
+| `bank` | object | Tài khoản chuyển khoản `{ name, account, holder }`, hiện khi khách trả bằng Chuyển khoản (nội dung chuyển khoản = mã đặt phòng bỏ dấu gạch, `DP0142`). `null` khi chưa có ngân hàng và số tài khoản |
+| `commissions` | object | *Chỉ chủ.* % hoa hồng mỗi kênh OTA giữ lại: `{ "airbnb": 15.5, "booking": 18 }`; kênh chưa đặt thì không có. Dùng cho Thực nhận trong Báo cáo |
+
+### Lấy homestay
+
+```
+GET /api/v1/places/:id
+```
+
+Chủ và nhân viên. **Trả về** Place detail.
+
+```json
+{
+  "id": 1, "slug": "demo-song-huong", "name": "Demo Sông Hương", "role": "owner",
+  "bank": { "name": "Vietcombank", "account": "0123456789", "holder": "NGUYEN THI HOA" },
+  "commissions": { "airbnb": 15.5, "booking": 18.0 }
+}
+```
+
+### Sửa hoa hồng OTA
+
+```
+PATCH /api/v1/places/:id/commissions
+```
+
+**Chỉ chủ.** **Tham số** `place.commissions`: `{ "airbnb": 15, "booking": "15,5", "agoda": "" }`; mỗi giá trị từ 0 đến 100, rỗng = bỏ. Chỉ nhận `airbnb`, `booking`, `agoda`. **Trả về** Place detail.
+
+### Sửa tài khoản chuyển khoản
+
+```
+PATCH /api/v1/places/:id/bank
+```
+
+**Chỉ chủ.**
+
+**Tham số** (trong `place`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `bank_name` | string | | Ngân hàng, tối đa 100 ký tự |
+| `bank_account` | string | | Số tài khoản, tối đa 30 ký tự |
+| `bank_holder` | string | | Chủ tài khoản, tối đa 100 ký tự |
+
+**Trả về** Place detail.
+
+### Thành viên
+
+```
+GET /api/v1/places/:id/members
+```
+
+Danh sách để chọn người làm (dọn phòng, giao ca…). Chủ và nhân viên. Chỉ tên và vai trò, **không có số điện thoại**. Mời / đổi vai trò / xoá thành viên làm trên web.
+
+**Trả về** `{ "members": [{ "id", "name", "role" }] }`, chủ trước rồi theo tên.
+
+---
+
 ## Phòng
 
 ### Đối tượng Room
@@ -287,8 +353,10 @@ Cùng tham số với gửi yêu cầu. Chỉ sửa được yêu cầu `pending
 | `active` | boolean | `false` = tạm ngưng nhận khách |
 | `housekeeping` | string | `clean` (sạch), `dirty` (chưa dọn), `maintenance` (bảo trì) |
 | `floor` | integer | Tầng, có thể `null` |
-| `kind` | string | Loại phòng (nhãn tiếng Việt: Phòng đôi, Phòng gia đình…), có thể `null` |
-| `amenities` | array | Tiện nghi (nhãn tiếng Việt: Máy lạnh, Ban công…) |
+| `room_type` | string | Mã loại phòng (bảng dưới), có thể `null`. Gửi mã này khi lưu phòng |
+| `kind` | string | Nhãn loại phòng để hiện (Phòng đôi…), có thể `null` |
+| `amenity_keys` | array | Mã tiện nghi (bảng dưới). Gửi mã này khi lưu phòng |
+| `amenities` | array | Nhãn tiện nghi để hiện (Máy lạnh, Ban công…) |
 | `maintenance` | object | *Có điều kiện*: chỉ khi đang bảo trì. `reason` và `until` = **ngày cuối cùng** bị chặn (tính cả ngày đó) |
 | `price` | integer | *Chỉ chủ.* Giá mỗi đêm, có thể `null` |
 | `weekend_price` | integer | *Chỉ chủ.* Giá đêm thứ 6, thứ 7 khi khác, có thể `null` |
@@ -297,11 +365,15 @@ Cùng tham số với gửi yêu cầu. Chỉ sửa được yêu cầu `pending
 ```json
 {
   "id": 1, "place_id": 1, "name": "Sen", "max_guests": 2, "active": true, "housekeeping": "maintenance",
-  "floor": 2, "kind": "Phòng đôi", "amenities": ["Máy lạnh", "Ban công"],
+  "floor": 2, "room_type": "double", "kind": "Phòng đôi", "amenity_keys": ["ac", "balcony"], "amenities": ["Máy lạnh", "Ban công"],
   "maintenance": { "reason": "Hỏng máy lạnh", "until": "2026-10-25" },
   "price": 350000, "weekend_price": 400000, "note": "Chìa khoá ở quầy"
 }
 ```
+
+**Loại phòng** (`room_type` → `kind`): `single` Phòng đơn · `double` Phòng đôi · `family` Phòng gia đình · `dorm` Dorm · `studio` Studio · `villa` Villa.
+
+**Tiện nghi** (`amenity_keys` → `amenities`): `ac` Máy lạnh · `window` Cửa sổ · `balcony` Ban công · `bathtub` Bồn tắm · `kitchen` Bếp nhỏ · `desk` Bàn làm việc.
 
 ### Danh sách phòng
 
@@ -316,6 +388,61 @@ Mọi phòng của homestay, theo tầng (chưa ghi tầng cuối cùng), trong 
 ```bash
 curl https://api.hueni.me/api/v1/places/1/rooms -H "Authorization: Bearer $TOKEN"
 ```
+
+### Thêm phòng
+
+```
+POST /api/v1/places/:id/rooms
+```
+
+**Chỉ chủ.**
+
+**Tham số** (trong `room`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `name` | string | bắt buộc | Không trùng phòng khác của homestay |
+| `max_guests` | integer | bắt buộc | Từ 1 |
+| `price` | money | | Giá mỗi đêm; đổi giá chỉ áp dụng cho đặt phòng mới |
+| `weekend_price` | money | | Giá đêm thứ 6, thứ 7; trống = như ngày thường |
+| `active` | boolean | | Nhận đặt phòng mới; mặc định `true` |
+| `floor` | integer | | 0–200 |
+| `room_type` | string | | Mã loại phòng |
+| `amenities` | array | | Mã tiện nghi, ví dụ `["ac", "balcony"]` |
+| `note` | string | | Ghi chú nội bộ, tối đa 1000 ký tự |
+
+**Trả về** `201` với Room.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/places/1/rooms \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "room": { "name": "Sen", "max_guests": 2, "price": "350k", "floor": 2, "room_type": "double", "amenities": ["ac", "balcony"] } }'
+```
+
+### Sửa phòng
+
+```
+PATCH /api/v1/rooms/:id
+```
+
+**Chỉ chủ.** Cùng tham số với thêm phòng, chỉ gửi các trường cần đổi. Hạ `max_guests` thấp hơn số khách của đặt phòng sắp tới vẫn lưu được (đặt phòng giữ nguyên), kèm cảnh báo.
+
+**Trả về** Room thêm `notices`: các câu cần báo cho chủ, ví dụ:
+
+```json
+{
+  "id": 1, "name": "Sen", "price": 400000, "…": "…",
+  "notices": ["2 đặt phòng sắp tới giữ giá cũ.", "Đặt phòng 25/10–27/10 có 3 khách, nhiều hơn tối đa 2."]
+}
+```
+
+### Xoá phòng
+
+```
+DELETE /api/v1/rooms/:id
+```
+
+**Chỉ chủ.** Chỉ xoá được phòng **chưa từng có đặt phòng** (phòng thêm nhầm); các kênh OTA của phòng bị xoá theo. Phòng đã có đặt phòng → `422` (*Phòng đã có đặt phòng nên không xoá được.*): tắt `active` để ngưng nhận khách thay vì xoá. **Trả về** `204`.
 
 ### Dọn xong
 
@@ -700,6 +827,40 @@ GET /api/v1/places/:id/services
 ```
 
 Chủ và nhân viên. **Trả về** `{ "services": [Service] }`, theo tên.
+
+### Thêm vào danh mục
+
+```
+POST /api/v1/places/:id/services
+```
+
+**Chỉ chủ.**
+
+**Tham số** (trong `service`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `name` | string | bắt buộc | Tối đa 50 ký tự, không trùng (không phân biệt hoa thường) |
+| `price` | money | bắt buộc | Đơn giá |
+| `unit` | string | | chai, kg, ngày…, tối đa 20 ký tự |
+
+**Trả về** `201` với Service.
+
+### Sửa dịch vụ
+
+```
+PATCH /api/v1/services/:id
+```
+
+**Chỉ chủ.** Cùng tham số. Hoá đơn đã có dịch vụ này không đổi. **Trả về** Service.
+
+### Xoá khỏi danh mục
+
+```
+DELETE /api/v1/services/:id
+```
+
+**Chỉ chủ.** Đặt phòng đã có dịch vụ này vẫn giữ nguyên. **Trả về** `204`.
 
 ### Thêm dịch vụ vào đặt phòng
 
