@@ -21,7 +21,7 @@ Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập 
 Mọi request (trừ đăng nhập và đăng ký) gửi token của **hueni-api** trong header:
 
 ```
-Authorization: Bearer 7mQ2vZ9xKpL4nR8sT1wY3bC6dF5gH0jA
+Authorization: Bearer xxxxxxxxxyyyyyyyyyzzzz*****
 ```
 
 Token lấy từ [`POST /session`](#đăng-nhập), **không phải** access token của Zalo (access token Zalo chỉ dùng một lần để đăng nhập).
