@@ -4,13 +4,13 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
-- [Homestay](#homestay) · [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ)
+- [Homestay](#homestay) · [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ) · [Giá](#giá)
 - [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn) · [Khách](#khách) · [Buồng phòng](#buồng-phòng) · [Giao ca](#giao-ca) · [Nhân viên](#nhân-viên)
 - [Phía Mini App](#phía-mini-app)
 
@@ -284,6 +284,8 @@ Cài đặt của một homestay. Thông tin hueni.me (địa chỉ, điện tho
 |---|---|---|
 | `id`, `slug`, `name`, `role` | | Như [Place](#đối-tượng-place) |
 | `bank` | object | Tài khoản chuyển khoản `{ name, account, holder }`, hiện khi khách trả bằng Chuyển khoản (nội dung chuyển khoản = mã đặt phòng bỏ dấu gạch, `DP0142`). `null` khi chưa có ngân hàng và số tài khoản |
+| `long_stay` | boolean | Ở dài ngày đang bật: đặt phòng mới từ 7 đêm giảm 10% tiền phòng |
+| `cancel_policy` | object | Chính sách huỷ `{ key, label, text }`; `key` = `flex` (Linh hoạt), `mid` (Vừa phải), `strict` (Không hoàn). Chỉ để hiện cho khách, **không** đổi số tiền hoàn khi huỷ |
 | `commissions` | object | *Chỉ chủ.* % hoa hồng mỗi kênh OTA giữ lại: `{ "airbnb": 15.5, "booking": 18 }`; kênh chưa đặt thì không có. Dùng cho Thực nhận trong Báo cáo |
 
 ### Lấy homestay
@@ -298,6 +300,8 @@ Chủ và nhân viên. **Trả về** Place detail.
 {
   "id": 1, "slug": "demo-song-huong", "name": "Demo Sông Hương", "role": "owner",
   "bank": { "name": "Vietcombank", "account": "0123456789", "holder": "NGUYEN THI HOA" },
+  "long_stay": true,
+  "cancel_policy": { "key": "mid", "label": "Vừa phải", "text": "Huỷ miễn phí trước 3 ngày. Sau đó mất cọc. Không đến: tính 1 đêm." },
   "commissions": { "airbnb": 15.5, "booking": 18.0 }
 }
 ```
@@ -309,6 +313,29 @@ PATCH /api/v1/places/:id/commissions
 ```
 
 **Chỉ chủ.** **Tham số** `place.commissions`: `{ "airbnb": 15, "booking": "15,5", "agoda": "" }`; mỗi giá trị từ 0 đến 100, rỗng = bỏ. Chỉ nhận `airbnb`, `booking`, `agoda`. **Trả về** Place detail.
+
+### Sửa Ở dài ngày / Chính sách huỷ
+
+```
+PATCH /api/v1/places/:id/rules
+```
+
+**Chỉ chủ.**
+
+**Tham số** (trong `place`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `long_stay` | boolean | | Bật / tắt Ở dài ngày. Chỉ áp dụng cho đặt phòng tạo sau đó |
+| `cancel_policy` | string | | `flex`, `mid` hoặc `strict` |
+
+**Trả về** Place detail.
+
+```bash
+curl -X PATCH https://api.hueni.me/api/v1/places/1/rules \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "place": { "long_stay": true, "cancel_policy": "mid" } }'
+```
 
 ### Sửa tài khoản chuyển khoản
 
@@ -519,7 +546,7 @@ Booking cộng thêm tiền. Mọi endpoint thay đổi một đặt phòng đ�
 | Trường | Kiểu | Mô tả |
 |---|---|---|
 | *mọi trường của Booking* | | |
-| `room_total` | integer | Tiền phòng mọi đêm; `null` khi có đêm chưa có giá |
+| `room_total` | integer | Tiền phòng mọi đêm (giá đã chốt + % mùa của đêm đó − Ở dài ngày, xem [Giá](#giá)); `null` khi có đêm chưa có giá |
 | `total` | integer | Tổng = tiền phòng + dịch vụ − giảm giá |
 | `paid` | integer | Đã trả (trừ tiền đã hoàn) |
 | `due` | integer | Còn phải thu = `total − paid`. Luôn `null` với đặt phòng OTA (khách trả trên OTA) |
@@ -897,6 +924,103 @@ Chủ và nhân viên. **Trả về** Booking detail.
 
 ---
 
+## Giá
+
+Loại phòng và giá (#163). Giá mỗi đêm của đặt phòng:
+
+```
+giá đêm = giá đã chốt (thứ 6, thứ 7: giá cuối tuần) × (1 + % mùa) × (1 − 10% nếu Ở dài ngày), làm tròn đến 1.000 ₫
+```
+
+- **Mùa**: các mùa trùng nhau thì lấy % cao hơn. Mỗi đêm giữ % mùa **lúc đêm đó được đặt**: thêm, sửa, xoá mùa sau đó không đổi giá đặt phòng đã có; đêm thêm vào khi sửa ngày thì lấy mùa hiện tại.
+- **Ở dài ngày**: đặt phòng từ **7 đêm** giảm 10%, nếu homestay bật lúc tạo đặt phòng ([Place detail](#đối-tượng-place-detail) `long_stay`). Sửa ngày còn dưới 7 đêm thì hết giảm.
+- **Phụ thu theo khách**: chỉ để hiện cho khách, **không** tự cộng vào hoá đơn. Thu thì thêm một [dịch vụ](#dịch-vụ).
+- Giá đặt phòng của nhân viên vẫn ẩn; họ thấy `room_total`.
+
+### Đối tượng Season
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `name` | string | Tết, Lễ 30/4 – 1/5, Mùa hè… |
+| `from`, `to` | date | Đêm đầu và đêm cuối, **tính cả hai** |
+| `pct` | integer | % cộng thêm, 1–200 |
+
+### Danh sách mùa
+
+```
+GET /api/v1/places/:id/seasons
+```
+
+**Chỉ chủ.** **Trả về** `{ "seasons": [Season] }`, theo ngày bắt đầu.
+
+```json
+{ "seasons": [{ "id": 3, "name": "Tết Nguyên đán", "from": "2027-02-04", "to": "2027-02-12", "pct": 50 }] }
+```
+
+### Thêm mùa
+
+```
+POST /api/v1/places/:id/seasons
+```
+
+**Chỉ chủ.**
+
+**Tham số** (trong `season`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `name` | string | bắt buộc | Tối đa 50 ký tự |
+| `from` | date | bắt buộc | |
+| `to` | date | bắt buộc | Không trước `from` (*Đến ngày phải từ ngày bắt đầu trở đi*) |
+| `pct` | integer | bắt buộc | 1–200 |
+
+**Trả về** `201` với Season.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/places/1/seasons \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "season": { "name": "Tết Nguyên đán", "from": "2027-02-04", "to": "2027-02-12", "pct": 50 } }'
+```
+
+### Sửa / xoá mùa
+
+```
+PATCH  /api/v1/seasons/:id
+DELETE /api/v1/seasons/:id
+```
+
+**Chỉ chủ.** Sửa: cùng tham số, trả về Season. Xoá: `204`. Đặt phòng đã có giữ giá cũ. Thêm, sửa, xoá đều ở Hoạt động.
+
+### Đối tượng Surcharge
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `name` | string | Người lớn thêm, Trẻ 6 – 11 tuổi… |
+| `price` | integer | `0` = Miễn phí |
+| `unit` | string | đêm…, có thể `null` |
+
+### Phụ thu theo khách
+
+```
+GET /api/v1/places/:id/surcharges
+```
+
+Chủ và nhân viên. **Trả về** `{ "surcharges": [Surcharge] }`. Homestay mới có sẵn: Người lớn thêm 150.000/đêm, Trẻ 6 – 11 tuổi 75.000/đêm, Trẻ dưới 6 tuổi miễn phí.
+
+### Thêm / sửa / xoá phụ thu
+
+```
+POST   /api/v1/places/:id/surcharges
+PATCH  /api/v1/surcharges/:id
+DELETE /api/v1/surcharges/:id
+```
+
+**Chỉ chủ.** **Tham số** (trong `surcharge`): `name` (bắt buộc, tối đa 50 ký tự, không trùng), `price` (money, bắt buộc), `unit` (tối đa 20 ký tự). **Trả về** `201` / Surcharge / `204`.
+
+---
+
 ## Hôm nay
 
 Cùng logic với **Tổng quan** trên web (model `Today`), cho một homestay.
@@ -1257,7 +1381,7 @@ Ai đã làm gì, như trang **Hoạt động** và khối **Lịch sử** của
 GET /api/v1/places/:id/activity
 ```
 
-**Tham số** (query) `before` = `next_before` của trang trước (bỏ trống = trang đầu; giá trị sai cũng ra trang đầu). `filter` (#168): `cancel` (Huỷ: huỷ / xoá đặt phòng), `price` (Giá: đổi giá phòng, giá đặt phòng, giảm giá, danh mục dịch vụ), `money` (Tiền: thu, hoàn, xin hoàn, dịch vụ, khoản chi, chốt ca); bỏ trống = Tất cả.
+**Tham số** (query) `before` = `next_before` của trang trước (bỏ trống = trang đầu; giá trị sai cũng ra trang đầu). `filter` (#168): `cancel` (Huỷ: huỷ / xoá đặt phòng), `price` (Giá: đổi giá phòng, giá đặt phòng, giảm giá, danh mục dịch vụ, mùa, phụ thu), `money` (Tiền: thu, hoàn, xin hoàn, dịch vụ, khoản chi, chốt ca); bỏ trống = Tất cả.
 
 **Trả về**
 
