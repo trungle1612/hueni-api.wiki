@@ -4,7 +4,7 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
 
 **Mục lục**
 
@@ -286,6 +286,7 @@ Cài đặt của một homestay. Thông tin hueni.me (địa chỉ, điện tho
 | `bank` | object | Tài khoản chuyển khoản `{ name, account, holder }`, hiện khi khách trả bằng Chuyển khoản (nội dung chuyển khoản = mã đặt phòng bỏ dấu gạch, `DP0142`). `null` khi chưa có ngân hàng và số tài khoản |
 | `long_stay` | boolean | Ở dài ngày đang bật: đặt phòng mới từ 7 đêm giảm 10% tiền phòng |
 | `cancel_policy` | object | Chính sách huỷ `{ key, label, text }`; `key` = `flex` (Linh hoạt), `mid` (Vừa phải), `strict` (Không hoàn). Chỉ để hiện cho khách, **không** đổi số tiền hoàn khi huỷ |
+| `booking_site` | object | *Chỉ chủ.* Trang đặt phòng riêng: `{ open, deposit_percent, hidden_room_types, hold_minutes, cutoff_hour, room_types }`, `room_types` = loại phòng đang hiện trên trang. Xem [Sửa trang đặt phòng](#sửa-trang-đặt-phòng) |
 | `commissions` | object | *Chỉ chủ.* % hoa hồng mỗi kênh OTA giữ lại: `{ "airbnb": 15.5, "booking": 18 }`; kênh chưa đặt thì không có. Dùng cho Thực nhận trong Báo cáo |
 
 ### Lấy homestay
@@ -335,6 +336,32 @@ PATCH /api/v1/places/:id/rules
 curl -X PATCH https://api.hueni.me/api/v1/places/1/rules \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "place": { "long_stay": true, "cancel_policy": "mid" } }'
+```
+
+### Sửa trang đặt phòng
+
+```
+PATCH /api/v1/places/:id/booking_site
+```
+
+**Chỉ chủ.** Trang đặt phòng riêng của homestay trên hueni.me (#172): khách chọn ngày, loại phòng, gửi yêu cầu; có cọc thì phòng được giữ chờ chuyển khoản. Hết hạn giữ mà chưa thu đồng nào, đặt phòng tự huỷ (lý do *Hết hạn giữ chỗ*). Ghi thanh toán ([Thanh toán](#thanh-toán)) hoặc nhận phòng là hết giữ.
+
+**Tham số** (trong `booking_site`)
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `open` | boolean | | Đang nhận đặt phòng online. Bật cần ít nhất một loại phòng hiện, và tài khoản chuyển khoản khi có cọc |
+| `deposit_percent` | integer | | `0` (trả khi nhận phòng, không giữ), `30`, `50`, `100` |
+| `hidden_room_types` | array | | Loại phòng không nhận đặt online (`double`, `family`…). Phòng chưa có loại không bao giờ hiện |
+| `hold_minutes` | integer | | Giữ phòng chờ cọc: `15`, `30`, `120` |
+| `cutoff_hour` | integer | | Khách nhận phòng hôm nay đặt được đến giờ này: `18`, `20`, `22` |
+
+**Trả về** Place detail. Lỗi gắn với `site_open`, `site_deposit_percent`… (tên cột).
+
+```bash
+curl -X PATCH https://api.hueni.me/api/v1/places/1/booking_site \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "booking_site": { "open": true, "deposit_percent": 30, "hidden_room_types": ["dorm"], "hold_minutes": 30, "cutoff_hour": 20 } }'
 ```
 
 ### Sửa tài khoản chuyển khoản
@@ -536,6 +563,8 @@ Xuất hiện trong danh sách (Hôm nay, sơ đồ phòng, lịch).
 | `pays_own` | boolean | *Khách tự trả* trong đoàn một hoá đơn |
 | `discount` | object | *Có điều kiện*: `{ amount, reason }` khi có giảm giá |
 | `awaiting_deposit` | boolean | Chưa cọc: đặt trực tiếp, chưa nhận phòng, chưa trả đồng nào |
+| `online` | boolean | Khách tự đặt trên trang đặt phòng riêng (#172) |
+| `hold_expires_at` | timestamp | Đang giữ chờ cọc đến lúc này; `null` khi đã thu tiền, đã nhận phòng hoặc không cần cọc |
 | `price` | integer | *Chỉ chủ.* Giá mỗi đêm đã chốt khi đặt |
 | `weekend_price` | integer | *Chỉ chủ.* Giá đêm thứ 6, thứ 7 đã chốt |
 
@@ -561,7 +590,7 @@ Nhân viên thấy `room_total`, `total`, `paid`, `due`, thanh toán và dịch 
   "status": "confirmed", "source": "manual", "provider": null, "label": "Chị Hoa",
   "guest_name": "Chị Hoa", "guest_phone": "0905000111", "guests": 2, "note": null, "cancel_reason": null,
   "checked_in_at": null, "checked_out_at": null, "declared_at": null, "removed_from_feed_at": null,
-  "discount": { "amount": 50000, "reason": "Khách quen" }, "awaiting_deposit": false,
+  "discount": { "amount": 50000, "reason": "Khách quen" }, "awaiting_deposit": false, "online": false, "hold_expires_at": null,
   "price": 500000, "weekend_price": 600000,
   "room_total": 1000000, "total": 1190000, "paid": 300000, "due": 890000,
   "payments": [
