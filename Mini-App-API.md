@@ -4,7 +4,7 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
 
 **Mục lục**
 
@@ -42,7 +42,7 @@ hueni-api dùng mã HTTP thông thường: `2xx` thành công, `4xx` do dữ li�
 |---|---|
 | `200` | Thành công |
 | `201` | Đã tạo (đặt phòng, thanh toán, dịch vụ, phiên, yêu cầu đăng ký) |
-| `204` | Thành công, không có nội dung (đăng xuất) |
+| `204` | Thành công, không có nội dung (đăng xuất, đồng ý điều khoản) |
 | `400` | Thiếu khối dữ liệu bắt buộc (ví dụ không có `booking`) |
 | `401` | Chưa đăng nhập / token hết hạn; Zalo không xác nhận token; token đăng ký hết hạn |
 | `403` | Không có quyền (nhân viên làm việc của chủ); tài khoản Zalo chưa đăng ký |
@@ -82,6 +82,7 @@ hueni-api dùng mã HTTP thông thường: `2xx` thành công, `4xx` do dữ li�
 | `not_pending` | 409 | Không có yêu cầu đăng ký nào đang chờ để sửa |
 | `registered` | 409 | Tài khoản đã được duyệt / liên kết → gọi lại `POST /session` |
 | `invalid` | 422 | Dữ liệu sai hoặc bị từ chối, xem `errors` |
+| `terms_required` | 422 | Liên kết bằng số điện thoại / gửi đăng ký mà thiếu `terms_version`: không liên kết, không lưu gì |
 | `rate_limited` | 429 | Quá 10 lần / 3 phút (đăng nhập, đăng ký); kênh vừa đồng bộ chưa đến 1 phút |
 | `sync_failed` | 422 | Đồng bộ kênh OTA lỗi; kèm `feed` với lý do |
 
@@ -109,7 +110,7 @@ POST /api/v1/session
 Đổi access token Zalo lấy token hueni-api. Server hỏi Zalo (`graph.zalo.me/v2.0/me`, kèm `appsecret_proof`) để lấy Zalo id, rồi tìm người dùng theo thứ tự:
 
 1. Zalo id đã liên kết → đăng nhập.
-2. Chưa liên kết: **số điện thoại của tài khoản Zalo** (từ `phone_token`, Zalo đã xác minh) trùng số của chủ / nhân viên chưa có Zalo → liên kết luôn rồi đăng nhập. Không áp dụng cho quản trị viên.
+2. Chưa liên kết: **số điện thoại của tài khoản Zalo** (từ `phone_token`, Zalo đã xác minh) trùng số của chủ / nhân viên chưa có Zalo → liên kết luôn rồi đăng nhập. Không áp dụng cho quản trị viên. Bước này cần `terms_version` (người dùng đã đánh dấu đồng ý Điều khoản + Chính sách bảo mật); thiếu → `422 terms_required`, không hỏi số điện thoại, không liên kết.
 3. Vẫn không có → `403 not_registered` kèm `registration_token` để [đăng ký chủ nhà](#đăng-ký-chủ-nhà).
 
 Không cần header `Authorization`.
@@ -120,20 +121,21 @@ Không cần header `Authorization`.
 |---|---|---|---|
 | `access_token` | string | bắt buộc | Từ `getAccessToken()` của zmp-sdk |
 | `phone_token` | string | không bắt buộc | `token` từ `getPhoneNumber()` khi người dùng đồng ý; dùng cho bước 2 |
+| `terms_version` | string | *có điều kiện* | Bản Điều khoản + Chính sách bảo mật Mini App đã hiện (ngày của văn bản, ví dụ `2026-11-04`, tối đa 20 ký tự). Bắt buộc khi gửi `phone_token` và Zalo chưa liên kết; lưu kèm giờ đồng ý vào tài khoản được liên kết |
 
 **Trả về** token, hạn dùng, người dùng và các homestay.
 
 ```bash
 curl -X POST https://api.hueni.me/api/v1/session \
   -H "Content-Type: application/json" \
-  -d '{ "access_token": "zmp-access-token", "phone_token": "zmp-phone-token" }'
+  -d '{ "access_token": "zmp-access-token", "phone_token": "zmp-phone-token", "terms_version": "2026-11-04" }'
 ```
 
 ```json
 {
   "token": "7mQ2vZ9xKpL4nR8sT1wY3bC6dF5gH0jA",
   "expires_at": "2026-11-19T10:00:00.000+07:00",
-  "user": { "id": 3, "name": "Chị Hoa" },
+  "user": { "id": 3, "name": "Chị Hoa", "terms_version": "2026-11-04" },
   "places": [
     { "id": 1, "slug": "demo-song-huong", "name": "Demo Sông Hương", "role": "owner" }
   ]
@@ -169,6 +171,14 @@ curl -X DELETE https://api.hueni.me/api/v1/session -H "Authorization: Bearer $TO
 
 ## Người dùng
 
+### Đối tượng User
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | integer | |
+| `name` | string | |
+| `terms_version` | string | Bản Điều khoản + Chính sách bảo mật đồng ý gần nhất, hoặc `null` (chưa đồng ý). Khác bản Mini App đang hiện → hỏi lại rồi gọi [`POST /me/terms`](#đồng-ý-điều-khoản) |
+
 ### Đối tượng Place
 
 Một homestay người dùng là thành viên.
@@ -186,7 +196,7 @@ Một homestay người dùng là thành viên.
 GET /api/v1/me
 ```
 
-**Trả về** `user` và danh sách `places` (sắp theo tên).
+**Trả về** `user` ([User](#đối-tượng-user)) và danh sách `places` (sắp theo tên).
 
 ```bash
 curl https://api.hueni.me/api/v1/me -H "Authorization: Bearer $TOKEN"
@@ -194,12 +204,34 @@ curl https://api.hueni.me/api/v1/me -H "Authorization: Bearer $TOKEN"
 
 ```json
 {
-  "user": { "id": 3, "name": "Chị Hoa" },
+  "user": { "id": 3, "name": "Chị Hoa", "terms_version": "2026-11-04" },
   "places": [
     { "id": 1, "slug": "demo-song-huong", "name": "Demo Sông Hương", "role": "owner" },
     { "id": 2, "slug": "demo-kim-long", "name": "Demo Kim Long", "role": "staff" }
   ]
 }
+```
+
+### Đồng ý điều khoản
+
+```
+POST /api/v1/me/terms
+```
+
+Ghi nhận người đang đăng nhập đồng ý Điều khoản + Chính sách bảo mật: khi đăng nhập bằng Zalo đã liên kết (không qua bước số điện thoại), hoặc khi có bản mới. Chỉ ghi cho chính mình, không nhận id người dùng. hueni-api giữ bản và giờ đồng ý **gần nhất**.
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `version` | string | bắt buộc | Bản Mini App đã hiện, ví dụ `2026-11-04` (tối đa 20 ký tự) |
+
+**Trả về** `204`. Thiếu `version` → `422 terms_required`; dài quá → `422 invalid`.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/me/terms \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "version": "2026-11-04" }'
 ```
 
 ---
@@ -245,13 +277,14 @@ POST /api/v1/registration
 | `phone_number` | string | bắt buộc | Nhận `+84 912 345 678`, lưu `0912345678` |
 | `place_name` | string | bắt buộc | |
 | `maps_url` | string | không bắt buộc | Link Google Maps |
+| `terms_version` | string | bắt buộc | Bản Điều khoản + Chính sách bảo mật đã đồng ý, ví dụ `2026-11-04`. Thiếu → `422 terms_required`, không lưu gì. Duyệt xong, tài khoản mới mang theo bản và giờ đồng ý |
 
 **Trả về** `201` với `{ "registration": Registration }`. Đang có yêu cầu chờ duyệt → `409 pending`. Bị từ chối thì gửi lại được.
 
 ```bash
 curl -X POST https://api.hueni.me/api/v1/registration \
   -H "X-Registration-Token: $REGISTRATION_TOKEN" -H "Content-Type: application/json" \
-  -d '{ "registration": { "name": "Chị Hoa", "phone_number": "0912345678", "place_name": "Demo Sông Hương" } }'
+  -d '{ "registration": { "name": "Chị Hoa", "phone_number": "0912345678", "place_name": "Demo Sông Hương", "terms_version": "2026-11-04" } }'
 ```
 
 ```json
@@ -270,7 +303,7 @@ curl -X POST https://api.hueni.me/api/v1/registration \
 PATCH /api/v1/registration
 ```
 
-Cùng tham số với gửi yêu cầu. Chỉ sửa được yêu cầu `pending` (không có → `409 not_pending`). **Trả về** `{ "registration": Registration }`.
+Cùng tham số với gửi yêu cầu (kể cả `terms_version`, giờ đồng ý cập nhật lại). Chỉ sửa được yêu cầu `pending` (không có → `409 not_pending`). **Trả về** `{ "registration": Registration }`.
 
 ---
 
