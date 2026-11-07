@@ -391,6 +391,14 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 
 **Thêm thành viên:** tên, số điện thoại, chọn **Chủ** hoặc **Nhân viên** → **Thêm và lấy link**. hueni tạo tài khoản và hiện **link liên kết Zalo** một lần (giống mục 6e): gửi qua Zalo, người đó mở link, liên kết Zalo và đăng nhập. Số điện thoại **đã có tài khoản** → *"Số điện thoại này đã được dùng. Nhờ quản trị viên thêm vào homestay."* (không cho biết tài khoản của ai).
 
+**Mã mời** (khung dưới danh sách thành viên): cách thêm nhân viên mới **không cần số điện thoại**. Bấm **Tạo mã mời** → hueni hiện mã dạng `7K2P-9QXM` kèm *"Còn 1 lần · hết hạn …"*. Gửi mã qua Zalo; người đó mở Mini App hueni, đăng nhập Zalo và nhập mã (chữ hoa / thường, có dấu cách hay gạch đều được) → có tài khoản và vào homestay với vai trò **Nhân viên**. Mã của chủ: **dùng 1 lần, trong 7 ngày**. **Thu hồi** (có hỏi lại) để huỷ mã chưa dùng; mã đã dùng hết hoặc hết hạn tự biến mất khỏi danh sách.
+
+| Mã mời |
+|---|
+| ![Mã mời](images/invites-phone.png) |
+
+**Quản trị viên** (là thành viên của homestay đó, xem [mục 4](#4-vai-trò)) chọn thêm **vai trò** (Chủ / Nhân viên), **số lần** (1–20) và **số ngày** (1–30): ví dụ mã **Chủ**, 5 lần, 14 ngày cho homestay demo khi Zalo duyệt Mini App.
+
 **Sửa một thành viên:**
 - **Đổi vai trò** Chủ ↔ Nhân viên.
 - **Xoá khỏi homestay** (có hỏi lại): người đó mất quyền với homestay này, **tài khoản vẫn giữ**.
