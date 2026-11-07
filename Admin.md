@@ -333,7 +333,7 @@ Chỉ **quản trị viên** thấy mục này (chủ homestay mở link → 404
 |---|---|---|---|---|
 | ![Người dùng](images/users-phone.png) | ![Thêm người dùng](images/user-new-phone.png) | ![Link liên kết Zalo](images/user-link-phone.png) | ![Liên kết Zalo](images/zalo-link-phone.png) | ![Đặt mật khẩu](images/password-setup-phone.png) |
 
-**Danh sách:** tên, vai trò (**Quản trị viên** / **Thành viên**), số điện thoại, nhãn **Zalo** (đã liên kết) hoặc **Chưa liên kết Zalo** (màu cam, chỉ với thành viên — họ chưa đăng nhập được) và homestay kèm vai trò, ví dụ *"tomo homestay (Chủ), Hiu Hill (Nhân viên)"* — với quản trị viên cũng vậy. Thành viên chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì. Quản trị viên không là thành viên ở đâu thì không có dòng này (bình thường).
+**Danh sách:** tên, vai trò (**Quản trị viên** / **Thành viên**), số điện thoại, nhãn **Zalo** (đã liên kết) hoặc **Chưa liên kết Zalo** (màu cam, chỉ với thành viên — họ chưa đăng nhập được) và homestay kèm vai trò, ví dụ *"tomo homestay (Chủ), Hiu Hill (Nhân viên)"* — với quản trị viên cũng vậy. Thành viên chưa được gán homestay nào hiện **"Chưa gán homestay"** (màu cam) — họ đăng nhập được nhưng không thấy gì. Quản trị viên không là thành viên ở đâu thì không có dòng này (bình thường). Tài khoản đã tự xoá trong Mini App (*Xoá tài khoản*) không hiện trong danh sách; việc họ đã làm vẫn ghi trong Hoạt động với tên *"Người dùng đã xoá"*.
 
 **Thêm người dùng:** nhập tên, **số điện thoại** (dùng để đăng nhập), vai trò tài khoản, và chọn **vai trò tại từng homestay** (— / Chủ / Nhân viên) → **Tạo tài khoản**. Quản trị viên **không đặt mật khẩu** và không bao giờ biết mật khẩu của người khác. Thay vào đó:
 

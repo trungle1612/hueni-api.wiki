@@ -4,7 +4,7 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206), xoá tài khoản (#192). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
 
 **Mục lục**
 
@@ -232,6 +232,27 @@ Ghi nhận người đang đăng nhập đồng ý Điều khoản + Chính sác
 curl -X POST https://api.hueni.me/api/v1/me/terms \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "version": "2026-11-04" }'
+```
+
+### Xoá tài khoản
+
+```
+DELETE /api/v1/me
+```
+
+Xoá tài khoản của người đang đăng nhập (yêu cầu của Zalo cho Mini App). Chỉ xoá chính mình, không nhận id người dùng. Mini App hỏi lại bằng một bảng xác nhận trước khi gọi.
+
+- Tài khoản được **ẩn danh**: tên thành *"Người dùng đã xoá"*, bỏ số điện thoại, liên kết Zalo, bản điều khoản đã đồng ý; mọi phiên đăng nhập (Mini App và web) kết thúc, mọi vai trò ở các homestay bị gỡ, yêu cầu đăng ký cũ bị xoá. Thanh toán, giao ca và **Hoạt động** của homestay vẫn còn, người làm hiện là *"Người dùng đã xoá"*.
+- Là **chủ cuối cùng** của một homestay: đặt phòng của homestay đó (kèm thanh toán, dịch vụ, yêu cầu hoàn tiền, lịch sử), đoàn và hồ sơ khách bị xoá; nhân viên ở đó cũng bị gỡ. Homestay, phòng, kênh OTA và cài đặt vẫn giữ (quản trị viên có thể gán chủ mới).
+- Homestay còn chủ khác: chỉ gỡ vai trò của mình, dữ liệu giữ nguyên.
+
+Sau đó token cũ → `401 unauthorized`; đăng nhập lại bằng Zalo đó → `403 not_registered` như tài khoản mới.
+
+**Trả về** `204`.
+
+```bash
+curl -X DELETE https://api.hueni.me/api/v1/me \
+  -H "Authorization: Bearer $TOKEN"
 ```
 
 ---
