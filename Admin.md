@@ -90,7 +90,6 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 | Kênh OTA: thêm, xoá | ✅ | ❌ |
 | Kênh OTA: **Đồng bộ ngay** | ✅ | ✅ (trong trang Kênh OTA) |
 | Thành viên: thêm, đổi vai trò, xoá, link liên kết Zalo | ✅ | ❌ |
-| Mã mời: tạo, thu hồi | ✅ (mã nhân viên) | ❌ |
 | Hoạt động, Lịch sử (ai đổi gì) | ✅ | ❌ |
 | Báo cáo (doanh thu, công nợ, xuất CSV) | ✅ | ❌ không thấy mục trong menu; có quyền **Xem báo cáo** thì mở được bằng link |
 | Giảm giá (tối đa 10%) | ✅ (tối đa tiền phòng) | ✅ khi có quyền **Giảm giá** (bật sẵn) |
@@ -131,9 +130,9 @@ User.create!(phone_number: "0905 111 222", name: "Trung", role: "admin", passwor
 | Kênh OTA | Đã có: trạng thái đồng bộ của mọi phòng (xem [mục 6d](#6d-kênh-ota)) | Mọi người |
 | Phòng | Đã có: danh sách phòng của mọi homestay mình là chủ, thêm / sửa phòng, kênh OTA (xem [mục 6b](#6b-tổng-quan-và-quản-lý-phòng)) | Chủ (ít nhất một homestay) |
 | Báo cáo | Đã có: 7 ngày / theo tháng, doanh thu, phòng có khách, giá trung bình, còn phải thu, công nợ, theo nguồn đặt + thực nhận, lượt khách đến, xuất CSV; tháng đang chạy tính đến hôm nay + đã đặt trước (xem [mục 6i](#6i-báo-cáo)) | Chủ (ít nhất một homestay) |
-| Mã mời | Đã có: mã mời của mọi homestay mình là chủ, tạo / thu hồi (xem [mục 6f](#6f-thành-viên)) | Chủ (ít nhất một homestay) |
 | Người dùng | Đã có: tạo tài khoản, gán homestay, link liên kết Zalo / đặt mật khẩu (xem [mục 6e](#6e-người-dùng)) | Chỉ quản trị viên |
 | Đồng bộ | Đã có: lịch sử từng lần đồng bộ iCal (xem [mục 6j](#6j-lịch-sử-đồng-bộ)) | Chỉ quản trị viên |
+| Mã mời | Đã có: tạo mã mời cho mọi homestay (vai trò, số lần, số ngày), thu hồi (xem [Mã mời](#mã-mời)) | Chỉ quản trị viên |
 
 
 ## 6b. Tổng quan và quản lý phòng
@@ -381,6 +380,18 @@ Tài khoản **quản trị viên** nhận **link đặt mật khẩu** thay vì
 - Lúc bấm, hueni kiểm tra lại: số điện thoại hay Zalo đã thuộc tài khoản khác, homestay vừa có chủ, yêu cầu đã được xử lý → báo lỗi, **không tạo gì**. Zalo của yêu cầu đã liên kết tài khoản khác → trang báo và chỉ còn **Từ chối**.
 - **Từ chối** (có hỏi lại): yêu cầu được giữ lại làm lịch sử. Yêu cầu đã xử lý hiện khung **Đã duyệt** / **Đã từ chối** (ai, lúc nào, ghi chú) ở trên cùng.
 
+### Mã mời
+
+Menu **Mã mời** (chỉ **quản trị viên**; chủ và nhân viên không thấy mục này, mở link → 404). Cách cho một người dùng Zalo mới vào homestay **không cần số điện thoại**, ví dụ nhân viên mới, hoặc tài khoản Zalo của người duyệt Mini App vào homestay demo.
+
+| Mã mời |
+|---|
+| ![Mã mời](images/invites-admin-phone.png) |
+
+- **Tạo mã mời:** chọn **homestay** (mọi homestay, không cần là thành viên), **vai trò** (Chủ / Nhân viên), **số lần** dùng (1–20, mặc định 1) và **số ngày** còn hạn (1–30, mặc định 7) → hueni hiện mã dạng `7K2P-9QXM`. Ví dụ khi Zalo duyệt Mini App: mã **Chủ**, 5 lần, 14 ngày cho homestay demo.
+- Gửi mã qua Zalo. Người đó mở Mini App hueni, đăng nhập Zalo và nhập mã (chữ hoa / thường, có dấu cách hay gạch đều được) → có tài khoản (tên Zalo, không có số điện thoại) và vào homestay với vai trò của mã. Mã sai, hết hạn hay đã dùng hết đều báo *"Mã mời không đúng hoặc đã hết hạn."*
+- **Mã còn dùng được:** mã, vai trò, homestay, *"Còn 1 lần · hết hạn …"*. **Thu hồi** (có hỏi lại) để huỷ mã; mã đã dùng hết hoặc hết hạn tự biến mất khỏi danh sách.
+
 ## 6f. Thành viên
 
 Chủ homestay tự quản lý người làm việc ở homestay của mình — không cần nhờ quản trị viên.
@@ -392,14 +403,6 @@ Chủ homestay tự quản lý người làm việc ở homestay của mình —
 **Mục Thành viên** ở cuối trang homestay (chỉ chủ thấy): tên, số điện thoại, nhãn **Zalo** / **Chưa liên kết Zalo**, nhãn **Chủ** / **Nhân viên**, nút **Sửa**.
 
 **Thêm thành viên:** tên, số điện thoại, chọn **Chủ** hoặc **Nhân viên** → **Thêm và lấy link**. hueni tạo tài khoản và hiện **link liên kết Zalo** một lần (giống mục 6e): gửi qua Zalo, người đó mở link, liên kết Zalo và đăng nhập. Số điện thoại **đã có tài khoản** → *"Số điện thoại này đã được dùng. Nhờ quản trị viên thêm vào homestay."* (không cho biết tài khoản của ai).
-
-**Mã mời** (menu **Mã mời**: một khung cho mỗi homestay mình là chủ; cũng có ở khung dưới danh sách thành viên): cách thêm nhân viên mới **không cần số điện thoại**. Bấm **Tạo mã mời** → hueni hiện mã dạng `7K2P-9QXM` kèm *"Còn 1 lần · hết hạn …"*. Gửi mã qua Zalo; người đó mở Mini App hueni, đăng nhập Zalo và nhập mã (chữ hoa / thường, có dấu cách hay gạch đều được) → có tài khoản và vào homestay với vai trò **Nhân viên**. Mã của chủ: **dùng 1 lần, trong 7 ngày**. **Thu hồi** (có hỏi lại) để huỷ mã chưa dùng; mã đã dùng hết hoặc hết hạn tự biến mất khỏi danh sách.
-
-| Menu Mã mời | Trong trang homestay |
-|---|---|
-| ![Menu Mã mời](images/invites-menu-phone.png) | ![Mã mời](images/invites-phone.png) |
-
-**Quản trị viên** (là thành viên của homestay đó, xem [mục 4](#4-vai-trò)) chọn thêm **vai trò** (Chủ / Nhân viên), **số lần** (1–20) và **số ngày** (1–30): ví dụ mã **Chủ**, 5 lần, 14 ngày cho homestay demo khi Zalo duyệt Mini App.
 
 **Sửa một thành viên:**
 - **Đổi vai trò** Chủ ↔ Nhân viên.
