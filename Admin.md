@@ -388,7 +388,7 @@ Menu **Mã mời** (chỉ **quản trị viên**; chủ và nhân viên không t
 |---|
 | ![Mã mời](images/invites-admin-phone.png) |
 
-- **Tạo mã mời:** chọn **homestay** (mọi homestay, không cần là thành viên), **vai trò** (Chủ / Nhân viên), **số lần** dùng (1–20, mặc định 1) và **số ngày** còn hạn (1–30, mặc định 7) → hueni hiện mã dạng `7K2P-9QXM`. Ví dụ khi Zalo duyệt Mini App: mã **Chủ**, 5 lần, 14 ngày cho homestay demo.
+- **Tạo mã mời:** chọn **homestay** (mọi homestay, không cần là thành viên), **vai trò** (Chủ / Nhân viên), **số lần** dùng (1–20, mặc định 1) và **số ngày** còn hạn (1–30, mặc định 7) → hueni hiện mã dạng `7K2P-9QXM`. **Khi Zalo duyệt Mini App:** không bao giờ đưa homestay thật. Chạy `bin/rails "invites:demo[5,14]"` trên máy chủ: lần đầu tạo homestay mẫu **Homestay Demo** (4 phòng, vài đặt phòng mẫu quanh hôm nay: khách đang ở, khách đến hôm nay đã cọc, khách đã trả phòng và trả đủ tiền, khách tuần sau), lần nào cũng in ra một mã **Chủ** mới (5 lần, 14 ngày) để gửi người duyệt. Homestay Demo không hiện trên hueni.me.
 - Gửi mã qua Zalo. Người đó mở Mini App hueni, đăng nhập Zalo và nhập mã (chữ hoa / thường, có dấu cách hay gạch đều được) → có tài khoản (tên Zalo, không có số điện thoại) và vào homestay với vai trò của mã. Mã sai, hết hạn hay đã dùng hết đều báo *"Mã mời không đúng hoặc đã hết hạn."*
 - **Mã còn dùng được:** mã, vai trò, homestay, *"Còn 1 lần · hết hạn …"*. **Thu hồi** (có hỏi lại) để huỷ mã; mã đã dùng hết hoặc hết hạn tự biến mất khỏi danh sách.
 
