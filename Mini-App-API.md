@@ -4,14 +4,14 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206), xoá tài khoản (#192). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206), xoá tài khoản (#192), thông báo (#213, #216). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
 
 **Mục lục**
 
 - [Xác thực](#xác-thực) · [Lỗi](#lỗi) · [Quy ước](#quy-ước)
 - [Phiên đăng nhập](#phiên-đăng-nhập) · [Người dùng](#người-dùng) · [Đăng ký chủ nhà](#đăng-ký-chủ-nhà)
 - [Homestay](#homestay) · [Phòng](#phòng) · [Đặt phòng](#đặt-phòng) · [Thanh toán](#thanh-toán) · [Dịch vụ](#dịch-vụ) · [Giá](#giá)
-- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Đoàn](#đoàn) · [Khách](#khách) · [Buồng phòng](#buồng-phòng) · [Giao ca](#giao-ca) · [Nhân viên](#nhân-viên)
+- [Hôm nay](#hôm-nay) · [Sơ đồ phòng](#sơ-đồ-phòng) · [Lịch](#lịch) · [Tìm đặt phòng](#tìm-đặt-phòng) · [Báo cáo](#báo-cáo) · [Kênh OTA](#kênh-ota) · [Hoạt động](#hoạt-động) · [Thông báo](#thông-báo) · [Đoàn](#đoàn) · [Khách](#khách) · [Buồng phòng](#buồng-phòng) · [Giao ca](#giao-ca) · [Nhân viên](#nhân-viên)
 - [Phía Mini App](#phía-mini-app)
 
 ---
@@ -178,6 +178,7 @@ curl -X DELETE https://api.hueni.me/api/v1/session -H "Authorization: Bearer $TO
 | `id` | integer | |
 | `name` | string | |
 | `terms_version` | string | Bản Điều khoản + Chính sách bảo mật đồng ý gần nhất, hoặc `null` (chưa đồng ý). Khác bản Mini App đang hiện → hỏi lại rồi gọi [`POST /me/terms`](#đồng-ý-điều-khoản) |
+| `notifications_off` | array | Loại thông báo người này đã tắt ([Cài đặt thông báo](#cài-đặt-thông-báo)); mặc định `["room"]` |
 
 ### Đối tượng Place
 
@@ -1498,6 +1499,110 @@ GET /api/v1/bookings/:id/history
 ```
 
 Chỉ các thay đổi của đặt phòng này, gồm thanh toán và dịch vụ của nó. Cả đặt phòng OTA. Cùng tham số `before` và cùng dạng trả về như Hoạt động.
+
+---
+
+## Thông báo
+
+Màn **Thông báo** (chuông trên Hôm nay) của một thành viên tại một homestay, mới nhất trước:
+
+- **Việc người khác đã làm** trong 30 ngày qua. Mỗi việc được **lưu ngay lúc xảy ra** (cùng giao dịch với việc đó: thao tác bị từ chối thì không có thông báo), câu chữ giữ nguyên như lúc lưu. Việc của chính mình không hiện. Nguồn: tên người làm, tên kênh OTA (đồng bộ), *Khách đặt online* (trang đặt phòng) hoặc *Hệ thống*.
+- **Cần xử lý ngay**, tính lúc xem: trùng phòng với OTA (mất khi đã xử lý), nhắc khai báo lưu trú lúc 08:00 và 21:00 khi còn khách chưa khai báo, kênh OTA đang lỗi.
+- **Thông báo của hueni** (tính năng mới, bảo trì), quản trị viên viết ở `/admin/thong-bao`.
+
+Mọi thành viên xem được; tiền (Thu tiền, Chốt ca lệch) và Chờ duyệt **chỉ chủ** thấy.
+
+### Đối tượng Notification
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `key` | string | Khoá để đánh dấu đã đọc. `n…` việc đã lưu, `c…` trùng phòng, `r<homestay>-<giờ>` nhắc khai báo, `f…` kênh lỗi, `a…` thông báo hueni |
+| `type` | string | Loại theo cài đặt: `book` (đặt / huỷ), `money` (tiền, *chỉ chủ*), `reg` (khai báo lưu trú), `room` (buồng phòng), `approve` (chờ duyệt, *chỉ chủ*), `news` (hueni), `channel` (trùng phòng và lỗi kênh, không tắt được) |
+| `icon` | string | `book`, `money`, `alert`, `room`, `team`, `news` |
+| `tone` | string | `""`, `err`, `warn`, `pos`, `info` |
+| `title` | string | *Đặt phòng mới*, *Đặt phòng bị huỷ*, *OTA đã huỷ, khách đang ở*, *Thu tiền*, *Chốt ca lệch*, *Dọn xong*, *Báo hỏng / thiếu đồ*, *Yêu cầu hoàn tiền chờ bạn duyệt*, *Trùng phòng…*, *2 đặt phòng chưa khai báo lưu trú*, *Airbnb không đồng bộ được*, hoặc tiêu đề thông báo hueni |
+| `body` | string | Chi tiết, có thể `null`: khách + ngày, số tiền, phòng |
+| `source` | string | Ai / cái gì gây ra |
+| `at` | timestamp | |
+| `urgent` | boolean | Cần làm: trùng phòng, kênh lỗi, nhắc khai báo, yêu cầu hoàn tiền **còn chờ** |
+| `unread` | boolean | |
+| `link` | object | Màn để mở: `{ screen, id }`, `screen` = `booking` (`id` = đặt phòng), `today`, `channels`, `shift`, `housekeeping`, `approvals`; `null` khi không có |
+| `announcement` | object | Chỉ với thông báo hueni: `{ kind, kicker, title, intro, blocks: [{ h, ordered, items }], note, cta, cta_path }` |
+
+### Danh sách thông báo
+
+```
+GET /api/v1/places/:id/notifications
+```
+
+Đã bỏ các loại người dùng tắt. **Trả về** `{ notifications: [Notification], unread, action }`: `unread` = số chưa đọc, `action` = số chưa đọc **và** cần làm (`urgent`).
+
+```bash
+curl "https://api.hueni.me/api/v1/places/1/notifications" -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{
+  "notifications": [
+    { "key": "r1-2026110821", "type": "reg", "icon": "alert", "tone": "warn", "title": "1 đặt phòng chưa khai báo lưu trú",
+      "body": "Chị Hoa · Phòng Sen", "source": "Khai báo lưu trú", "at": "2026-11-08T21:00:00.000+07:00",
+      "urgent": true, "unread": true, "link": { "screen": "today" }, "announcement": null },
+    { "key": "n57", "type": "money", "icon": "money", "tone": "pos", "title": "Thu tiền",
+      "body": "300.000 ₫ · Chuyển khoản · DP-0142 · Phòng Sen", "source": "Em Hằng", "at": "2026-11-08T14:05:12.000+07:00",
+      "urgent": false, "unread": true, "link": { "screen": "booking", "id": 142 }, "announcement": null },
+    { "key": "n56", "type": "book", "icon": "book", "tone": "", "title": "Đặt phòng mới",
+      "body": "Chị Hoa 08/11–10/11 · Phòng Sen", "source": "Em Hằng", "at": "2026-11-08T14:04:40.000+07:00",
+      "urgent": false, "unread": false, "link": { "screen": "booking", "id": 142 }, "announcement": null }
+  ],
+  "unread": 2,
+  "action": 1
+}
+```
+
+### Đánh dấu đã đọc
+
+```
+POST /api/v1/places/:id/notifications/read
+POST /api/v1/places/:id/notifications/unread
+```
+
+`read`: khi chạm một thông báo, hoặc **Đọc hết** (gửi mọi `key` đang hiện). `unread`: **Hoàn tác** sau Đọc hết. Đánh dấu theo người dùng; gửi lại nhiều lần không sao.
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `keys` | array | bắt buộc | Các `key`, tối đa 500, mỗi key ≤ 40 ký tự (khác thì bỏ qua) |
+
+**Trả về** `204`.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/places/1/notifications/read \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "keys": ["n56", "n57"] }'
+```
+
+### Cài đặt thông báo
+
+```
+PATCH /api/v1/me/notifications
+```
+
+Loại thông báo người đang đăng nhập muốn tắt, cho mọi homestay. `channel` (trùng phòng và lỗi kênh) không tắt được; loại không có thì bỏ qua. `GET /me` trả về trong `user.notifications_off`.
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `off` | array | bắt buộc | Các `type` muốn tắt: `book`, `money`, `reg`, `room`, `approve`, `news`; `[]` = bật hết |
+
+**Trả về** `204`.
+
+```bash
+curl -X PATCH https://api.hueni.me/api/v1/me/notifications \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{ "off": ["room", "news"] }'
+```
 
 ---
 
