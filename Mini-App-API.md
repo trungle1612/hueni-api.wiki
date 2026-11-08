@@ -1506,7 +1506,7 @@ Chỉ các thay đổi của đặt phòng này, gồm thanh toán và dịch v�
 
 Màn **Thông báo** (chuông trên Hôm nay) của một thành viên tại một homestay, mới nhất trước:
 
-- **Việc người khác đã làm** trong 30 ngày qua. Mỗi việc được **lưu ngay lúc xảy ra** (cùng giao dịch với việc đó: thao tác bị từ chối thì không có thông báo), câu chữ giữ nguyên như lúc lưu. Việc của chính mình không hiện. Nguồn: tên người làm, tên kênh OTA (đồng bộ), *Khách đặt online* (trang đặt phòng) hoặc *Hệ thống*.
+- **Việc người khác đã làm** trong 30 ngày qua. Mỗi việc được ghi lại lúc xảy ra và lưu bằng job nền ngay sau khi việc đó xong (thường vài giây; thao tác bị từ chối thì không có thông báo), câu chữ giữ nguyên như lúc ghi, `at` là giờ xảy ra. Việc của chính mình không hiện. Nguồn: tên người làm, tên kênh OTA (đồng bộ), *Khách đặt online* (trang đặt phòng) hoặc *Hệ thống*.
 - **Cần xử lý ngay**, tính lúc xem: trùng phòng với OTA (mất khi đã xử lý), nhắc khai báo lưu trú lúc 08:00 và 21:00 khi còn khách chưa khai báo, kênh OTA đang lỗi.
 - **Thông báo của hueni** (tính năng mới, bảo trì), quản trị viên viết ở `/admin/thong-bao`.
 
