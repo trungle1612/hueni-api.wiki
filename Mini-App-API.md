@@ -4,7 +4,7 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206), xoá tài khoản (#192), thông báo (#213, #216). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206), xoá tài khoản (#192), webhook Zalo rút lại đồng ý (#225), thông báo (#213, #216). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
 
 **Mục lục**
 
@@ -254,6 +254,34 @@ Sau đó token cũ → `401 unauthorized`; đăng nhập lại bằng Zalo đó 
 ```bash
 curl -X DELETE https://api.hueni.me/api/v1/me \
   -H "Authorization: Bearer $TOKEN"
+```
+
+### Webhook Zalo: rút lại đồng ý
+
+```
+POST /api/v1/zalo/webhook
+```
+
+Zalo gọi địa chỉ này (Webhook URL trong mini.zalo.me/developers → Open APIs → Quản lý APIs), không phải Mini App. Không có token: Zalo ký mỗi sự kiện bằng header `x-zevent-signature` = SHA-256 hex của các giá trị trong payload (khoá xếp A→Z, nối liền, object ghi dạng JSON) + API Key của Mini App (`ZALO_API_KEY`).
+
+Sự kiện `user.revoke.consent` (người dùng rút lại đồng ý cho Mini App trong Zalo) **xoá tài khoản** có Zalo id = `userId`, giống hệt [Xoá tài khoản](#xoá-tài-khoản), và xoá yêu cầu đăng ký chủ nhà của Zalo đó.
+
+**Tham số** (JSON)
+
+| Tên | Kiểu | Mô tả |
+|---|---|---|
+| `event` | string | `user.revoke.consent`; sự kiện khác được nhận và bỏ qua |
+| `appId` | string | Id ứng dụng Zalo; khác ứng dụng của hueni → bỏ qua |
+| `userId` | string | Zalo id của người dùng |
+| `timestamp` | number | Thời điểm (ms) |
+
+**Trả về** `200` (kể cả người dùng không có hoặc đã xoá: Zalo có thể gửi lại). Chữ ký sai hoặc thiếu → `401`. Quá 60 lần / phút → `429`.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/zalo/webhook \
+  -H "Content-Type: application/json" \
+  -H "x-zevent-signature: $SIGNATURE" \
+  -d '{"event":"user.revoke.consent","appId":"1234567890","userId":"5550001112223334","timestamp":1670553442564}'
 ```
 
 ---
