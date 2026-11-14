@@ -41,20 +41,20 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 |---|---|---|
 | ![Đăng nhập](images/login-phone.png) | ![Liên kết Zalo](images/zalo-link-phone.png) | ![Liên kết Zalo trên Tổng quan](images/link-zalo-phone.png) |
 
-- **Chủ homestay và nhân viên chỉ đăng nhập bằng Zalo** (#97): nút xanh **Đăng nhập bằng Zalo** tại `/session/new` → đồng ý trên Zalo → vào trang quản trị. Không có mật khẩu.
+- **Chủ homestay và nhân viên chỉ đăng nhập bằng Zalo** (#97): nút xanh **Đăng nhập bằng Zalo** tại `/session/new` → đồng ý trên Zalo → vào **Hôm nay** của ứng dụng PMS (`/hom-nay`, xem [[PWA]]). Trang quản trị `/admin` vẫn mở được từ **Thêm → Mở trang quản lý**. Không có mật khẩu.
 - **Quản trị viên** đăng nhập bằng **số điện thoại + mật khẩu**: bấm dòng nhỏ **"Quản trị viên đăng nhập bằng mật khẩu"** dưới nút Zalo để mở form. Quản trị viên cũng có thể liên kết Zalo (từ trang của mình trong Người dùng).
 - Chủ nhà / nhân viên nhập đúng số và mật khẩu vẫn **bị từ chối** với cùng thông báo **"Số điện thoại hoặc mật khẩu không đúng."** (không để lộ tài khoản là quản trị viên hay không).
 - **Chủ homestay tự đăng ký** (#103): nút viền **Đăng ký làm chủ homestay bằng Zalo** dưới dòng *"Chưa có tài khoản?"* — cùng luồng Zalo. Zalo chưa liên kết với tài khoản nào (kể cả bấm nút xanh) → trang **Đăng ký làm chủ homestay** (`/dang-ky`), xem [Yêu cầu đăng ký](#yêu-cầu-đăng-ký). Người đã có tài khoản bấm nút đăng ký → đăng nhập luôn, kèm *"Bạn đã có tài khoản."* Zalo đăng nhập **không bao giờ tự tạo tài khoản**: quản trị viên gọi xác nhận rồi mới duyệt.
 - Nhân viên **không đăng ký**: chủ homestay thêm họ ở mục **Thành viên**.
 - **Tự liên kết theo số điện thoại** (#98, khi app Zalo được duyệt quyền `phone`): lần đầu bấm **Đăng nhập bằng Zalo**, nếu số điện thoại của tài khoản Zalo trùng số của một chủ nhà / nhân viên **chưa liên kết Zalo** → hueni liên kết và đăng nhập luôn, không cần link. Không áp dụng cho quản trị viên; Zalo dùng số khác thì vẫn dùng link bên dưới.
 - **Liên kết Zalo** bằng tay:
-  1. Mở **link liên kết** quản trị viên / chủ nhà gửi qua Zalo → trang **Liên kết Zalo** → bấm **Liên kết Zalo** → đăng nhập luôn. Link dùng một lần.
+  1. Mở **link liên kết** quản trị viên / chủ nhà gửi qua Zalo → trang **Liên kết Zalo** → bấm **Liên kết Zalo** → đăng nhập luôn, vào **Hôm nay**. Link dùng một lần.
   2. Đang đăng nhập (ví dụ đã đăng nhập bằng mật khẩu trước #97): **Tổng quan** có khung cam **Liên kết Zalo** cho tới khi liên kết xong.
 - Một tài khoản Zalo chỉ liên kết được với **một** người dùng; dùng Zalo đã liên kết với người khác → *"Tài khoản Zalo này đã liên kết với người dùng khác."*
 - Số điện thoại gõ kiểu nào cũng được: `0912345678`, `0912 345 678`, `0912.345.678`, `+84 912 345 678` đều là cùng một số. hueni lưu dạng **10 chữ số bắt đầu bằng 0** (chỉ nhận số Việt Nam).
 - **Chống dò:** tối đa **10 lần thử trong 3 phút** cho mỗi địa chỉ IP, ở đăng nhập mật khẩu, đăng nhập Zalo và trang **đặt mật khẩu** từ link; vượt quá → "Thử lại sau ít phút."
 - Mở một trang quản trị khi chưa đăng nhập → chuyển tới trang đăng nhập; đăng nhập xong sẽ **quay lại đúng trang vừa mở**.
-- Mở **api.hueni.me** (trang `/`, #241) → hiện ngay trang đăng nhập, không qua trang trắng; đã đăng nhập → vào **Tổng quan**. Trang này giữ thẻ xác minh tên miền của Zalo (`zalo-platform-site-verification`), đừng bỏ.
+- Mở **api.hueni.me** (trang `/`, #241) → hiện ngay trang đăng nhập, không qua trang trắng; đã đăng nhập → chủ / nhân viên vào **Hôm nay** (`/hom-nay`), quản trị viên vào **Tổng quan** (`/admin`). Trang này giữ thẻ xác minh tên miền của Zalo (`zalo-platform-site-verification`), đừng bỏ.
 - Mật khẩu (quản trị viên) tối thiểu **8 ký tự**, lưu dạng mã hoá (bcrypt) — không ai đọc được mật khẩu gốc.
 
 **Đổi Zalo, mất điện thoại, quên mật khẩu:** nhờ quản trị viên (mục 6e) hoặc chủ homestay (mục 6f) bấm **Tạo link liên kết Zalo** (quản trị viên: **Tạo link đặt lại mật khẩu**) và gửi link mới.

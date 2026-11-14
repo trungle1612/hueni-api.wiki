@@ -8,6 +8,8 @@ Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/t
 
 ## Hôm nay (`/hom-nay`)
 
+Chủ và nhân viên vào thẳng màn này sau khi đăng nhập Zalo (và khi mở `/`); quản trị viên vẫn vào `/admin`.
+
 | Danh sách | Thu tiền khi trả phòng | Hoàn tác |
 |---|---|---|
 | ![Hôm nay](images/pwa-today-phone.png) | ![Bảng xác nhận](images/pwa-sheet-phone.png) | ![Hoàn tác](images/pwa-toast-phone.png) |
