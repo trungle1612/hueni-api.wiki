@@ -31,6 +31,7 @@ Mã nguồn chính:
 - **Điện thoại:** thanh trên cùng có chữ "hueni" và ảnh đại diện (chữ cái đầu của tên). Chạm vào ảnh đại diện → tên (quản trị viên thêm chữ "Quản trị viên"), nút **Đăng xuất**. Menu chính là **thanh tab dưới đáy**, giống app điện thoại.
 - **Máy tính** (màn hình rộng ≥ 1024 px): **thanh bên trái** chứa menu; tên (và "Quản trị viên" nếu có) và nút Đăng xuất ở cuối thanh.
 - Cả hai dùng chung **một danh sách menu**, nên luôn giống nhau.
+- **Thêm vào màn hình chính** (#239): <img src="images/app-icon.png" width="48" align="right" alt="Biểu tượng hueni"> hueni có biểu tượng riêng (logo hueni) và tên **hueni**. Trên iPhone, Safari **không tự hiện** lời mời cài: mở trang trong **Safari** (không phải trình duyệt trong Zalo / Messenger) → **Chia sẻ** → **Thêm vào MH chính**. Chrome trên iPhone: nút Chia sẻ trên thanh địa chỉ → **Thêm vào MH chính**. Mở từ biểu tượng → toàn màn hình, không có thanh địa chỉ. Đã thêm từ trước khi đổi biểu tượng → xoá biểu tượng cũ rồi thêm lại.
 
 Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Không cần Node.js — daisyUI được lưu sẵn trong repo (`app/assets/tailwind/daisyui.mjs`). Trang quản trị **không** theo thiết kế của hueni.me.
 
@@ -53,6 +54,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - Số điện thoại gõ kiểu nào cũng được: `0912345678`, `0912 345 678`, `0912.345.678`, `+84 912 345 678` đều là cùng một số. hueni lưu dạng **10 chữ số bắt đầu bằng 0** (chỉ nhận số Việt Nam).
 - **Chống dò:** tối đa **10 lần thử trong 3 phút** cho mỗi địa chỉ IP, ở đăng nhập mật khẩu, đăng nhập Zalo và trang **đặt mật khẩu** từ link; vượt quá → "Thử lại sau ít phút."
 - Mở một trang quản trị khi chưa đăng nhập → chuyển tới trang đăng nhập; đăng nhập xong sẽ **quay lại đúng trang vừa mở**.
+- Mở **api.hueni.me** (trang `/`, #241) → hiện ngay trang đăng nhập, không qua trang trắng; đã đăng nhập → vào **Tổng quan**. Trang này giữ thẻ xác minh tên miền của Zalo (`zalo-platform-site-verification`), đừng bỏ.
 - Mật khẩu (quản trị viên) tối thiểu **8 ký tự**, lưu dạng mã hoá (bcrypt) — không ai đọc được mật khẩu gốc.
 
 **Đổi Zalo, mất điện thoại, quên mật khẩu:** nhờ quản trị viên (mục 6e) hoặc chủ homestay (mục 6f) bấm **Tạo link liên kết Zalo** (quản trị viên: **Tạo link đặt lại mật khẩu**) và gửi link mới.
@@ -567,6 +569,8 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | Issue | Nội dung |
 |---|---|
 | #17 | Đăng nhập, khung giao diện ✅ |
+| #239 | **Biểu tượng hueni** khi thêm vào màn hình chính, tên app **hueni** ✅ |
+| #241 | `/` hiện ngay trang đăng nhập (trước đây hiện trang trắng rồi mới chuyển) ✅ |
 | #18 | Gán homestay cho tài khoản; chủ nhà chỉ thấy homestay của mình (ngoài phạm vi → 404) ✅ |
 | #20 | Tổng quan: danh sách homestay, số phòng trống hôm nay, lỗi đồng bộ; quản lý phòng ✅ |
 | #21 | Lịch phòng dạng timeline (phòng × ngày): giữ chỗ, xác nhận, huỷ; đánh dấu xung đột với OTA ✅ |
@@ -627,6 +631,8 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 ```bash
 bin/dev    # http://localhost:3000 — chạy server + tự build CSS khi sửa giao diện
 ```
+
+Thử trên điện thoại (cùng Wi-Fi): chạy `ZALO_FAKE=1 BINDING=0.0.0.0 bin/dev` trong cửa sổ terminal riêng (chạy nền thì trình build CSS tự thoát và kéo server tắt theo), rồi mở `http://<IP của máy>:3000` (IP: `ipconfig getifaddr en0`). Đăng nhập bằng Zalo thật không chạy được qua IP; dùng Zalo giả. Service worker và thông báo cần HTTPS, nên qua IP chỉ thử được giao diện.
 
 Kiểm thử:
 
