@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` và `/api/v1` vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · các màn khác đang làm ( Báo cáo, Tìm, Thêm, Thông báo).
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · các màn khác đang làm (Tìm, Thêm, Thông báo).
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -102,3 +102,22 @@ Tab **Phòng**: các phòng của cơ sở đang chọn, chia theo tầng, với
 **Thêm / sửa phòng** (chỉ chủ): Số phòng, Tầng, Loại phòng, Số khách tối đa, Giá mỗi đêm + Thứ 6, thứ 7, Tiện nghi, **Nhận đặt phòng mới** (tắt = tạm ngưng), Ghi chú nội bộ. Lưu xong về danh sách với thông báo (đặt phòng sắp tới giữ giá cũ, giá cuối tuần thấp hơn, khách nhiều hơn số tối đa mới). **Xoá phòng** chỉ được với phòng chưa từng có đặt phòng.
 
 Quyền: chủ và nhân viên xem, Đã dọn, đổi tình trạng; thêm / sửa / xoá phòng chỉ chủ (nhân viên → 403). Phòng của cơ sở khác → 404.
+
+## Báo cáo (`/bao-cao`)
+
+| Tháng này | 7 ngày |
+|---|---|
+| ![Báo cáo tháng](images/pwa-report-phone.png) | ![Báo cáo 7 ngày](images/pwa-report-week-phone.png) |
+
+Tab **Báo cáo**: số liệu của cơ sở đang chọn, **cùng số với Báo cáo trên `/admin`** (cùng `Report`).
+
+- **Kỳ:** 7 ngày · Tháng này · tháng trước; ở chế độ tháng có **‹ Tháng trước / Tháng sau ›**. Tháng đang chạy tính đến hôm nay.
+- **4 ô:** Doanh thu (số đêm có khách), Công suất phòng (đêm có khách / tổng đêm), Giá TB mỗi đêm, Còn phải thu (số đặt phòng). Dưới đó: *Đã đặt trước N đêm … đến cuối tháng*.
+- **Biểu đồ** doanh thu (triệu đồng): theo ngày cho 7 ngày, theo tuần (1–7, 8–14, 15–21, 22–cuối tháng) cho tháng. Cột cao nhất tô màu; bấm cột khác để xem số của cột đó.
+- **Theo nguồn đặt:** doanh thu và Thực nhận (trừ % hoa hồng ở Kênh OTA) mỗi nguồn.
+- **Công nợ chưa thu:** đặt phòng trực tiếp còn tiền phải thu — *Thu khi nhận / trả phòng*, *Quá hạn N ngày* (đỏ). Bấm để mở đặt phòng.
+- **Theo phòng / 5 phòng doanh thu cao nhất**, phòng chưa có giá hiện *Chưa có giá*.
+- **Lượt khách đến:** đã xác nhận, đã huỷ, OTA đã huỷ, tỉ lệ huỷ, số đêm ở trung bình.
+- **Xuất CSV:** tải cùng file với `/admin` (mỗi dòng một đặt phòng).
+
+Quyền: chủ, hoặc nhân viên được bật **Xem báo cáo**; nhân viên khác → trang *Bạn chưa có quyền* (403).
