@@ -289,7 +289,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #121 | **Bảo trì** phòng: lý do + ngày dự kiến xong, khoá phòng trên lịch và hueni.me, nhân viên cũng báo được; chủ chọn được ở Sửa phòng cạnh Tạm ngưng ✅ |
 | #127 | Bỏ **Giữ chỗ** (giống app Zalo): mọi đặt phòng là chắc chắn; lịch tô vàng **! Chưa cọc**; nút **Khôi phục đặt phòng** cho đặt phòng đã huỷ ✅ |
 | #120 | Đặt phòng giữ giá đã chốt (đổi giá phòng chỉ áp dụng cho đặt phòng mới); giá thứ 6, thứ 7; báo cáo tính theo giá đã chốt; ô **Đã cọc** ✅ |
-| #247 | `/admin` chỉ còn cho quản trị viên; chủ nhà và nhân viên dùng [[ứng dụng PMS|PWA]], link `/admin` cũ mở màn hình mới ✅ (sau khi merge) |
+| #247 | `/admin` chỉ còn cho quản trị viên; chủ nhà và nhân viên dùng [[ứng dụng PMS|PWA]], link `/admin` cũ mở màn hình mới ✅ |
 
 ## 8. Bảo mật
 
