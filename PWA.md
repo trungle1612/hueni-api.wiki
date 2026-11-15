@@ -1,8 +1,8 @@
 # Ứng dụng PMS (PWA)
 
-Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` và `/api/v1` vẫn chạy như cũ.
+Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` chỉ còn cho quản trị viên ([#247](https://github.com/trungle1612/hueni-api/issues/247), xem [[Admin]]); `/api/v1` (Zalo Mini App) vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · **Thông báo và Web Push** ([#237](https://github.com/trungle1612/hueni-api/issues/237)) ✅.
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · **Thông báo và Web Push** ([#237](https://github.com/trungle1612/hueni-api/issues/237)) ✅ · **Bỏ trang chủ nhà trong `/admin`**, thêm Giảm giá, Hoàn tiền, Xoá khoản thu, Đổi phòng, Khai báo lưu trú vào Chi tiết đặt phòng ([#247](https://github.com/trungle1612/hueni-api/issues/247)) ✅ (sau khi merge).
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -14,14 +14,14 @@ Chủ và nhân viên vào thẳng màn này sau khi đăng nhập Zalo (và khi
 |---|---|---|
 | ![Hôm nay](images/pwa-today-phone.png) | ![Bảng xác nhận](images/pwa-sheet-phone.png) | ![Hoàn tác](images/pwa-toast-phone.png) |
 
-Màn hình đầu tiên sau khi đăng nhập, cho **cơ sở đang chọn** (đổi cơ sở ở Thêm). Danh sách giống hệt Tổng quan trên `/admin` (cùng một nguồn `Today`).
+Màn hình đầu tiên sau khi đăng nhập, cho **cơ sở đang chọn** (đổi cơ sở ở Thêm). Danh sách lấy từ `Today` (cùng nguồn với Zalo Mini App).
 
-- **Thanh trên:** 🔔 Thông báo (chấm đỏ khi có thông báo chưa đọc), 🔍 Tìm đặt phòng (tạm mở trang `/admin`) và **+ Đặt phòng** (Đặt phòng mới).
+- **Thanh trên:** 🔔 Thông báo (chấm đỏ khi có thông báo chưa đọc), 🔍 Tìm đặt phòng và **+ Đặt phòng** (Đặt phòng mới).
 - **4 ô đếm:** Chờ đến · Chờ đi · Đang ở / số phòng đang mở · Cần dọn (bấm để mở Phòng, lọc Cần dọn).
 - **Cần xử lý** (dải vàng): Trùng lịch OTA, Khách đến mà phòng chưa dọn, Chưa khai báo lưu trú; bên phải là **Xem** / **Khai báo**.
 - **Nhận phòng · 1 chờ / 2**, **Trả phòng · 0 chờ / 1**: mỗi dòng có tên phòng, tên khách, số đêm / số khách / kênh OTA, *chưa cọc*, *trễ N ngày*, *quá hạn N ngày*, *OTA đã huỷ*, và **Còn thu X** khi khách còn nợ. Khách đã nhận / trả hôm nay vẫn ở lại danh sách với nhãn **Đã nhận** / **Đã trả**.
 - **Nhận** / **Trả**: bấm là xong. Nếu khách còn nợ, phòng chưa dọn hoặc chưa có số khách, hiện bảng xác nhận ở dưới: **Đã thu X, nhận phòng** (ghi một khoản tiền mặt) hoặc **Nhận phòng, ghi nợ**; nhập **Số khách** khi đặt phòng chưa có.
-- Sau khi nhận / trả phòng hiện thông báo ở dưới 6 giây; **chủ** có nút **Hoàn tác** (nhân viên không có, như trên `/admin`).
+- Sau khi nhận / trả phòng hiện thông báo ở dưới 6 giây; **chủ** có nút **Hoàn tác** (nhân viên không có).
 - Không nhận phòng được (phòng còn khách chưa trả, đang bảo trì…) → hiện lý do màu đỏ.
 - Trước 06:00 sáng, khách đến muộn của hôm qua vẫn ở danh sách Nhận phòng.
 - **Ngày mai**: cùng các nhóm cho ngày mai (Sẽ đến · Sẽ đi · Dự kiến ở · Cần dọn), không có nút.
@@ -35,7 +35,7 @@ Quyền: chủ và nhân viên đều nhận / trả phòng; chỉ chủ hoàn t
 |---|---|
 | ![Lịch phòng](images/pwa-calendar-phone.png) | ![Chi tiết thanh](images/pwa-calendar-sheet-phone.png) |
 
-7 ngày × các phòng đang mở của cơ sở đang chọn, bắt đầu từ hôm nay. Cùng đặt phòng và cùng các trùng lịch như Lịch phòng trên `/admin` (một nguồn `RoomCalendar`).
+7 ngày × các phòng đang mở của cơ sở đang chọn, bắt đầu từ hôm nay. Đặt phòng và trùng lịch lấy từ `RoomCalendar` (cùng nguồn với Zalo Mini App).
 
 - **Thanh trên:** khoảng ngày và số phòng; **Hôm nay** (khi đang xem tuần khác), 🔍 Tìm, **‹ ›** tuần trước / tuần sau.
 - **Thanh đặt phòng** bắt đầu giữa ô (nhận phòng buổi chiều) và kết thúc giữa ô (trả phòng buổi sáng): **Đang ở** (đỏ đậm), **Đã cọc** / Đã thanh toán (xanh), **! Chưa cọc** (vàng), **Trả hôm nay** (viền nét đứt), **Bảo trì** (xám, từ hôm nay đến hết ngày bảo trì).
@@ -52,21 +52,25 @@ Quyền: chủ và nhân viên đều xem; không có giá tiền trên lịch.
 |---|---|---|---|
 | ![Chi tiết](images/pwa-booking-phone.png) | ![Thu tiền](images/pwa-booking-pay-phone.png) | ![Huỷ](images/pwa-booking-cancel-phone.png) | ![Sửa](images/pwa-booking-edit-phone.png) |
 
+| Khách đang ở | Giảm giá | Hoàn tiền | Đổi phòng |
+|---|---|---|---|
+| ![Đang ở](images/pwa-booking-desk-phone.png) | ![Giảm giá](images/pwa-booking-discount-phone.png) | ![Hoàn tiền](images/pwa-booking-refund-phone.png) | ![Đổi phòng](images/pwa-booking-move-phone.png) |
+
 Mở từ mọi dòng khách ở Hôm nay, thanh trên Lịch phòng và dải Trùng lịch.
 
 - **Thanh trên:** tên khách, mã DP-0142 · phòng; **Sửa** (chỉ đặt phòng trực tiếp chưa trả phòng).
 - **Trạng thái:** Sắp đến (Đến hôm nay / Đến T4 21/10 / Trễ từ…), Đang ở, Quá hạn trả phòng, Đã trả phòng, **Đã huỷ** + lý do. Thêm nhãn *Chưa cọc*, *OTA đã huỷ*.
 - **Khách:** điện thoại, số khách, nguồn (Trực tiếp / Đặt online / Airbnb…); **Gọi**, **Nhắn Zalo**.
-- **Lưu trú:** ngày nhận / trả (và giờ đã nhận / đã trả), phòng · số đêm.
-- **Thanh toán:** chủ thấy từng đêm × giá; nhân viên chỉ thấy *Tiền phòng* (tổng). Dịch vụ (nút ✕ để bỏ), Giảm giá, Tổng, các khoản đã thu / hoàn, **Còn phải thu**. Nút **Ghi nhận thanh toán** (số tiền điền sẵn số còn thu, có thể thu một phần; Tiền mặt / Chuyển khoản / Thẻ, chuyển khoản hiện tài khoản và nội dung DP0142) và **+ Thêm dịch vụ** (từ danh sách dịch vụ của cơ sở). Thu quá số còn nợ → báo lỗi đỏ.
+- **Lưu trú:** ngày nhận / trả (và giờ đã nhận / đã trả), phòng · số đêm. Khách đang ở: **Đổi phòng** (chọn phòng trống cùng cơ sở; phòng cũ chuyển sang cần dọn) và **Đã khai báo lưu trú** (khi chưa khai báo). Chủ và nhân viên.
+- **Thanh toán:** chủ thấy từng đêm × giá; nhân viên chỉ thấy *Tiền phòng* (tổng). Dịch vụ (nút ✕ để bỏ), Giảm giá, Tổng, các khoản đã thu / hoàn, **Còn phải thu**. Nút **Ghi nhận thanh toán** (số tiền điền sẵn số còn thu, có thể thu một phần; Tiền mặt / Chuyển khoản / Thẻ, chuyển khoản hiện tài khoản và nội dung DP0142) và **+ Thêm dịch vụ** (từ danh sách dịch vụ của cơ sở). Thu quá số còn nợ → báo lỗi đỏ. **Giảm giá**: số tiền (`50k`) hoặc % trên tiền phòng, kèm lý do; để trống là bỏ giảm giá; nhân viên tối đa 10%, cần quyền giảm giá. **Hoàn tiền** (khi đã thu, cả đặt phòng đã huỷ): chủ hoặc nhân viên có quyền hoàn tiền ghi ngay; nhân viên khác **gửi yêu cầu**, chủ duyệt ở Nhân viên → Chờ duyệt. Không hoàn quá số đã thu. Chủ **xoá khoản thu / hoàn ghi nhầm** bằng nút ✕.
 - **Ghi chú**, **Lịch sử** (chỉ chủ).
 - **Huỷ đặt phòng…** (chưa nhận phòng): chọn lý do (Khách huỷ / Không đến / Đặt nhầm / Lý do khác); nếu đã cọc: *Giữ lại tiền cọc* hoặc *Hoàn cọc · tiền mặt / chuyển khoản / thẻ* (chủ, hoặc nhân viên có quyền hoàn tiền). Đặt phòng đã huỷ vẫn mở được, nút dưới là **Khôi phục đặt phòng**.
 - **Nút dưới cùng** (thay thanh tab): **Nhận phòng** / **Nhận phòng sớm** (phòng trống từ hôm nay) / **Trả phòng**, cùng bảng xác nhận như Hôm nay (thu tiền, phòng chưa dọn, số khách). Sau khi bấm, quay lại đúng trang này với thông báo và **Hoàn tác** (chủ).
 - **Đặt phòng OTA** (Airbnb, Booking.com…): chỉ xem, nhận / trả phòng; không Sửa, không thu tiền, không dịch vụ, không huỷ (khách thanh toán qua kênh OTA).
 
-**Sửa đặt phòng:** Khách (số điện thoại, tên, số khách), Lưu trú (ngày nhận / trả, kiểm tra trùng lịch ngay khi đổi ngày — cùng quy tắc với lúc lưu, gợi ý *Phòng khác còn trống*), Thanh toán (giá mỗi đêm, giá thứ 6–7: chỉ chủ), Ghi chú. Thanh dưới hiện tổng và số còn thu; **Lưu thay đổi**. Khách đã trả phòng → không sửa được. Đổi phòng chưa có ở đây (khách đang ở dùng Đổi phòng trên `/admin`).
+**Sửa đặt phòng:** Khách (số điện thoại, tên, số khách), Lưu trú (ngày nhận / trả, kiểm tra trùng lịch ngay khi đổi ngày — cùng quy tắc với lúc lưu, gợi ý *Phòng khác còn trống*), Thanh toán (giá mỗi đêm, giá thứ 6–7: chỉ chủ), Ghi chú. Thanh dưới hiện tổng và số còn thu; **Lưu thay đổi**. Khách đã trả phòng → không sửa được.
 
-Quyền: chủ và nhân viên xem, sửa, thu tiền, thêm / bỏ dịch vụ, huỷ, khôi phục; giá mỗi đêm và Lịch sử chỉ chủ. Đặt phòng của cơ sở khác → 404.
+Quyền: chủ và nhân viên xem, sửa, thu tiền, thêm / bỏ dịch vụ, huỷ, khôi phục, đổi phòng, khai báo lưu trú; giảm giá và hoàn tiền theo quyền; giá mỗi đêm, xoá khoản thu và Lịch sử chỉ chủ. Đặt phòng của cơ sở khác → 404.
 
 ## Đặt phòng mới (`/dat-phong/moi`)
 
@@ -82,7 +86,7 @@ Mở từ **+ Đặt phòng** ở Hôm nay hoặc bấm ô trống trên Lịch 
 - **Thanh dưới:** tổng tiền, số đêm (× giá với chủ), **còn thu**; **Lưu đặt phòng**. Tổng và phòng trống tính lại ngay khi đổi ngày, phòng, giá hoặc tiền cọc.
 - **✕ Đóng** khi đã nhập gì đó → *Bỏ đặt phòng đang nhập?* (**Bỏ và thoát** / **Tiếp tục nhập**).
 - Lưu xong → **Đã lưu đặt phòng DP-0143**: khách, phòng, ngày ở, tổng tiền, đã cọc, còn phải thu; **Xem trên lịch**, **Đặt phòng khác**, **Mở đặt phòng**.
-- Phòng trùng lịch gửi lên vẫn bị từ chối khi lưu (cùng quy tắc với `/admin`), có thông báo trùng đêm nào với ai.
+- Phòng trùng lịch gửi lên vẫn bị từ chối khi lưu, có thông báo trùng đêm nào với ai.
 
 Quyền: chủ và nhân viên đều đặt phòng; nhân viên không thấy / không nhập giá. Phòng của cơ sở khác → 404.
 
@@ -92,7 +96,7 @@ Quyền: chủ và nhân viên đều đặt phòng; nhân viên không thấy /
 |---|---|---|
 | ![Phòng](images/pwa-rooms-phone.png) | ![Tình trạng](images/pwa-room-sheet-phone.png) | ![Sửa phòng](images/pwa-room-form-phone.png) |
 
-Tab **Phòng**: các phòng của cơ sở đang chọn, chia theo tầng, với tình trạng hôm nay (cùng nguồn `RoomDay` với bảng phòng trên `/admin`).
+Tab **Phòng**: các phòng của cơ sở đang chọn, chia theo tầng, với tình trạng hôm nay (nguồn `RoomDay`).
 
 - **Thanh trên:** số phòng · số tầng; **+ Thêm phòng** (chỉ chủ).
 - **Tìm** theo số phòng hoặc tên khách (bấm Enter). **Lọc:** Tất cả · Có khách · Cần dọn · Sẵn sàng · Bảo trì, kèm số phòng.
@@ -109,7 +113,7 @@ Quyền: chủ và nhân viên xem, Đã dọn, đổi tình trạng; thêm / s�
 |---|---|
 | ![Báo cáo tháng](images/pwa-report-phone.png) | ![Báo cáo 7 ngày](images/pwa-report-week-phone.png) |
 
-Tab **Báo cáo**: số liệu của cơ sở đang chọn, **cùng số với Báo cáo trên `/admin`** (cùng `Report`).
+Tab **Báo cáo**: số liệu của cơ sở đang chọn, **cùng số với Zalo Mini App** (cùng `Report`).
 
 - **Kỳ:** 7 ngày · Tháng này · tháng trước; ở chế độ tháng có **‹ Tháng trước / Tháng sau ›**. Tháng đang chạy tính đến hôm nay.
 - **4 ô:** Doanh thu (số đêm có khách), Công suất phòng (đêm có khách / tổng đêm), Giá TB mỗi đêm, Còn phải thu (số đặt phòng). Dưới đó: *Đã đặt trước N đêm … đến cuối tháng*.
@@ -118,7 +122,7 @@ Tab **Báo cáo**: số liệu của cơ sở đang chọn, **cùng số với B
 - **Công nợ chưa thu:** đặt phòng trực tiếp còn tiền phải thu — *Thu khi nhận / trả phòng*, *Quá hạn N ngày* (đỏ). Bấm để mở đặt phòng.
 - **Theo phòng / 5 phòng doanh thu cao nhất**, phòng chưa có giá hiện *Chưa có giá*.
 - **Lượt khách đến:** đã xác nhận, đã huỷ, OTA đã huỷ, tỉ lệ huỷ, số đêm ở trung bình.
-- **Xuất CSV:** tải cùng file với `/admin` (mỗi dòng một đặt phòng).
+- **Xuất CSV:** mỗi dòng một đặt phòng.
 
 Quyền: chủ, hoặc nhân viên được bật **Xem báo cáo**; nhân viên khác → trang *Bạn chưa có quyền* (403).
 
@@ -128,7 +132,7 @@ Quyền: chủ, hoặc nhân viên được bật **Xem báo cáo**; nhân viên
 |---|---|
 | ![Tìm đặt phòng](images/pwa-search-phone.png) | ![Không có kết quả](images/pwa-search-none-phone.png) |
 
-Mở bằng kính lúp trên **Hôm nay** hoặc **Lịch phòng**. Tìm trong tất cả đặt phòng của mọi cơ sở bạn là thành viên (cùng quy tắc với Tìm trên `/admin`).
+Mở bằng kính lúp trên **Hôm nay** hoặc **Lịch phòng**. Tìm trong tất cả đặt phòng của mọi cơ sở bạn là thành viên (cùng quy tắc với Zalo Mini App).
 
 - Gõ **tên** (có dấu hay không dấu), **số điện thoại** (ít nhất 3 số, mọi cách viết: `0905 123`, `+84905…`) hoặc **mã** (`DP-0142`, `dp142`), bấm Tìm. Ít hơn 2 ký tự → *Nhập ít nhất 2 ký tự.*
 - Kết quả chia **Đang ở · Sắp đến · Đã qua và đã huỷ** (nhóm cuối tối đa 30, mới nhất trước). Mỗi dòng: tên, mã · phòng · ngày (· cơ sở khi có nhiều cơ sở), nhãn Đang ở / Sắp đến / Đã trả / Đã qua / Đã huỷ. Bấm → Chi tiết đặt phòng.
@@ -156,7 +160,7 @@ Quyền: chủ và nhân viên.
 |---|---|
 | ![Cài đặt cơ sở](images/pwa-settings-phone.png) | ![Sửa dịch vụ](images/pwa-service-sheet-phone.png) |
 
-Mở từ **Thêm → Thiết lập · chủ cơ sở → Cài đặt cơ sở**, cho cơ sở đang chọn. Cùng quy tắc với trang cơ sở trên `/admin`.
+Mở từ **Thêm → Thiết lập · chủ cơ sở → Cài đặt cơ sở**, cho cơ sở đang chọn.
 
 - **Tài khoản chuyển khoản:** Ngân hàng, Số tài khoản (tối đa 30 ký tự), Chủ tài khoản → **Lưu tài khoản**. Hiện cho lễ tân ở **Thu tiền** khi khách chuyển khoản (nội dung = mã đặt phòng, ví dụ DP0142).
 - **Dịch vụ:** danh sách tên · giá / đơn vị. **+ Thêm dịch vụ** hoặc bấm một dòng → bảng Tên dịch vụ, Giá (gõ 30000 hiện 30.000, hoặc 30k), Đơn vị (để trống nếu tính một lần); **Xoá dịch vụ** trong bảng sửa. Tên trùng (không phân biệt hoa thường) bị từ chối. Đổi giá hoặc xoá không làm đổi đặt phòng đã có dịch vụ đó.
@@ -169,7 +173,7 @@ Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*; dịch v�
 |---|---|---|---|
 | ![Nhân viên](images/pwa-staff-phone.png) | ![Sửa quyền](images/pwa-staff-sheet-phone.png) | ![Gửi link](images/pwa-staff-link-phone.png) | ![Nhật ký](images/pwa-log-phone.png) |
 
-Mở từ **Thêm → Thiết lập · chủ cơ sở → Nhân viên và nhật ký** (dòng phụ: số tài khoản · số yêu cầu chờ duyệt). Hai tab **Nhân viên** / **Nhật ký**, cho cơ sở đang chọn. Cùng quy tắc với Thành viên / Hoạt động trên `/admin` và Mini App.
+Mở từ **Thêm → Thiết lập · chủ cơ sở → Nhân viên và nhật ký** (dòng phụ: số tài khoản · số yêu cầu chờ duyệt). Hai tab **Nhân viên** / **Nhật ký**, cho cơ sở đang chọn. Cùng quy tắc với Zalo Mini App.
 
 - **Chờ duyệt** (trên cùng, khi có): *Xin hoàn 200.000đ · chuyển khoản*, ai gửi lúc nào, mã đặt phòng, khách, phòng, đã thu, lý do. **Duyệt hoàn tiền** = ghi khoản hoàn vào đặt phòng (tên người xin); **Từ chối** = tiền giữ lại. Cả hai ghi vào Nhật ký.
 - **Danh sách:** chủ trước, mỗi dòng tên, vai trò (Chủ cơ sở / Lễ tân) · *bạn* / *hoạt động hôm qua 23:10* / *chưa dùng app*; nhãn **Đã khoá**, **Chờ nhận lời mời** (chưa liên kết Zalo).
@@ -185,7 +189,7 @@ Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*; thành vi�
 |---|---|
 | ![Kênh bán phòng](images/pwa-channels-phone.png) | ![Bảng một kênh](images/pwa-channel-sheet-phone.png) |
 
-Mở từ **Thêm → Vận hành hằng ngày → Kênh bán phòng (OTA)**, cho cơ sở đang chọn. Cùng quy tắc với Kênh OTA trên `/admin`. Dòng dưới tiêu đề: số link lỗi · *tự đồng bộ mỗi giờ*.
+Mở từ **Thêm → Vận hành hằng ngày → Kênh bán phòng (OTA)**, cho cơ sở đang chọn. Dòng dưới tiêu đề: số link lỗi · *tự đồng bộ mỗi giờ*.
 
 - **Kênh đã thiết lập:** Booking.com, Agoda, Airbnb, iCal (khác). Mỗi dòng: số phòng đã kết nối · số đặt phòng của kênh có ngày đến trong tháng · hoa hồng; nhãn **Đang chạy** / **Lỗi** / **Chưa kết nối** (*Chưa nhập link lịch*). iCal chỉ đồng bộ phòng trống / đã đặt, không đồng bộ giá.
 - **Bấm một kênh → bảng:** từng phòng đã kết nối (chỉ hiện tên miền của link, không bao giờ hiện cả link vì có mã của kênh), *Đã đồng bộ hôm nay 10:22* hoặc *Lỗi … · thành công lần cuối …* kèm cách xử lý bằng lời (link hết hạn / không đọc được / không tải được, tự thử lại mỗi giờ). **Đồng bộ ngay** / **Thử lại** (1 lần mỗi phút; link đã hết hạn thì không có, cách xử lý là thêm link mới); **Ngắt kết nối** (xoá đặt phòng của kênh đó khỏi phòng).
