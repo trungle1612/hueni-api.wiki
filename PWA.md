@@ -213,7 +213,8 @@ Mở bằng 🔔 trên Hôm nay, cho cơ sở đang chọn. Cùng hộp thư v�
   - **iPhone (iOS 16.4+):** chỉ bật được khi đã **Thêm vào MH chính** và mở hueni từ biểu tượng đó; trong Safari màn này hướng dẫn cách làm.
   - Đã chặn thông báo → hướng dẫn mở cài đặt trình duyệt.
   - Đăng xuất, bị khoá, tạo link đăng nhập mới hoặc xoá tài khoản → điện thoại đó thôi nhận. Đăng nhập tài khoản khác trên cùng máy → máy nhận thông báo của tài khoản mới.
-  - Chỉ có thông báo đẩy cho sự kiện (đặt phòng, tiền, dọn phòng…); trùng lịch, nhắc lưu trú, lỗi kênh và tin của hueni hiện trong hộp thư.
+  - Có thông báo đẩy cho sự kiện (đặt phòng, tiền, dọn phòng…) và **tin của hueni** ([#262](https://github.com/trungle1612/hueni-api/issues/262)); trùng lịch, nhắc lưu trú và lỗi kênh chỉ hiện trong hộp thư.
+  - Tin của hueni: quản trị viên viết ở `/admin/thong-bao`; đến giờ **Hiện từ** thì đẩy **một lần** đến điện thoại của chủ và nhân viên đã bật (trừ ai tắt *Tính năng mới và bảo trì*). Hẹn giờ trước được; đổi giờ khi chưa gửi thì gửi theo giờ mới; sửa sau khi đã gửi không gửi lại. Bấm vào mở tin đó.
 
 Quyền: chủ và nhân viên; tiền và yêu cầu chờ duyệt chỉ chủ thấy (cả khi đẩy). Thông báo của cơ sở khác không mở được.
 
