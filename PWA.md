@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` và `/api/v1` vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · các màn khác đang làm (Thông báo).
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · **Thông báo và Web Push** ([#237](https://github.com/trungle1612/hueni-api/issues/237)) ✅.
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -16,7 +16,7 @@ Chủ và nhân viên vào thẳng màn này sau khi đăng nhập Zalo (và khi
 
 Màn hình đầu tiên sau khi đăng nhập, cho **cơ sở đang chọn** (đổi cơ sở ở Thêm). Danh sách giống hệt Tổng quan trên `/admin` (cùng một nguồn `Today`).
 
-- **Thanh trên:** 🔍 Tìm đặt phòng (tạm mở trang `/admin`) và **+ Đặt phòng** (Đặt phòng mới).
+- **Thanh trên:** 🔔 Thông báo (chấm đỏ khi có thông báo chưa đọc), 🔍 Tìm đặt phòng (tạm mở trang `/admin`) và **+ Đặt phòng** (Đặt phòng mới).
 - **4 ô đếm:** Chờ đến · Chờ đi · Đang ở / số phòng đang mở · Cần dọn (bấm để mở Phòng, lọc Cần dọn).
 - **Cần xử lý** (dải vàng): Trùng lịch OTA, Khách đến mà phòng chưa dọn, Chưa khai báo lưu trú; bên phải là **Xem** / **Khai báo**.
 - **Nhận phòng · 1 chờ / 2**, **Trả phòng · 0 chờ / 1**: mỗi dòng có tên phòng, tên khách, số đêm / số khách / kênh OTA, *chưa cọc*, *trễ N ngày*, *quá hạn N ngày*, *OTA đã huỷ*, và **Còn thu X** khi khách còn nợ. Khách đã nhận / trả hôm nay vẫn ở lại danh sách với nhãn **Đã nhận** / **Đã trả**.
@@ -195,3 +195,26 @@ Mở từ **Thêm → Vận hành hằng ngày → Kênh bán phòng (OTA)**, ch
 - **Đồng bộ ngay** (dưới cùng): xếp hàng đồng bộ mọi link chưa đồng bộ trong 1 phút qua (*Đang đồng bộ 2 link. Tải lại trang sau ít phút.*).
 
 Quyền: xem và đồng bộ: chủ và nhân viên. Kết nối, Ngắt kết nối, Hoa hồng: chỉ chủ (nhân viên → *Bạn chưa có quyền*); phòng / link của cơ sở khác → 404. Chưa có: Xử lý trùng phòng (Hôm nay đã báo), link lịch của hueni để dán vào kênh, đồng bộ giá, Trang đặt phòng riêng.
+
+## Thông báo (`/thong-bao`) và thông báo đẩy
+
+| Danh sách | Cài đặt thông báo | Tin của hueni |
+|---|---|---|
+| ![Thông báo](images/pwa-notifications-phone.png) | ![Cài đặt thông báo](images/pwa-notification-settings-phone.png) | ![Tin của hueni](images/pwa-announcement-phone.png) |
+
+Mở bằng 🔔 trên Hôm nay, cho cơ sở đang chọn. Cùng hộp thư với Thông báo của Mini App (`Notification.for`): những gì **người khác** làm ở cơ sở trong 30 ngày (đặt phòng mới / huỷ, OTA đã huỷ, thu tiền, chốt ca lệch, dọn xong, báo hỏng, yêu cầu hoàn tiền), trùng lịch OTA hôm nay, nhắc khai báo lưu trú lúc 08:00 / 21:00, link kênh đang lỗi, tin của hueni (Tính năng mới / Bảo trì).
+
+- Nhóm **Hôm nay / Hôm qua / Trước đó**; thông báo chưa đọc in đậm, nền hồng, có chấm. Dòng dưới: giờ (hoặc ngày) · ai làm / nguồn.
+- Lọc **Tất cả · Chưa đọc · Cần xử lý** (trùng lịch, lỗi kênh, nhắc lưu trú, hoàn tiền chờ duyệt chưa đọc). **Đọc hết** → thông báo ở dưới 6 giây với **Hoàn tác**.
+- Bấm một thông báo: đánh dấu đã đọc và mở đúng chỗ: Chi tiết đặt phòng, Kênh bán phòng, Phòng, Nhân viên (Chờ duyệt), Hôm nay. Tin của hueni mở bảng nội dung (**Đã hiểu** / **Để sau**).
+- **Cài đặt thông báo** (nút bên phải tiêu đề), cho tài khoản này: bật / tắt từng loại (*Trùng phòng và lỗi kênh* luôn bật), **Giờ yên lặng 22:00 – 06:00** (thông báo đẩy không rung, không chuông, trừ trùng phòng / lỗi kênh). Áp dụng cả cho Mini App.
+- **Thông báo trên điện thoại này**: bấm công tắc → trình duyệt hỏi quyền → bật. Từ đó mỗi thông báo mới (đặt phòng, tiền, dọn phòng…) hiện trên điện thoại kể cả khi không mở app; bấm vào mở đúng cơ sở và đúng chỗ. Nội dung đẩy đúng bằng dòng trong hộp thư, không thêm thông tin khách.
+  - **Android (Chrome):** bật được ngay trong trình duyệt hoặc app đã cài.
+  - **iPhone (iOS 16.4+):** chỉ bật được khi đã **Thêm vào MH chính** và mở hueni từ biểu tượng đó; trong Safari màn này hướng dẫn cách làm.
+  - Đã chặn thông báo → hướng dẫn mở cài đặt trình duyệt.
+  - Đăng xuất, bị khoá, tạo link đăng nhập mới hoặc xoá tài khoản → điện thoại đó thôi nhận. Đăng nhập tài khoản khác trên cùng máy → máy nhận thông báo của tài khoản mới.
+  - Chỉ có thông báo đẩy cho sự kiện (đặt phòng, tiền, dọn phòng…); trùng lịch, nhắc lưu trú, lỗi kênh và tin của hueni hiện trong hộp thư.
+
+Quyền: chủ và nhân viên; tiền và yêu cầu chờ duyệt chỉ chủ thấy (cả khi đẩy). Thông báo của cơ sở khác không mở được.
+
+Vận hành: máy chủ cần biến môi trường `VAPID_KEY` (tạo bằng `bin/rails push:key`, lưu vào GitHub Actions secret `VAPID_KEY`); thiếu thì công tắc không hiện và không đẩy gì. Đổi khoá → mọi điện thoại phải bật lại.
