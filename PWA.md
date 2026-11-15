@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` và `/api/v1` vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · các màn khác đang làm (Tìm, Thêm, Thông báo).
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · các màn khác đang làm (Thêm, Thông báo).
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -121,3 +121,17 @@ Tab **Báo cáo**: số liệu của cơ sở đang chọn, **cùng số với B
 - **Xuất CSV:** tải cùng file với `/admin` (mỗi dòng một đặt phòng).
 
 Quyền: chủ, hoặc nhân viên được bật **Xem báo cáo**; nhân viên khác → trang *Bạn chưa có quyền* (403).
+
+## Tìm đặt phòng (`/tim`)
+
+| Kết quả | Không có kết quả |
+|---|---|
+| ![Tìm đặt phòng](images/pwa-search-phone.png) | ![Không có kết quả](images/pwa-search-none-phone.png) |
+
+Mở bằng kính lúp trên **Hôm nay** hoặc **Lịch phòng**. Tìm trong tất cả đặt phòng của mọi cơ sở bạn là thành viên (cùng quy tắc với Tìm trên `/admin`).
+
+- Gõ **tên** (có dấu hay không dấu), **số điện thoại** (ít nhất 3 số, mọi cách viết: `0905 123`, `+84905…`) hoặc **mã** (`DP-0142`, `dp142`), bấm Tìm. Ít hơn 2 ký tự → *Nhập ít nhất 2 ký tự.*
+- Kết quả chia **Đang ở · Sắp đến · Đã qua và đã huỷ** (nhóm cuối tối đa 30, mới nhất trước). Mỗi dòng: tên, mã · phòng · ngày (· cơ sở khi có nhiều cơ sở), nhãn Đang ở / Sắp đến / Đã trả / Đã qua / Đã huỷ. Bấm → Chi tiết đặt phòng.
+- Không khớp → *Không có đặt phòng khớp “…”* với **+ Đặt phòng mới** và **Xoá tìm kiếm**.
+
+Quyền: chủ và nhân viên. Đặt phòng của cơ sở khác không bao giờ hiện, mở trực tiếp → 404.
