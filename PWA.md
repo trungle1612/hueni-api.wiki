@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` và `/api/v1` vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · các màn khác đang làm (Thông báo).
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ (sau khi merge) · các màn khác đang làm (Thông báo).
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -178,3 +178,20 @@ Mở từ **Thêm → Thiết lập · chủ cơ sở → Nhân viên và nhật
 - **Nhật ký:** mới nhất trước, lọc **Tất cả · Huỷ · Giá · Tiền**; mỗi dòng: việc · phòng, chi tiết, ai · lúc nào; **Xem cũ hơn** (50 dòng mỗi lần). Chỉ thay đổi của cơ sở này. Không sửa, không xoá được.
 
 Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*; thành viên / yêu cầu của cơ sở khác → 404. Chưa có: vai trò Quản lý / Buồng phòng, quyền Sửa giá và mùa, giới hạn tài khoản, chuyển quyền chủ, mã mời do chủ tạo (Mã mời vẫn do quản trị viên tạo).
+
+## Kênh bán phòng (`/kenh`)
+
+| Kênh bán phòng | Bảng một kênh |
+|---|---|
+| ![Kênh bán phòng](images/pwa-channels-phone.png) | ![Bảng một kênh](images/pwa-channel-sheet-phone.png) |
+
+Mở từ **Thêm → Vận hành hằng ngày → Kênh bán phòng (OTA)**, cho cơ sở đang chọn. Cùng quy tắc với Kênh OTA trên `/admin`. Dòng dưới tiêu đề: số link lỗi · *tự đồng bộ mỗi giờ*.
+
+- **Kênh đã thiết lập:** Booking.com, Agoda, Airbnb, iCal (khác). Mỗi dòng: số phòng đã kết nối · số đặt phòng của kênh có ngày đến trong tháng · hoa hồng; nhãn **Đang chạy** / **Lỗi** / **Chưa kết nối** (*Chưa nhập link lịch*). iCal chỉ đồng bộ phòng trống / đã đặt, không đồng bộ giá.
+- **Bấm một kênh → bảng:** từng phòng đã kết nối (chỉ hiện tên miền của link, không bao giờ hiện cả link vì có mã của kênh), *Đã đồng bộ hôm nay 10:22* hoặc *Lỗi … · thành công lần cuối …* kèm cách xử lý bằng lời (link hết hạn / không đọc được / không tải được, tự thử lại mỗi giờ). **Đồng bộ ngay** / **Thử lại** (1 lần mỗi phút; link đã hết hạn thì không có, cách xử lý là thêm link mới); **Ngắt kết nối** (xoá đặt phòng của kênh đó khỏi phòng).
+- **Kết nối:** chọn Phòng (phòng chưa có link của kênh này), dán **Link lịch của kênh** → hueni đọc lịch ngay và báo kết quả (*Agoda đã đọc được lịch phòng Garden* hoặc lỗi). Link phải là http(s) trên máy chủ công khai.
+- **Hoa hồng (%)** cho Booking.com, Agoda, Airbnb (0–100, ví dụ 15,5; để trống = xoá) → **Lưu hoa hồng**. Dùng cho *Thực nhận* trong Báo cáo.
+- **Lần đồng bộ gần đây:** 5 lần mới nhất: kênh, phòng, kết quả (đặt phòng mới / đổi ngày / huỷ / không có thay đổi / lỗi bằng lời), lúc nào.
+- **Đồng bộ ngay** (dưới cùng): xếp hàng đồng bộ mọi link chưa đồng bộ trong 1 phút qua (*Đang đồng bộ 2 link. Tải lại trang sau ít phút.*).
+
+Quyền: xem và đồng bộ: chủ và nhân viên. Kết nối, Ngắt kết nối, Hoa hồng: chỉ chủ (nhân viên → *Bạn chưa có quyền*); phòng / link của cơ sở khác → 404. Chưa có: Xử lý trùng phòng (Hôm nay đã báo), link lịch của hueni để dán vào kênh, đồng bộ giá, Trang đặt phòng riêng.
