@@ -76,7 +76,7 @@ Quyền: chủ và nhân viên xem, sửa, thu tiền, thêm / bỏ dịch vụ,
 
 Mở từ **+ Đặt phòng** ở Hôm nay hoặc bấm ô trống trên Lịch phòng (phòng và ngày điền sẵn).
 
-- **Khách:** số điện thoại, tên, số khách. Gõ số điện thoại của khách đã từng ở → dải xanh **Khách cũ: tên · đã ở N lần** (và lưu ý nếu có), **Dùng thông tin** điền tên.
+- **Khách:** số điện thoại và tên (bắt buộc, thiếu → lỗi đỏ khi lưu), số khách. Gõ số điện thoại của khách đã từng ở → dải xanh **Khách cũ: tên · đã ở N lần** (và lưu ý nếu có), **Dùng thông tin** điền tên.
 - **Lưu trú:** ngày nhận / trả (đổi ngày nhận qua ngày trả thì ngày trả tự lùi 1 ngày). **Phòng · N phòng trống**: chỉ chọn được phòng trống cả các đêm đó; phòng đã có khách hoặc bảo trì bị gạch, không bấm được. Hết phòng → *Không còn phòng trống trong các ngày này. Thử đổi ngày.*
 - **Thanh toán:** giá mỗi đêm (chỉ chủ; để trống = giá phòng lúc lưu, giá T6–T7 của phòng), **Đã cọc** + hình thức (ghi thành khoản thu đầu tiên), ghi chú. Cọc lớn hơn tiền phòng → lỗi đỏ ngay khi gõ.
 - **Thanh dưới:** tổng tiền, số đêm (× giá với chủ), **còn thu**; **Lưu đặt phòng**. Tổng và phòng trống tính lại ngay khi đổi ngày, phòng, giá hoặc tiền cọc.
