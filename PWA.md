@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` và `/api/v1` vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · các màn khác đang làm (Đặt phòng mới, Phòng, Báo cáo, Tìm, Thêm, Thông báo).
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · các màn khác đang làm ( Phòng, Báo cáo, Tìm, Thêm, Thông báo).
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -16,7 +16,7 @@ Chủ và nhân viên vào thẳng màn này sau khi đăng nhập Zalo (và khi
 
 Màn hình đầu tiên sau khi đăng nhập, cho **cơ sở đang chọn** (đổi cơ sở ở Thêm). Danh sách giống hệt Tổng quan trên `/admin` (cùng một nguồn `Today`).
 
-- **Thanh trên:** 🔍 Tìm đặt phòng và **+ Đặt phòng** (tạm mở trang `/admin` cho đến khi PWA có các màn đó).
+- **Thanh trên:** 🔍 Tìm đặt phòng (tạm mở trang `/admin`) và **+ Đặt phòng** (Đặt phòng mới).
 - **4 ô đếm:** Chờ đến · Chờ đi · Đang ở / số phòng đang mở · Cần dọn (bấm để mở trang homestay, nơi bấm Dọn xong).
 - **Cần xử lý** (dải vàng): Trùng lịch OTA, Khách đến mà phòng chưa dọn, Chưa khai báo lưu trú; bên phải là **Xem** / **Khai báo**.
 - **Nhận phòng · 1 chờ / 2**, **Trả phòng · 0 chờ / 1**: mỗi dòng có tên phòng, tên khách, số đêm / số khách / kênh OTA, *chưa cọc*, *trễ N ngày*, *quá hạn N ngày*, *OTA đã huỷ*, và **Còn thu X** khi khách còn nợ. Khách đã nhận / trả hôm nay vẫn ở lại danh sách với nhãn **Đã nhận** / **Đã trả**.
@@ -40,7 +40,7 @@ Quyền: chủ và nhân viên đều nhận / trả phòng; chỉ chủ hoàn t
 - **Thanh trên:** khoảng ngày và số phòng; **Hôm nay** (khi đang xem tuần khác), 🔍 Tìm, **‹ ›** tuần trước / tuần sau.
 - **Thanh đặt phòng** bắt đầu giữa ô (nhận phòng buổi chiều) và kết thúc giữa ô (trả phòng buổi sáng): **Đang ở** (đỏ đậm), **Đã cọc** / Đã thanh toán (xanh), **! Chưa cọc** (vàng), **Trả hôm nay** (viền nét đứt), **Bảo trì** (xám, từ hôm nay đến hết ngày bảo trì).
 - Bấm thanh → bảng dưới: trạng thái, nhãn **OTA đã huỷ** / **Trùng lịch**, tên khách, phòng · ngày · số đêm · kênh OTA, **Mở đặt phòng** → Chi tiết đặt phòng.
-- Bấm **ô trống** → Đặt phòng mới với phòng và ngày điền sẵn (tạm mở form `/admin` cho đến #232). Ngày đã qua, ngày bảo trì và đêm đã có khách không bấm được.
+- Bấm **ô trống** → Đặt phòng mới với phòng và ngày điền sẵn. Ngày đã qua, ngày bảo trì và đêm đã có khách không bấm được.
 - **Trùng lịch** (đặt phòng OTA trùng đặt phòng trực tiếp, hoặc đặt phòng rơi vào ngày bảo trì): dải vàng ở trên với **Xem**, thanh có viền đỏ, hai thanh trùng nằm hai hàng. Không bao giờ bị từ chối; chủ tự sửa hoặc huỷ.
 - Màn hình hẹp hơn 356px: chỉ lưới lịch cuộn ngang, trang không cuộn ngang.
 
@@ -67,3 +67,21 @@ Mở từ mọi dòng khách ở Hôm nay, thanh trên Lịch phòng và dải T
 **Sửa đặt phòng:** Khách (số điện thoại, tên, số khách), Lưu trú (ngày nhận / trả, kiểm tra trùng lịch ngay khi đổi ngày — cùng quy tắc với lúc lưu, gợi ý *Phòng khác còn trống*), Thanh toán (giá mỗi đêm, giá thứ 6–7: chỉ chủ), Ghi chú. Thanh dưới hiện tổng và số còn thu; **Lưu thay đổi**. Khách đã trả phòng → không sửa được. Đổi phòng chưa có ở đây (khách đang ở dùng Đổi phòng trên `/admin`).
 
 Quyền: chủ và nhân viên xem, sửa, thu tiền, thêm / bỏ dịch vụ, huỷ, khôi phục; giá mỗi đêm và Lịch sử chỉ chủ. Đặt phòng của cơ sở khác → 404.
+
+## Đặt phòng mới (`/dat-phong/moi`)
+
+| Nhập đặt phòng | Đóng khi đang nhập |
+|---|---|
+| ![Đặt phòng mới](images/pwa-new-booking-phone.png) | ![Bỏ đặt phòng](images/pwa-new-booking-discard-phone.png) |
+
+Mở từ **+ Đặt phòng** ở Hôm nay hoặc bấm ô trống trên Lịch phòng (phòng và ngày điền sẵn).
+
+- **Khách:** số điện thoại, tên, số khách. Gõ số điện thoại của khách đã từng ở → dải xanh **Khách cũ: tên · đã ở N lần** (và lưu ý nếu có), **Dùng thông tin** điền tên.
+- **Lưu trú:** ngày nhận / trả (đổi ngày nhận qua ngày trả thì ngày trả tự lùi 1 ngày). **Phòng · N phòng trống**: chỉ chọn được phòng trống cả các đêm đó; phòng đã có khách hoặc bảo trì bị gạch, không bấm được. Hết phòng → *Không còn phòng trống trong các ngày này. Thử đổi ngày.*
+- **Thanh toán:** giá mỗi đêm (chỉ chủ; để trống = giá phòng lúc lưu, giá T6–T7 của phòng), **Đã cọc** + hình thức (ghi thành khoản thu đầu tiên), ghi chú. Cọc lớn hơn tiền phòng → lỗi đỏ ngay khi gõ.
+- **Thanh dưới:** tổng tiền, số đêm (× giá với chủ), **còn thu**; **Lưu đặt phòng**. Tổng và phòng trống tính lại ngay khi đổi ngày, phòng, giá hoặc tiền cọc.
+- **✕ Đóng** khi đã nhập gì đó → *Bỏ đặt phòng đang nhập?* (**Bỏ và thoát** / **Tiếp tục nhập**).
+- Lưu xong → **Đã lưu đặt phòng DP-0143**: khách, phòng, ngày ở, tổng tiền, đã cọc, còn phải thu; **Xem trên lịch**, **Đặt phòng khác**, **Mở đặt phòng**.
+- Phòng trùng lịch gửi lên vẫn bị từ chối khi lưu (cùng quy tắc với `/admin`), có thông báo trùng đêm nào với ai.
+
+Quyền: chủ và nhân viên đều đặt phòng; nhân viên không thấy / không nhập giá. Phòng của cơ sở khác → 404.
