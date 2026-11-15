@@ -2081,7 +2081,7 @@ Chủ trước, rồi theo tên. **Trả về** `{ "members": [Member] }`. (Danh
 POST /api/v1/places/:id/memberships
 ```
 
-**Tham số** (trong `member`): `name` (bắt buộc), `phone_number` (bắt buộc, 10 số bắt đầu bằng 0; `+84…` được đổi), `role` (`owner` / `staff`), `permissions` (mảng, mặc định `["discount"]`). Số đã có tài khoản → `422` (*nhờ quản trị viên thêm vào homestay*). Không giới hạn số tài khoản.
+**Tham số** (trong `member`): `name` (bắt buộc), `phone_number` (bắt buộc, 10 số bắt đầu bằng 0; `+84…` được đổi), `role` (`owner` / `staff`), `permissions` (mảng, mặc định `["discount"]`). Số đã có tài khoản → `422`, lỗi ở `errors.base` (*Số điện thoại này đã được dùng. Nhờ quản trị viên thêm vào homestay.*, không nói số của ai; giống `/admin` và PWA). Không giới hạn số tài khoản.
 
 **Trả về** `201` `{ member: Member, setup_link }`: link dùng một lần (7 ngày) để gửi qua Zalo; người nhận mở link để liên kết Zalo rồi đăng nhập bằng Zalo.
 

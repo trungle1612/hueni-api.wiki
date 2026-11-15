@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` và `/api/v1` vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ (sau khi merge) · các màn khác đang làm (Thông báo).
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ (sau khi merge) · các màn khác đang làm (Thông báo).
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -143,7 +143,7 @@ Quyền: chủ và nhân viên. Đặt phòng của cơ sở khác không bao gi
 | ![Thêm](images/pwa-more-phone.png) | ![Xoá tài khoản](images/pwa-delete-account-phone.png) | ![Điều khoản](images/pwa-legal-phone.png) |
 
 - **Đổi cơ sở:** nút tên cơ sở trên thanh trên → bảng *Chọn cơ sở*.
-- **Menu:** chỉ các màn đã có trong ứng dụng — Tìm đặt phòng; Danh sách phòng và Cài đặt cơ sở (chủ); *Mở trang quản lý* cho các mục chưa có. Các phân hệ chưa làm (khai báo lưu trú, giao ca, buồng phòng, kênh bán…) chưa hiện.
+- **Menu:** chỉ các màn đã có trong ứng dụng — Tìm đặt phòng; Danh sách phòng, Cài đặt cơ sở, Nhân viên và nhật ký (chủ); *Mở trang quản lý* cho các mục chưa có. Các phân hệ chưa làm (khai báo lưu trú, giao ca, buồng phòng, kênh bán…) chưa hiện.
 - **Tài khoản:** tên, vai trò (Chủ cơ sở / Lễ tân) · số điện thoại; Điều khoản và quyền riêng tư; **Đăng xuất**; **Xoá tài khoản**.
 - **Xoá tài khoản** (giống Mini App, #192): bảng xác nhận nói rõ: tên, số điện thoại, liên kết Zalo bị xoá, rời mọi cơ sở; cơ sở vẫn giữ đặt phòng, tiền thu và nhật ký, ghi tên *Người dùng đã xoá*. Nếu bạn là **chủ duy nhất** của cơ sở nào, bảng ghi tên cơ sở đó: đặt phòng, tiền thu và hồ sơ khách của cơ sở đó cũng bị xoá, phòng và cài đặt vẫn giữ. Không hoàn tác được.
 - **Điều khoản và quyền riêng tư:** hai tab Điều khoản sử dụng / Chính sách bảo mật (cùng nội dung và phiên bản với Mini App), tóm tắt, các mục bấm để mở; dòng *Bạn đã đồng ý phiên bản … lúc …* theo ghi nhận hiện có; nút **Gọi hỗ trợ**.
@@ -162,3 +162,19 @@ Mở từ **Thêm → Thiết lập · chủ cơ sở → Cài đặt cơ sở**
 - **Dịch vụ:** danh sách tên · giá / đơn vị. **+ Thêm dịch vụ** hoặc bấm một dòng → bảng Tên dịch vụ, Giá (gõ 30000 hiện 30.000, hoặc 30k), Đơn vị (để trống nếu tính một lần); **Xoá dịch vụ** trong bảng sửa. Tên trùng (không phân biệt hoa thường) bị từ chối. Đổi giá hoặc xoá không làm đổi đặt phòng đã có dịch vụ đó.
 
 Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*; dịch vụ của cơ sở khác → 404. Khi làm phân hệ Loại phòng và giá, phần Dịch vụ chuyển sang đó.
+
+## Nhân viên và nhật ký (`/nhan-vien`, `/nhat-ky`)
+
+| Nhân viên | Sửa quyền | Gửi link | Nhật ký |
+|---|---|---|---|
+| ![Nhân viên](images/pwa-staff-phone.png) | ![Sửa quyền](images/pwa-staff-sheet-phone.png) | ![Gửi link](images/pwa-staff-link-phone.png) | ![Nhật ký](images/pwa-log-phone.png) |
+
+Mở từ **Thêm → Thiết lập · chủ cơ sở → Nhân viên và nhật ký** (dòng phụ: số tài khoản · số yêu cầu chờ duyệt). Hai tab **Nhân viên** / **Nhật ký**, cho cơ sở đang chọn. Cùng quy tắc với Thành viên / Hoạt động trên `/admin` và Mini App.
+
+- **Chờ duyệt** (trên cùng, khi có): *Xin hoàn 200.000đ · chuyển khoản*, ai gửi lúc nào, mã đặt phòng, khách, phòng, đã thu, lý do. **Duyệt hoàn tiền** = ghi khoản hoàn vào đặt phòng (tên người xin); **Từ chối** = tiền giữ lại. Cả hai ghi vào Nhật ký.
+- **Danh sách:** chủ trước, mỗi dòng tên, vai trò (Chủ cơ sở / Lễ tân) · *bạn* / *hoạt động hôm qua 23:10* / *chưa dùng app*; nhãn **Đã khoá**, **Chờ nhận lời mời** (chưa liên kết Zalo).
+- **+ Mời nhân viên:** Tên, Số điện thoại, Vai trò, Quyền thêm → **Thêm và lấy link**. Bảng *Gửi link cho …* mở ngay: link dùng một lần, hết hạn sau 7 ngày, chỉ hiện một lần; **Gửi qua Zalo** (bảng chia sẻ của điện thoại) hoặc **Sao chép link**. Số đã có tài khoản → *Số điện thoại này đã được dùng. Nhờ quản trị viên thêm vào homestay.* (không nói số của ai).
+- **Bấm một người:** Vai trò + **Quyền thêm** (Giảm giá đến 10%, Hoàn tiền không cần duyệt, Xem báo cáo; chủ có mọi quyền) → **Lưu**; **Khoá tài khoản** (đăng xuất mọi thiết bị, mất quyền vào cơ sở, dữ liệu giữ nguyên; không khoá được chủ) / **Mở khoá**; **Tạo link liên kết mới** (mất máy, đổi Zalo: huỷ liên kết cũ; chỉ cho người mà mọi cơ sở của họ đều do bạn làm chủ); **Xoá khỏi cơ sở**. Dòng của bạn: **Rời cơ sở**. Cơ sở luôn còn ít nhất một chủ (*Homestay cần ít nhất một chủ.*).
+- **Nhật ký:** mới nhất trước, lọc **Tất cả · Huỷ · Giá · Tiền**; mỗi dòng: việc · phòng, chi tiết, ai · lúc nào; **Xem cũ hơn** (50 dòng mỗi lần). Chỉ thay đổi của cơ sở này. Không sửa, không xoá được.
+
+Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*; thành viên / yêu cầu của cơ sở khác → 404. Chưa có: vai trò Quản lý / Buồng phòng, quyền Sửa giá và mùa, giới hạn tài khoản, chuyển quyền chủ, mã mời do chủ tạo (Mã mời vẫn do quản trị viên tạo).
