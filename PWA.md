@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` chỉ còn cho quản trị viên ([#247](https://github.com/trungle1612/hueni-api/issues/247), xem [[Admin]]); `/api/v1` (Zalo Mini App) vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · **Thông báo và Web Push** ([#237](https://github.com/trungle1612/hueni-api/issues/237)) ✅ · **Bỏ trang chủ nhà trong `/admin`**, thêm Giảm giá, Hoàn tiền, Xoá khoản thu, Đổi phòng, Khai báo lưu trú vào Chi tiết đặt phòng ([#247](https://github.com/trungle1612/hueni-api/issues/247)) ✅.
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · **Thông báo và Web Push** ([#237](https://github.com/trungle1612/hueni-api/issues/237)) ✅ · **Ảnh phòng** ([#187](https://github.com/trungle1612/hueni-api/issues/187)) ✅ (sau khi merge) · **Bỏ trang chủ nhà trong `/admin`**, thêm Giảm giá, Hoàn tiền, Xoá khoản thu, Đổi phòng, Khai báo lưu trú vào Chi tiết đặt phòng ([#247](https://github.com/trungle1612/hueni-api/issues/247)) ✅.
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -92,9 +92,9 @@ Quyền: chủ và nhân viên đều đặt phòng; nhân viên không thấy /
 
 ## Phòng (`/phong`)
 
-| Danh sách | Tình trạng phòng | Sửa phòng |
-|---|---|---|
-| ![Phòng](images/pwa-rooms-phone.png) | ![Tình trạng](images/pwa-room-sheet-phone.png) | ![Sửa phòng](images/pwa-room-form-phone.png) |
+| Danh sách | Tình trạng phòng | Sửa phòng | Ảnh phòng |
+|---|---|---|---|
+| ![Phòng](images/pwa-rooms-phone.png) | ![Tình trạng](images/pwa-room-sheet-phone.png) | ![Sửa phòng](images/pwa-room-form-phone.png) | ![Ảnh phòng](images/pwa-room-photos-phone.jpg) |
 
 Tab **Phòng**: các phòng của cơ sở đang chọn, chia theo tầng, với tình trạng hôm nay (nguồn `RoomDay`).
 
@@ -104,6 +104,8 @@ Tab **Phòng**: các phòng của cơ sở đang chọn, chia theo tầng, với
 - Bấm một phòng → bảng dưới: **Mở đặt phòng của …**, **Tình trạng** (Sẵn sàng đón khách / Cần dọn / Bảo trì + lý do + dự kiến xong; phòng có khách không bảo trì được), **Lưu tình trạng**, **Đặt phòng …** (phòng chưa có khách), **Sửa thông tin phòng** (chủ).
 
 **Thêm / sửa phòng** (chỉ chủ): Số phòng, Tầng, Loại phòng, Số khách tối đa, Giá mỗi đêm + Thứ 6, thứ 7, Tiện nghi, **Nhận đặt phòng mới** (tắt = tạm ngưng), Ghi chú nội bộ. Lưu xong về danh sách với thông báo (đặt phòng sắp tới giữ giá cũ, giá cuối tuần thấp hơn, khách nhiều hơn số tối đa mới). **Xoá phòng** chỉ được với phòng chưa từng có đặt phòng.
+
+**Ảnh phòng** ([#187](https://github.com/trungle1612/hueni-api/issues/187), chỉ chủ, trên Thêm và Sửa phòng): **Thêm ảnh** chọn một hoặc nhiều ảnh (thư viện hoặc máy ảnh), lưu cùng lúc bấm *Lưu thay đổi* / *Thêm phòng*; ảnh đã lưu hiện thành lưới, nút **×** xoá từng ảnh (hỏi lại, không hoàn tác). Tối đa **10 ảnh mỗi phòng**, JPEG / PNG / WebP / HEIC, mỗi ảnh tối đa 20 MB; vượt → *Ảnh phòng tối đa 10 ảnh mỗi phòng* (hoặc sai loại / quá lớn), phòng không lưu. hueni chỉ giữ bản thu nhỏ (cạnh dài 1600px, WebP), **đã xoá EXIF và vị trí GPS**. Ảnh công khai trên hueni.me (`https://hueni.me/images/places/{cơ sở}/rooms/{phòng}/….webp`, API `GET /v1/places/:slug/photos` cho các phòng đang mở có ảnh); xoá ảnh hoặc xoá phòng là xoá tệp. Thứ tự = thứ tự tải lên. Chưa sao lưu tệp ảnh.
 
 Quyền: chủ và nhân viên xem, Đã dọn, đổi tình trạng; thêm / sửa / xoá phòng chỉ chủ (nhân viên → 403). Phòng của cơ sở khác → 404.
 

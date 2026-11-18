@@ -4,7 +4,7 @@ API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ li�
 https://api.hueni.me/api/v1
 ```
 
-Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206), xoá tài khoản (#192), webhook Zalo rút lại đồng ý (#225), thông báo (#213, #216). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
+Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206), xoá tài khoản (#192), webhook Zalo rút lại đồng ý (#225), thông báo (#213, #216), ảnh phòng (#187). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
 
 **Mục lục**
 
@@ -497,6 +497,7 @@ Danh sách để chọn người làm (dọn phòng, giao ca…). Chủ và nhâ
 | `maintenance` | object | *Có điều kiện*: chỉ khi đang bảo trì. `reason` và `until` = **ngày cuối cùng** bị chặn (tính cả ngày đó) |
 | `price` | integer | *Chỉ chủ.* Giá mỗi đêm, có thể `null` |
 | `weekend_price` | integer | *Chỉ chủ.* Giá đêm thứ 6, thứ 7 khi khác, có thể `null` |
+| `photos` | array | Ảnh phòng `[{ id, url }]`, thứ tự tải lên, tối đa 10. `url` công khai trên hueni.me, không đổi (mỗi lần tải là đường dẫn mới) |
 | `note` | string | *Chỉ chủ.* Ghi chú nội bộ |
 
 ```json
@@ -504,6 +505,7 @@ Danh sách để chọn người làm (dọn phòng, giao ca…). Chủ và nhâ
   "id": 1, "place_id": 1, "name": "Sen", "max_guests": 2, "active": true, "housekeeping": "maintenance",
   "floor": 2, "room_type": "double", "kind": "Phòng đôi", "amenity_keys": ["ac", "balcony"], "amenities": ["Máy lạnh", "Ban công"],
   "maintenance": { "reason": "Hỏng máy lạnh", "until": "2026-10-25" },
+  "photos": [{ "id": 7, "url": "https://hueni.me/images/places/nha-sen/rooms/1/3f9a1c2b7d4e5f60.webp" }],
   "price": 350000, "weekend_price": 400000, "note": "Chìa khoá ở quầy"
 }
 ```
@@ -613,6 +615,41 @@ curl -X PATCH https://api.hueni.me/api/v1/rooms/1/maintenance \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "room": { "maintenance_reason": "Hỏng máy lạnh", "maintenance_until": "2026-10-25" } }'
 ```
+
+### Thêm ảnh phòng
+
+```
+POST /api/v1/rooms/:id/photos
+```
+
+**Chỉ chủ.** Một ảnh mỗi request, gửi `multipart/form-data` (không phải JSON). Server chỉ giữ bản WebP cạnh dài 1600px, **đã xoá EXIF / GPS**, xoay theo hướng chụp.
+
+**Tham số**
+
+| Tên | Kiểu | | Mô tả |
+|---|---|---|---|
+| `photo` | file | bắt buộc | JPEG, PNG, WebP hoặc HEIC (nhận dạng theo nội dung tệp), tối đa 20 MB |
+
+**Trả về** `201` với Room (có `photos` mới). Thiếu `photo` → `400`. Ảnh thứ 11, sai loại, quá lớn → `422` với `errors.photos`:
+
+```json
+{ "error": "invalid", "message": "Ảnh phòng tối đa 10 ảnh mỗi phòng", "errors": { "photos": ["Ảnh phòng tối đa 10 ảnh mỗi phòng"] } }
+```
+
+Các câu khác: *Ảnh phòng chỉ nhận JPEG, PNG, WebP hoặc HEIC*, *Ảnh phòng quá lớn, mỗi ảnh tối đa 20 MB*.
+
+```bash
+curl -X POST https://api.hueni.me/api/v1/rooms/1/photos \
+  -H "Authorization: Bearer $TOKEN" -F "photo=@phong-sen.jpg"
+```
+
+### Xoá ảnh phòng
+
+```
+DELETE /api/v1/rooms/:id/photos/:photo_id
+```
+
+**Chỉ chủ.** Xoá cả tệp: đường dẫn cũ trả `404`. **Trả về** Room.
 
 ---
 
