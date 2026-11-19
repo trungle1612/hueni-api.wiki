@@ -628,7 +628,7 @@ POST /api/v1/rooms/:id/photos
 
 | Tên | Kiểu | | Mô tả |
 |---|---|---|---|
-| `photo` | file | bắt buộc | JPEG, PNG, WebP hoặc HEIC (nhận dạng theo nội dung tệp), tối đa 20 MB |
+| `photo` | file | bắt buộc | JPEG, PNG, WebP hoặc HEIC (nhận dạng theo nội dung tệp), tối đa 5 MB |
 
 **Trả về** `201` với Room (có `photos` mới). Thiếu `photo` → `400`. Ảnh thứ 11, sai loại, quá lớn → `422` với `errors.photos`:
 
@@ -636,7 +636,7 @@ POST /api/v1/rooms/:id/photos
 { "error": "invalid", "message": "Ảnh phòng tối đa 10 ảnh mỗi phòng", "errors": { "photos": ["Ảnh phòng tối đa 10 ảnh mỗi phòng"] } }
 ```
 
-Các câu khác: *Ảnh phòng chỉ nhận JPEG, PNG, WebP hoặc HEIC*, *Ảnh phòng quá lớn, mỗi ảnh tối đa 20 MB*.
+Các câu khác: *Ảnh phòng chỉ nhận JPEG, PNG, WebP hoặc HEIC*, *Ảnh phòng quá lớn, mỗi ảnh tối đa 5 MB*.
 
 ```bash
 curl -X POST https://api.hueni.me/api/v1/rooms/1/photos \
