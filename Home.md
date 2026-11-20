@@ -30,17 +30,26 @@ Mã nguồn: [`app/controllers/v1/vacancy_controller.rb`](https://github.com/tru
 
 ## API công khai: trang đặt phòng riêng (#172)
 
-Trang đặt phòng của từng homestay nằm trên hueni.me; hueni-api chỉ có API. Không cần đăng nhập, CORS như trên (POST JSON có preflight `OPTIONS`). Chủ bật / tắt và chỉnh trong Mini App ([[Mini-App-API]] → Sửa trang đặt phòng).
+Trang đặt phòng của từng homestay nằm trên hueni.me; hueni-api chỉ có API. Không cần đăng nhập, CORS như trên (POST JSON có preflight `OPTIONS`). Chủ bật / tắt và chỉnh trong Mini App ([[Mini-App-API]] → Sửa trang đặt phòng); trang *Hiển thị trên hue-ni* trong PWA đang làm (#283).
+
+**Hai cách nhận** (#282, `places.site_mode`):
+- `approve` = *Tôi duyệt từng yêu cầu* (mặc định cho cơ sở mới): khách gửi **yêu cầu**, chủ hoặc nhân viên bấm Nhận / Từ chối trong `reply_minutes` phút (15 / 30 / 120), quá hạn thì yêu cầu hết hạn. Nhận mới tạo đặt phòng (có cọc thì giữ chờ cọc như dưới). Yêu cầu mới → Thông báo *Yêu cầu đặt phòng từ hue-ni* + Web Push cho chủ và nhân viên (khẩn, hết hạn cùng thời hạn trả lời).
+- `auto` = *Tự nhận khi còn phòng*: đặt ngay như trước (cơ sở đã mở trước #282 giữ cách này).
+
+Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu chờ trừ một phòng của loại đó trong `left` và trong việc nhận yêu cầu / đặt mới, nhưng lịch PMS, `/v1/vacancy` và đồng bộ OTA vẫn thấy phòng trống. Lúc Nhận, phòng được kiểm tra lại (OTA hay khách vãng lai có thể đã lấy): trùng → không nhận, báo lý do.
+
+**Bật trang cần đủ** (`Place#site_missing`): ảnh cho mỗi loại phòng đang hiện, vị trí trên bản đồ (lat/lng từ hueni), giờ nhận / trả phòng và quy định, tài khoản chuyển khoản. Thiếu → không bật được, lỗi ở `site_open`.
 
 **`GET /v1/places/:slug/booking_site?from=2026-11-20&to=2026-11-22`**: tối đa 60 request / phút.
 
 ```json
 { "name": "Demo Sông Hương", "open": true, "deposit_percent": 30, "hold_minutes": 30, "cutoff_hour": 20,
+  "mode": "approve", "reply_minutes": 30, "check_in": "14:00", "check_out": "12:00", "rules": "Không hút thuốc trong phòng.",
   "room_types": [{ "key": "double", "label": "Phòng đôi", "max_guests": 2, "left": 2, "total": 900000 }] }
 ```
 
 - Đang tạm ngưng: chỉ `{ "name", "open": false }`. Slug sai: `404`.
-- `left` / `total` (tiền phòng rẻ nhất cho cả kỳ, giá mùa đã tính) chỉ có khi `from` / `to` hợp lệ (1–30 đêm), ngược lại `null`.
+- `left` / `total` (tiền phòng rẻ nhất cho cả kỳ, giá mùa đã tính) chỉ có khi `from` / `to` hợp lệ (1–30 đêm), ngược lại `null`. `left` đã trừ yêu cầu đang chờ.
 
 **`POST /v1/places/:slug/bookings`**: tối đa 5 request / 10 phút mỗi IP.
 
@@ -50,7 +59,8 @@ Trang đặt phòng của từng homestay nằm trên hueni.me; hueni-api chỉ 
 ```
 
 - `website` là bẫy spam: để trống (ẩn trên form); có giá trị → `422`.
-- Lấy phòng trống đầu tiên của loại đó (theo tên). Có cọc → giữ `hold_minutes` phút.
+- `auto`: lấy phòng trống đầu tiên của loại đó (theo tên). Có cọc → giữ `hold_minutes` phút.
+- `approve`: tạo yêu cầu (`status: "pending"`, `reply_by`, `code` dạng `YC-0012`), chưa có đặt phòng.
 - Từ chối (`422`, `{ error: "invalid", message, errors }`): trang tạm ngưng, loại phòng ẩn, ngày đã qua, hôm nay sau `cutoff_hour`, quá 30 đêm, thiếu tên / số điện thoại, quá số khách, hết phòng. Lỗi **không bao giờ** nhắc đến đặt phòng của khách khác.
 - `201` trả về trạng thái (dưới đây) kèm `token`: link trạng thái cho khách, hạn 90 ngày. Không trả lại tên, số điện thoại.
 
@@ -63,8 +73,10 @@ Trang đặt phòng của từng homestay nằm trên hueni.me; hueni-api chỉ 
   "bank": { "name": "Vietcombank", "account": "0123456789", "holder": "NGUYEN THI HOA", "content": "DP0142" } }
 ```
 
+- Yêu cầu (`approve`) chưa nhận: `{ code: "YC-0012", status, reply_by, homestay, start_date, end_date, room_type, guests, reason, suggested }`, `status` = `pending`, `declined` (`reason`: *Hết phòng loại này* / *Không nhận khách những ngày này* / *Không phù hợp quy định của cơ sở*, `suggested`: `{ start_date, end_date }` hoặc `null`) hoặc `expired`. Đã nhận: trạng thái đặt phòng như dưới, thêm `request` = mã yêu cầu, `deposit` theo % chọn lúc nhận.
+- `phone` = số của homestay, chỉ khi đã đặt / đã nhận và chủ bật *Báo khách số điện thoại* (`site_show_phone`), ngược lại `null`.
 - `status`: `held` (chờ cọc, có `bank` để hiện VietQR với số tiền `deposit` và nội dung `content`), `confirmed`, `cancelled` (hết hạn giữ hoặc chủ huỷ).
 - `deposit` = `deposit_percent` % tổng tiền, làm tròn lên 1.000 ₫. Chủ / nhân viên xác nhận bằng tay khi thấy tiền về (ghi thanh toán Chuyển khoản), chưa nối webhook ngân hàng.
 - Chưa có tin nhắn cho khách (chờ #171): khách xem trạng thái qua link này.
 
-Mã nguồn: [`app/controllers/v1/booking_site_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/v1/booking_site_controller.rb), `Place#book_online`, `Booking.expire_holds`.
+Mã nguồn: [`app/controllers/v1/booking_site_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/v1/booking_site_controller.rb), `Place#book_online`, `Booking.expire_holds`, `BookingRequest` (`#accept`, `#decline`, `.expire` mỗi phút).
