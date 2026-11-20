@@ -51,7 +51,7 @@ Công nghệ: **Tailwind CSS 4 + daisyUI 5**, theme **autumn** (đỏ ấm). Kh�
 - Số điện thoại gõ kiểu nào cũng được: `0912345678`, `0912 345 678`, `0912.345.678`, `+84 912 345 678` đều là cùng một số. hueni lưu dạng **10 chữ số bắt đầu bằng 0** (chỉ nhận số Việt Nam).
 - **Chống dò:** tối đa **10 lần thử trong 3 phút** cho mỗi địa chỉ IP, ở đăng nhập mật khẩu, đăng nhập Zalo và trang **đặt mật khẩu** từ link; vượt quá → "Thử lại sau ít phút."
 - Mở một trang quản trị khi chưa đăng nhập → chuyển tới trang đăng nhập; đăng nhập xong sẽ **quay lại đúng trang vừa mở**.
-- Mở **api.hueni.me** (trang `/`, #241) → hiện ngay trang đăng nhập, không qua trang trắng; đã đăng nhập → chủ / nhân viên vào **Hôm nay** (`/hom-nay`), quản trị viên vào **Tổng quan** (`/admin`). Trang này giữ thẻ xác minh tên miền của Zalo (`zalo-platform-site-verification`), đừng bỏ.
+- Mở **pms.hueni.me** (tên cũ **api.hueni.me** vẫn dùng được, #272; trang `/`, #241) → hiện ngay trang đăng nhập, không qua trang trắng; đã đăng nhập → chủ / nhân viên vào **Hôm nay** (`/hom-nay`), quản trị viên vào **Tổng quan** (`/admin`). Trang này giữ thẻ xác minh tên miền của Zalo (`zalo-platform-site-verification`), đừng bỏ.
 - Mật khẩu (quản trị viên) tối thiểu **8 ký tự**, lưu dạng mã hoá (bcrypt) — không ai đọc được mật khẩu gốc.
 
 **Đổi Zalo, mất điện thoại, quên mật khẩu:** nhờ quản trị viên (mục 6e) hoặc chủ homestay (ứng dụng PMS, Nhân viên) bấm **Tạo link liên kết Zalo** (quản trị viên: **Tạo link đặt lại mật khẩu**) và gửi link mới.

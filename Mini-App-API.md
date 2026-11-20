@@ -1,8 +1,10 @@
 API JSON cho **Zalo Mini App** hueni (mã nguồn `hueni-zalo`). Cùng dữ liệu và cùng quy tắc với trang quản trị: Mini App chỉ là một giao diện khác, mọi kiểm tra (trùng lịch, quyền chủ / nhân viên, tiền) nằm ở server.
 
 ```
-https://api.hueni.me/api/v1
+https://pms.hueni.me/api/v1
 ```
+
+Tên cũ `https://api.hueni.me` vẫn chạy y hệt (cùng đường dẫn, không chuyển hướng, #272) cho các bản Mini App đã phát hành; bản mới dùng `pms.hueni.me`.
 
 Chạy local: `http://localhost:3000/api/v1`. Nhóm C của #119: đăng nhập (#152), đọc (#153), ghi (#154), báo cáo + tìm (#155), Kênh OTA (#157), Hoạt động (#158), cài đặt homestay (#162), giá theo mùa và chính sách (#163), trang đặt phòng riêng (#172), đồng ý Điều khoản + Chính sách bảo mật (#206), xoá tài khoản (#192), webhook Zalo rút lại đồng ý (#225), thông báo (#213, #216), ảnh phòng (#187). Nhóm D: đoàn (#164), khách (#165), buồng phòng (#166), giao ca (#167), nhân viên và quyền (#168).
 
@@ -126,7 +128,7 @@ Không cần header `Authorization`.
 **Trả về** token, hạn dùng, người dùng và các homestay.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/session \
+curl -X POST https://pms.hueni.me/api/v1/session \
   -H "Content-Type: application/json" \
   -d '{ "access_token": "zmp-access-token", "phone_token": "zmp-phone-token", "terms_version": "2026-11-04" }'
 ```
@@ -164,7 +166,7 @@ DELETE /api/v1/session
 Xoá token đang dùng. **Trả về** `204`, không có nội dung.
 
 ```bash
-curl -X DELETE https://api.hueni.me/api/v1/session -H "Authorization: Bearer $TOKEN"
+curl -X DELETE https://pms.hueni.me/api/v1/session -H "Authorization: Bearer $TOKEN"
 ```
 
 ---
@@ -200,7 +202,7 @@ GET /api/v1/me
 **Trả về** `user` ([User](#đối-tượng-user)) và danh sách `places` (sắp theo tên).
 
 ```bash
-curl https://api.hueni.me/api/v1/me -H "Authorization: Bearer $TOKEN"
+curl https://pms.hueni.me/api/v1/me -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -230,7 +232,7 @@ Ghi nhận người đang đăng nhập đồng ý Điều khoản + Chính sác
 **Trả về** `204`. Thiếu `version` → `422 terms_required`; dài quá → `422 invalid`.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/me/terms \
+curl -X POST https://pms.hueni.me/api/v1/me/terms \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "version": "2026-11-04" }'
 ```
@@ -252,7 +254,7 @@ Sau đó token cũ → `401 unauthorized`; đăng nhập lại bằng Zalo đó 
 **Trả về** `204`.
 
 ```bash
-curl -X DELETE https://api.hueni.me/api/v1/me \
+curl -X DELETE https://pms.hueni.me/api/v1/me \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -278,7 +280,7 @@ Sự kiện `user.revoke.consent` (người dùng rút lại đồng ý cho Mini
 **Trả về** `200` (kể cả người dùng không có hoặc đã xoá: Zalo có thể gửi lại). Chữ ký sai hoặc thiếu → `401`. Quá 60 lần / phút → `429`.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/zalo/webhook \
+curl -X POST https://pms.hueni.me/api/v1/zalo/webhook \
   -H "Content-Type: application/json" \
   -H "x-zevent-signature: $SIGNATURE" \
   -d '{"event":"user.revoke.consent","appId":"1234567890","userId":"5550001112223334","timestamp":1670553442564}'
@@ -332,7 +334,7 @@ POST /api/v1/registration
 **Trả về** `201` với `{ "registration": Registration }`. Đang có yêu cầu chờ duyệt → `409 pending`. Bị từ chối thì gửi lại được.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/registration \
+curl -X POST https://pms.hueni.me/api/v1/registration \
   -H "X-Registration-Token: $REGISTRATION_TOKEN" -H "Content-Type: application/json" \
   -d '{ "registration": { "name": "Chị Hoa", "phone_number": "0912345678", "place_name": "Demo Sông Hương", "terms_version": "2026-11-04" } }'
 ```
@@ -416,7 +418,7 @@ PATCH /api/v1/places/:id/rules
 **Trả về** Place detail.
 
 ```bash
-curl -X PATCH https://api.hueni.me/api/v1/places/1/rules \
+curl -X PATCH https://pms.hueni.me/api/v1/places/1/rules \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "place": { "long_stay": true, "cancel_policy": "mid" } }'
 ```
@@ -442,7 +444,7 @@ PATCH /api/v1/places/:id/booking_site
 **Trả về** Place detail. Lỗi gắn với `site_open`, `site_deposit_percent`… (tên cột).
 
 ```bash
-curl -X PATCH https://api.hueni.me/api/v1/places/1/booking_site \
+curl -X PATCH https://pms.hueni.me/api/v1/places/1/booking_site \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "booking_site": { "open": true, "deposit_percent": 30, "hidden_room_types": ["dorm"], "hold_minutes": 30, "cutoff_hour": 20 } }'
 ```
@@ -525,7 +527,7 @@ Mọi phòng của homestay, theo tầng (chưa ghi tầng cuối cùng), trong 
 **Trả về** `{ "rooms": [Room] }`.
 
 ```bash
-curl https://api.hueni.me/api/v1/places/1/rooms -H "Authorization: Bearer $TOKEN"
+curl https://pms.hueni.me/api/v1/places/1/rooms -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Thêm phòng
@@ -553,7 +555,7 @@ POST /api/v1/places/:id/rooms
 **Trả về** `201` với Room.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/places/1/rooms \
+curl -X POST https://pms.hueni.me/api/v1/places/1/rooms \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "room": { "name": "Sen", "max_guests": 2, "price": "350k", "floor": 2, "room_type": "double", "amenities": ["ac", "balcony"] } }'
 ```
@@ -611,7 +613,7 @@ Chặn phòng từ hôm nay đến hết `maintenance_until`: không nhận đ�
 **Trả về** Room.
 
 ```bash
-curl -X PATCH https://api.hueni.me/api/v1/rooms/1/maintenance \
+curl -X PATCH https://pms.hueni.me/api/v1/rooms/1/maintenance \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "room": { "maintenance_reason": "Hỏng máy lạnh", "maintenance_until": "2026-10-25" } }'
 ```
@@ -639,7 +641,7 @@ POST /api/v1/rooms/:id/photos
 Các câu khác: *Ảnh phòng chỉ nhận JPEG, PNG, WebP hoặc HEIC*, *Ảnh phòng quá lớn, mỗi ảnh tối đa 5 MB*.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/rooms/1/photos \
+curl -X POST https://pms.hueni.me/api/v1/rooms/1/photos \
   -H "Authorization: Bearer $TOKEN" -F "photo=@phong-sen.jpg"
 ```
 
@@ -758,7 +760,7 @@ Dòng "còn trống / trùng lịch" trực tiếp của form đặt phòng. Ch�
 | `free_room_ids` | array | Phòng khác còn trống những đêm đó; chỉ có phần tử khi phòng đã chọn không được |
 
 ```bash
-curl "https://api.hueni.me/api/v1/places/1/availability?room_id=1&start_date=2026-10-21&end_date=2026-10-23" \
+curl "https://pms.hueni.me/api/v1/places/1/availability?room_id=1&start_date=2026-10-21&end_date=2026-10-23" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -797,7 +799,7 @@ POST /api/v1/places/:id/bookings
 **Trả về** `201` với Booking detail.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/places/1/bookings \
+curl -X POST https://pms.hueni.me/api/v1/places/1/bookings \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "booking": { "room_id": 1, "start_date": "2026-10-21", "end_date": "2026-10-23",
         "guest_name": "Anh Tuấn", "guests": 2, "deposit": "200k", "deposit_method": "bank" } }'
@@ -826,7 +828,7 @@ Không huỷ được khi khách đã nhận phòng. Khôi phục xoá lý do hu
 **Trả về** Booking detail.
 
 ```bash
-curl -X PATCH https://api.hueni.me/api/v1/bookings/12 \
+curl -X PATCH https://pms.hueni.me/api/v1/bookings/12 \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "booking": { "status": "cancelled", "cancel_reason": "Khách huỷ" }, "refund_method": "bank" }'
 ```
@@ -866,7 +868,7 @@ Cả đặt phòng OTA. Chủ và nhân viên. Bị từ chối khi phòng còn 
 **Trả về** Booking detail.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/bookings/12/check_in \
+curl -X POST https://pms.hueni.me/api/v1/bookings/12/check_in \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "guests": 2, "collect": true }'
 ```
@@ -956,7 +958,7 @@ Thu: chủ và nhân viên. Hoàn: chủ và nhân viên có quyền `refund` ([
 **Trả về** `201` với Booking detail.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/bookings/12/payments \
+curl -X POST https://pms.hueni.me/api/v1/bookings/12/payments \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "payment": { "amount": "300k", "payment_method": "bank" } }'
 ```
@@ -1058,7 +1060,7 @@ Chỉ đặt phòng trực tiếp chưa huỷ. Chủ và nhân viên.
 **Trả về** `201` với Booking detail.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/bookings/12/charges \
+curl -X POST https://pms.hueni.me/api/v1/bookings/12/charges \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "service_id": 4, "quantity": 2 }'
 ```
@@ -1127,7 +1129,7 @@ POST /api/v1/places/:id/seasons
 **Trả về** `201` với Season.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/places/1/seasons \
+curl -X POST https://pms.hueni.me/api/v1/places/1/seasons \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "season": { "name": "Tết Nguyên đán", "from": "2027-02-04", "to": "2027-02-12", "pct": 50 } }'
 ```
@@ -1211,7 +1213,7 @@ Chủ và nhân viên.
 **Trả về** Today.
 
 ```bash
-curl "https://api.hueni.me/api/v1/places/1/today?day=mai" -H "Authorization: Bearer $TOKEN"
+curl "https://pms.hueni.me/api/v1/places/1/today?day=mai" -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -1284,7 +1286,7 @@ Phòng đang hoạt động × các ngày `[from, to)`, như trang Lịch trên 
 | `maintenance_conflicts` | array | Id các đặt phòng rơi vào ngày bảo trì |
 
 ```bash
-curl "https://api.hueni.me/api/v1/places/1/calendar?from=2026-10-20&to=2026-11-03" -H "Authorization: Bearer $TOKEN"
+curl "https://pms.hueni.me/api/v1/places/1/calendar?from=2026-10-20&to=2026-11-03" -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -1324,7 +1326,7 @@ Tìm đặt phòng trong homestay này (cả trực tiếp và OTA, cả đã hu
 | `past` | array | [Booking] còn lại (đã trả phòng, đã huỷ…), mới nhất trước, tối đa 30 |
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/places/1/search \
+curl -X POST https://pms.hueni.me/api/v1/places/1/search \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "q": "hoa" }'
 ```
@@ -1391,7 +1393,7 @@ GET /api/v1/places/:id/report
 **Trả về** Report.
 
 ```bash
-curl "https://api.hueni.me/api/v1/places/1/report?month=2026-10" -H "Authorization: Bearer $TOKEN"
+curl "https://pms.hueni.me/api/v1/places/1/report?month=2026-10" -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -1421,7 +1423,7 @@ GET /api/v1/places/:id/report.csv
 Cùng tham số. **Trả về** file CSV (UTF-8 có BOM để Excel đọc được tiếng Việt), mỗi dòng một đặt phòng có đêm trong kỳ: Mã, Phòng, Khách, Nhận phòng, Trả phòng, Nguồn, Đêm trong kỳ, Doanh thu trong kỳ, Còn phải thu. Tên file `bao-cao-<slug>-<first>-<last>.csv`.
 
 ```bash
-curl -o bao-cao.csv "https://api.hueni.me/api/v1/places/1/report.csv?period=7d" -H "Authorization: Bearer $TOKEN"
+curl -o bao-cao.csv "https://pms.hueni.me/api/v1/places/1/report.csv?period=7d" -H "Authorization: Bearer $TOKEN"
 ```
 
 ---
@@ -1464,7 +1466,7 @@ Mọi phòng của homestay với các kênh của nó; phòng có kênh lỗi x
 **Trả về** `{ "rooms": [RoomFeeds] }`.
 
 ```bash
-curl https://api.hueni.me/api/v1/places/1/calendar_feeds -H "Authorization: Bearer $TOKEN"
+curl https://pms.hueni.me/api/v1/places/1/calendar_feeds -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -1502,7 +1504,7 @@ Tải lịch của kênh ngay (chờ kết quả, tối đa khoảng 15 giây). 
 ```
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/calendar_feeds/3/sync -H "Authorization: Bearer $TOKEN"
+curl -X POST https://pms.hueni.me/api/v1/calendar_feeds/3/sync -H "Authorization: Bearer $TOKEN"
 ```
 
 ---
@@ -1540,7 +1542,7 @@ GET /api/v1/places/:id/activity
 | `next_before` | integer | Gửi làm `before` để xem cũ hơn; `null` khi đã hết (đúng 50 dòng cuối thì trang sau rỗng) |
 
 ```bash
-curl "https://api.hueni.me/api/v1/places/1/activity" -H "Authorization: Bearer $TOKEN"
+curl "https://pms.hueni.me/api/v1/places/1/activity" -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -1603,7 +1605,7 @@ GET /api/v1/places/:id/notifications
 Đã bỏ các loại người dùng tắt. **Trả về** `{ notifications: [Notification], unread, action }`: `unread` = số chưa đọc, `action` = số chưa đọc **và** cần làm (`urgent`).
 
 ```bash
-curl "https://api.hueni.me/api/v1/places/1/notifications" -H "Authorization: Bearer $TOKEN"
+curl "https://pms.hueni.me/api/v1/places/1/notifications" -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -1642,7 +1644,7 @@ POST /api/v1/places/:id/notifications/unread
 **Trả về** `204`.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/places/1/notifications/read \
+curl -X POST https://pms.hueni.me/api/v1/places/1/notifications/read \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "keys": ["n56", "n57"] }'
 ```
@@ -1664,7 +1666,7 @@ Loại thông báo người đang đăng nhập muốn tắt, cho mọi homestay
 **Trả về** `204`.
 
 ```bash
-curl -X PATCH https://api.hueni.me/api/v1/me/notifications \
+curl -X PATCH https://pms.hueni.me/api/v1/me/notifications \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "off": ["room", "news"] }'
 ```
@@ -1726,7 +1728,7 @@ POST /api/v1/places/:id/groups
 ```
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/places/1/groups \
+curl -X POST https://pms.hueni.me/api/v1/places/1/groups \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "group": { "name": "Đoàn Sao Mai", "contact": "Anh Minh", "phone": "0901234567", "discount_pct": 10 },
         "room_ids": [1, 2], "start_date": "2026-11-10", "end_date": "2026-11-12" }'
@@ -1806,7 +1808,7 @@ Một hoá đơn: số tiền được chia thành **một Payment cho mỗi ph�
 **Trả về** Group.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/groups/3/payments \
+curl -X POST https://pms.hueni.me/api/v1/groups/3/payments \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "payment": { "amount": "600k", "payment_method": "bank" } }'
 ```
@@ -1855,7 +1857,7 @@ POST /api/v1/places/:id/guests
 **Trả về** `{ "guests": [Guest] }`.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/places/1/guests \
+curl -X POST https://pms.hueni.me/api/v1/places/1/guests \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{ "q": "hoa" }'
 ```
 
@@ -2067,7 +2069,7 @@ Lệch thì chủ thấy ở **Hôm nay** (`cash_differences`, chỉ chủ, các
 **Trả về** `201` `{ close: ShiftClose, shift: Shift }` (ca mới, bắt đầu từ `keep`).
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/places/1/shift/close \
+curl -X POST https://pms.hueni.me/api/v1/places/1/shift/close \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "shift_close": { "counted": "2.6tr", "keep": "1tr", "handed_to_id": 7, "note": "Thối nhầm cho khách" } }'
 ```
@@ -2123,7 +2125,7 @@ POST /api/v1/places/:id/memberships
 **Trả về** `201` `{ member: Member, setup_link }`: link dùng một lần (7 ngày) để gửi qua Zalo; người nhận mở link để liên kết Zalo rồi đăng nhập bằng Zalo.
 
 ```bash
-curl -X POST https://api.hueni.me/api/v1/places/1/memberships \
+curl -X POST https://pms.hueni.me/api/v1/places/1/memberships \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "member": { "name": "Anh Tú", "phone_number": "0911222333", "role": "staff", "permissions": ["discount", "report"] } }'
 ```
