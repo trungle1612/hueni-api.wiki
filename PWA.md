@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` chỉ còn cho quản trị viên ([#247](https://github.com/trungle1612/hueni-api/issues/247), xem [[Admin]]); `/api/v1` (Zalo Mini App) vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · **Thông báo và Web Push** ([#237](https://github.com/trungle1612/hueni-api/issues/237)) ✅ · **Ảnh phòng** ([#187](https://github.com/trungle1612/hueni-api/issues/187)) ✅ · **Giới thiệu** ([#271](https://github.com/trungle1612/hueni-api/issues/271)) ✅ · **Bỏ trang chủ nhà trong `/admin`**, thêm Giảm giá, Hoàn tiền, Xoá khoản thu, Đổi phòng, Khai báo lưu trú vào Chi tiết đặt phòng ([#247](https://github.com/trungle1612/hueni-api/issues/247)) ✅.
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · **Thông báo và Web Push** ([#237](https://github.com/trungle1612/hueni-api/issues/237)) ✅ · **Ảnh phòng** ([#187](https://github.com/trungle1612/hueni-api/issues/187)) ✅ · **Giới thiệu** ([#271](https://github.com/trungle1612/hueni-api/issues/271)) ✅ · **Hiển thị trên hue-ni** ([#283](https://github.com/trungle1612/hueni-api/issues/283)) ✅ · **Bỏ trang chủ nhà trong `/admin`**, thêm Giảm giá, Hoàn tiền, Xoá khoản thu, Đổi phòng, Khai báo lưu trú vào Chi tiết đặt phòng ([#247](https://github.com/trungle1612/hueni-api/issues/247)) ✅.
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -162,7 +162,7 @@ Trang công khai cho chủ homestay chưa dùng hueni ([#271](https://github.com
 | ![Thêm](images/pwa-more-phone.png) | ![Xoá tài khoản](images/pwa-delete-account-phone.png) | ![Điều khoản](images/pwa-legal-phone.png) |
 
 - **Đổi cơ sở:** nút tên cơ sở trên thanh trên → bảng *Chọn cơ sở*.
-- **Menu:** chỉ các màn đã có trong ứng dụng — Tìm đặt phòng; Danh sách phòng, Cài đặt cơ sở, Nhân viên và nhật ký (chủ); *Mở trang quản lý* cho các mục chưa có. Các phân hệ chưa làm (khai báo lưu trú, giao ca, buồng phòng, kênh bán…) chưa hiện.
+- **Menu:** chỉ các màn đã có trong ứng dụng — Tìm đặt phòng; Danh sách phòng, Cài đặt cơ sở, Hiển thị trên hue-ni, Nhân viên và nhật ký (chủ); *Mở trang quản lý* cho các mục chưa có. Các phân hệ chưa làm (khai báo lưu trú, giao ca, buồng phòng, kênh bán…) chưa hiện.
 - **Tài khoản:** tên, vai trò (Chủ cơ sở / Lễ tân) · số điện thoại; Điều khoản và quyền riêng tư; **Đăng xuất**; **Xoá tài khoản**.
 - **Xoá tài khoản** (giống Mini App, #192): bảng xác nhận nói rõ: tên, số điện thoại, liên kết Zalo bị xoá, rời mọi cơ sở; cơ sở vẫn giữ đặt phòng, tiền thu và nhật ký, ghi tên *Người dùng đã xoá*. Nếu bạn là **chủ duy nhất** của cơ sở nào, bảng ghi tên cơ sở đó: đặt phòng, tiền thu và hồ sơ khách của cơ sở đó cũng bị xoá, phòng và cài đặt vẫn giữ. Không hoàn tác được.
 - **Điều khoản và quyền riêng tư:** hai tab Điều khoản sử dụng / Chính sách bảo mật (cùng nội dung và phiên bản với Mini App), tóm tắt, các mục bấm để mở; dòng *Bạn đã đồng ý phiên bản … lúc …* theo ghi nhận hiện có; nút **Gọi hỗ trợ**. Trang này công khai (#271): chưa đăng nhập vẫn xem được, không có dòng đồng ý.
@@ -181,6 +181,22 @@ Mở từ **Thêm → Thiết lập · chủ cơ sở → Cài đặt cơ sở**
 - **Dịch vụ:** danh sách tên · giá / đơn vị. **+ Thêm dịch vụ** hoặc bấm một dòng → bảng Tên dịch vụ, Giá (gõ 30000 hiện 30.000, hoặc 30k), Đơn vị (để trống nếu tính một lần); **Xoá dịch vụ** trong bảng sửa. Tên trùng (không phân biệt hoa thường) bị từ chối. Đổi giá hoặc xoá không làm đổi đặt phòng đã có dịch vụ đó.
 
 Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*; dịch vụ của cơ sở khác → 404. Khi làm phân hệ Loại phòng và giá, phần Dịch vụ chuyển sang đó.
+
+## Hiển thị trên hue-ni (`/hien-thi-hue-ni`)
+
+![Hiển thị trên hue-ni](images/pwa-listing-phone.png)
+
+Mở từ **Thêm → Thiết lập · chủ cơ sở → Hiển thị trên hue-ni**, cho cơ sở đang chọn. Nơi duy nhất trong PWA bật / tắt nhận yêu cầu đặt phòng từ hueni.me.
+
+- **Công tắc** *Đang hiện và nhận yêu cầu* / *Đang tạm dừng nhận yêu cầu*. Còn thiếu mục nào trong Thông tin cần có thì công tắc bị khoá: *Hoàn thành các mục còn thiếu bên dưới để bật hiển thị.* Tạm dừng: hue-ni ghi *Liên hệ để hỏi phòng*.
+- **Thông tin cần có** (*N / 4 đã xong*, mục thiếu đánh dấu **!** kèm điều còn thiếu): Ảnh homestay (mỗi loại phòng hiển thị có ít nhất 1 ảnh phòng → mở Phòng), Vị trí trên bản đồ (lấy từ hue-ni, thiếu thì gọi hỗ trợ hue-ni), Giờ nhận, trả phòng và quy định (bảng sửa ngay trên trang), Tài khoản nhận cọc (→ Cài đặt cơ sở).
+- **Loại phòng mở trên hue-ni:** công tắc từng loại, giá đêm nay rẻ nhất, *Còn N phòng trống tối nay*. Tắt hết khi đang hiện → bị từ chối. **Sửa giá** → Phòng.
+- **Cách nhận yêu cầu:** *Tôi duyệt từng yêu cầu* / *Tự nhận khi còn phòng*, Thời hạn trả lời (15 phút / 30 phút / 2 giờ), Nhận yêu cầu đến (18:00 / 20:00 / 22:00 ngày đến), Cọc trước, Giữ phòng chờ cọc, *Báo khách số điện thoại và Zalo* (chỉ sau khi nhận).
+- **Khách thấy trên hue-ni:** thẻ mô phỏng theo cài đặt đã lưu (Còn phòng / Hết phòng / Liên hệ để hỏi phòng, Giá từ, nút *Gửi yêu cầu đặt phòng* hoặc *Đặt phòng*).
+- **Yêu cầu đặt phòng:** số chờ trả lời, số yêu cầu và đã nhận trong tháng.
+- **Lưu thay đổi** → *Đã cập nhật. hue-ni hiển thị thay đổi trong vài phút.*
+
+Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*.
 
 ## Nhân viên và nhật ký (`/nhan-vien`, `/nhat-ky`)
 
