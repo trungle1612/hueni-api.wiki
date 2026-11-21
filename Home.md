@@ -30,10 +30,10 @@ Mã nguồn: [`app/controllers/v1/vacancy_controller.rb`](https://github.com/tru
 
 ## API công khai: trang đặt phòng riêng (#172)
 
-Trang đặt phòng của từng homestay nằm trên hueni.me; hueni-api chỉ có API. Không cần đăng nhập, CORS như trên (POST JSON có preflight `OPTIONS`). Chủ bật / tắt và chỉnh trong Mini App ([[Mini-App-API]] → Sửa trang đặt phòng); trang *Hiển thị trên hue-ni* trong PWA đang làm (#283).
+Trang đặt phòng của từng homestay nằm trên hueni.me; hueni-api chỉ có API. Không cần đăng nhập, CORS như trên (POST JSON có preflight `OPTIONS`). Chủ bật / tắt và chỉnh trong PWA, trang *Hiển thị trên hue-ni* (#283, xem [[PWA]]) — Mini App ([[Mini-App-API]] → Sửa trang đặt phòng) vẫn chỉnh được cùng dữ liệu.
 
 **Hai cách nhận** (#282, `places.site_mode`):
-- `approve` = *Tôi duyệt từng yêu cầu* (mặc định cho cơ sở mới): khách gửi **yêu cầu**, chủ hoặc nhân viên bấm Nhận / Từ chối trong `reply_minutes` phút (15 / 30 / 120), quá hạn thì yêu cầu hết hạn. Nhận mới tạo đặt phòng (có cọc thì giữ chờ cọc như dưới). Yêu cầu mới → Thông báo *Yêu cầu đặt phòng từ hue-ni* + Web Push cho chủ và nhân viên (khẩn, hết hạn cùng thời hạn trả lời).
+- `approve` = *Tôi duyệt từng yêu cầu* (mặc định cho cơ sở mới): khách gửi **yêu cầu**, chủ hoặc nhân viên bấm Nhận / Từ chối trên trang *Yêu cầu đặt phòng* của PWA (#284, xem [[PWA]]) trong `reply_minutes` phút (15 / 30 / 120), quá hạn thì yêu cầu hết hạn. Nhận mới tạo đặt phòng (có cọc thì giữ chờ cọc như dưới). Yêu cầu mới → Thông báo *Yêu cầu đặt phòng từ hue-ni* + Web Push cho chủ và nhân viên (khẩn, hết hạn cùng thời hạn trả lời).
 - `auto` = *Tự nhận khi còn phòng*: đặt ngay như trước (cơ sở đã mở trước #282 giữ cách này).
 
 Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu chờ trừ một phòng của loại đó trong `left` và trong việc nhận yêu cầu / đặt mới, nhưng lịch PMS, `/v1/vacancy` và đồng bộ OTA vẫn thấy phòng trống. Lúc Nhận, phòng được kiểm tra lại (OTA hay khách vãng lai có thể đã lấy): trùng → không nhận, báo lý do.
