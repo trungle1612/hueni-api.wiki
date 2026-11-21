@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý homestay cho **chủ** và **nhân viên**, chạy trên điện thoại như một app (thêm vào màn hình chính), không cần Zalo Mini App. Thiết kế theo bộ màn hình *Simple PMS* (EPIC [#227](https://github.com/trungle1612/hueni-api/issues/227), ADR-002). `/admin` chỉ còn cho quản trị viên ([#247](https://github.com/trungle1612/hueni-api/issues/247), xem [[Admin]]); `/api/v1` (Zalo Mini App) vẫn chạy như cũ.
 
-> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · **Thông báo và Web Push** ([#237](https://github.com/trungle1612/hueni-api/issues/237)) ✅ · **Ảnh phòng** ([#187](https://github.com/trungle1612/hueni-api/issues/187)) ✅ · **Giới thiệu** ([#271](https://github.com/trungle1612/hueni-api/issues/271)) ✅ · **Hiển thị trên hue-ni** ([#283](https://github.com/trungle1612/hueni-api/issues/283)) ✅ · **Bỏ trang chủ nhà trong `/admin`**, thêm Giảm giá, Hoàn tiền, Xoá khoản thu, Đổi phòng, Khai báo lưu trú vào Chi tiết đặt phòng ([#247](https://github.com/trungle1612/hueni-api/issues/247)) ✅.
+> Trạng thái: khung app, Đăng nhập ([#228](https://github.com/trungle1612/hueni-api/issues/228)) ✅ · **Hôm nay** ([#229](https://github.com/trungle1612/hueni-api/issues/229)) ✅ · **Lịch phòng** ([#230](https://github.com/trungle1612/hueni-api/issues/230)) ✅ · **Chi tiết / Sửa đặt phòng** ([#231](https://github.com/trungle1612/hueni-api/issues/231)) ✅ · **Đặt phòng mới** ([#232](https://github.com/trungle1612/hueni-api/issues/232)) ✅ · **Phòng** ([#233](https://github.com/trungle1612/hueni-api/issues/233)) ✅ · **Báo cáo** ([#234](https://github.com/trungle1612/hueni-api/issues/234)) ✅ · **Tìm đặt phòng** ([#235](https://github.com/trungle1612/hueni-api/issues/235)) ✅ · **Thêm, Tài khoản, Điều khoản** ([#236](https://github.com/trungle1612/hueni-api/issues/236)) ✅ · **Cài đặt cơ sở** ([#244](https://github.com/trungle1612/hueni-api/issues/244)) ✅ · **Nhân viên và nhật ký** ([#245](https://github.com/trungle1612/hueni-api/issues/245)) ✅ · **Kênh bán phòng** ([#246](https://github.com/trungle1612/hueni-api/issues/246)) ✅ · **Thông báo và Web Push** ([#237](https://github.com/trungle1612/hueni-api/issues/237)) ✅ · **Ảnh phòng** ([#187](https://github.com/trungle1612/hueni-api/issues/187)) ✅ · **Giới thiệu** ([#271](https://github.com/trungle1612/hueni-api/issues/271)) ✅ · **Hiển thị trên hue-ni** ([#283](https://github.com/trungle1612/hueni-api/issues/283)) ✅ · **Yêu cầu đặt phòng** ([#284](https://github.com/trungle1612/hueni-api/issues/284)) ✅ (sau khi merge) · **Bỏ trang chủ nhà trong `/admin`**, thêm Giảm giá, Hoàn tiền, Xoá khoản thu, Đổi phòng, Khai báo lưu trú vào Chi tiết đặt phòng ([#247](https://github.com/trungle1612/hueni-api/issues/247)) ✅.
 
 Mã nguồn: [`app/controllers/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/controllers/pms), [`app/views/pms/`](https://github.com/trungle1612/hueni-api/tree/main/app/views/pms), [`app/models/today.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/today.rb), [`app/models/room_calendar.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/models/room_calendar.rb).
 
@@ -193,10 +193,27 @@ Mở từ **Thêm → Thiết lập · chủ cơ sở → Hiển thị trên hue
 - **Loại phòng mở trên hue-ni:** công tắc từng loại, giá đêm nay rẻ nhất, *Còn N phòng trống tối nay*. Tắt hết khi đang hiện → bị từ chối. **Sửa giá** → Phòng.
 - **Cách nhận yêu cầu:** *Tôi duyệt từng yêu cầu* / *Tự nhận khi còn phòng*, Thời hạn trả lời (15 phút / 30 phút / 2 giờ), Nhận yêu cầu đến (18:00 / 20:00 / 22:00 ngày đến), Cọc trước, Giữ phòng chờ cọc, *Báo khách số điện thoại và Zalo* (chỉ sau khi nhận).
 - **Khách thấy trên hue-ni:** thẻ mô phỏng theo cài đặt đã lưu (Còn phòng / Hết phòng / Liên hệ để hỏi phòng, Giá từ, nút *Gửi yêu cầu đặt phòng* hoặc *Đặt phòng*).
-- **Yêu cầu đặt phòng:** số chờ trả lời, số yêu cầu và đã nhận trong tháng.
+- **Yêu cầu đặt phòng:** số chờ trả lời, số yêu cầu và đã nhận trong tháng → mở trang Yêu cầu đặt phòng.
 - **Lưu thay đổi** → *Đã cập nhật. hue-ni hiển thị thay đổi trong vài phút.*
 
 Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*.
+
+## Yêu cầu đặt phòng (`/yeu-cau-dat-phong`)
+
+| Chờ trả lời | Nhận | Từ chối |
+|---|---|---|
+| ![Yêu cầu đặt phòng](images/pwa-requests-phone.png) | ![Nhận](images/pwa-requests-accept-phone.png) | ![Từ chối](images/pwa-requests-decline-phone.png) |
+
+Khi cơ sở chọn *Tôi duyệt từng yêu cầu*, khách gửi yêu cầu từ hueni.me và cơ sở trả lời ở đây. Mở từ thông báo / push *Yêu cầu đặt phòng từ hue-ni* (vào thẳng Chờ trả lời), **Thêm → Vận hành hằng ngày → Yêu cầu đặt phòng** (*N chờ trả lời*; hiện khi đang hiện trên hue-ni hoặc đã có yêu cầu), hoặc dòng Yêu cầu đặt phòng trên Hiển thị trên hue-ni. Nút ⚙ (chủ) mở Hiển thị trên hue-ni.
+
+- **Tab** *Chờ trả lời · N* (hạn gần nhất trước) / *Đã nhận · N* / *Từ chối, hết hạn · N*; giữ 30 ngày.
+- **Thẻ:** tên khách, nhãn hue-ni, giờ gửi, mã YC-…, ngày · số đêm, loại phòng · số khách, Tạm tính (giá rẻ nhất của loại phòng), lời nhắn của khách, **Còn N phút** (vàng khi còn ≤ 10 phút, tự đếm; hết giờ → chuyển sang Hết hạn, khách được báo trên hue-ni).
+- **Còn phòng:** *Phòng đôi: còn N phòng trống những ngày này* → **Từ chối** / **Nhận**. **Hết phòng:** *Phòng đôi: hết phòng từ ngày 30/11 (đã có khách đặt qua Airbnb)* → **Xem lịch** / **Từ chối, gợi ý ngày khác**.
+- **Nhận:** chọn phòng (phòng đã có khách bị khoá), **Cọc** Không cọc / 30% / 50% / 100% (mặc định theo cài đặt; cần tài khoản chuyển khoản để chọn cọc), xem trước tin khách thấy trên hue-ni → **Nhận và báo khách** = tạo đặt phòng online (có cọc thì giữ phòng chờ cọc), chuyển sang Đã nhận với **Xem đặt phòng**. Phòng vừa bị đặt mất (OTA, khách vãng lai) → báo lỗi, yêu cầu vẫn chờ.
+- **Từ chối:** bắt buộc chọn lý do — Hết phòng loại này (kèm ngày trống gần nhất trong 14 ngày sau, cùng số đêm, khách thấy gợi ý) / Không nhận khách những ngày này / Không phù hợp quy định của cơ sở.
+- **Đã nhận:** phòng · chờ cọc X đến HH:MM / đã xác nhận / không cọc / đặt phòng đã huỷ. **Từ chối:** lý do · ngày đã gợi ý. **Hết hạn:** *Hết hạn sau 30 phút không trả lời*.
+
+Quyền: chủ và lễ tân. Yêu cầu của cơ sở khác → 404. Chưa có: Hoàn tác sau Nhận / Từ chối, gửi tin cho khách qua Zalo (#171).
 
 ## Nhân viên và nhật ký (`/nhan-vien`, `/nhat-ky`)
 
