@@ -208,10 +208,10 @@ Khi cơ sở chọn *Tôi duyệt từng yêu cầu*, khách gửi yêu cầu t�
 
 - **Tab** *Chờ trả lời · N* (hạn gần nhất trước) / *Đã nhận · N* / *Từ chối, hết hạn · N*; giữ 30 ngày.
 - **Thẻ:** tên khách, nhãn hue-ni, giờ gửi, mã YC-…, ngày · số đêm, loại phòng · số khách, Tạm tính (giá rẻ nhất của loại phòng), lời nhắn của khách, **Còn N phút** (vàng khi còn ≤ 10 phút, tự đếm; hết giờ → chuyển sang Hết hạn, khách được báo trên hue-ni).
-- **Còn phòng:** *Phòng đôi: còn N phòng trống những ngày này* → **Từ chối** / **Nhận**. **Hết phòng:** *Phòng đôi: hết phòng từ ngày 30/11 (đã có khách đặt qua Airbnb)* → **Xem lịch** / **Từ chối, gợi ý ngày khác**.
-- **Nhận:** chọn phòng (phòng đã có khách bị khoá), **Cọc** Không cọc / 30% / 50% / 100% (mặc định theo cài đặt; cần tài khoản chuyển khoản để chọn cọc), xem trước tin khách thấy trên hue-ni → **Nhận và báo khách** = tạo đặt phòng online (có cọc thì giữ phòng chờ cọc), chuyển sang Đã nhận với **Xem đặt phòng**. Phòng vừa bị đặt mất (OTA, khách vãng lai) → báo lỗi, yêu cầu vẫn chờ.
-- **Từ chối:** bắt buộc chọn lý do — Hết phòng loại này (kèm ngày trống gần nhất trong 14 ngày sau, cùng số đêm, khách thấy gợi ý) / Không nhận khách những ngày này / Không phù hợp quy định của cơ sở.
-- **Đã nhận:** phòng · chờ cọc X đến HH:MM / đã xác nhận / không cọc / đặt phòng đã huỷ. **Từ chối:** lý do · ngày đã gợi ý. **Hết hạn:** *Hết hạn sau 30 phút không trả lời*.
+- **Còn phòng:** *Phòng đôi: còn N phòng trống những ngày này* → **Từ chối** / **Nhận**. **Hết phòng:** *Phòng đôi: hết phòng từ ngày 30/11 (đã có khách đặt qua Airbnb)* hoặc *không phòng nào trống suốt những ngày này* (đêm nào cũng còn phòng nhưng không phòng nào trống cả kỳ) → **Xem lịch** / **Từ chối, gợi ý ngày khác**.
+- **Nhận:** chọn phòng (phòng đã có khách bị khoá), **Cọc** Không cọc / 30% / 50% / 100% (bắt buộc chọn; mặc định theo cài đặt; chưa có tài khoản chuyển khoản thì chỉ Không cọc), xem trước tin khách thấy trên hue-ni → **Nhận và báo khách** = tạo đặt phòng online (có cọc thì giữ phòng chờ cọc), chuyển sang Đã nhận với **Xem đặt phòng**. Phòng vừa bị đặt mất (OTA, khách vãng lai) → báo lỗi, yêu cầu vẫn chờ.
+- **Từ chối:** bắt buộc chọn lý do — Hết phòng loại này (khi loại phòng đã kín: kèm ngày gần nhất trong 14 ngày sau, cùng số đêm, mà hue-ni còn nhận — trừ phòng đang giữ cho yêu cầu khác và sau giờ chốt; khách thấy gợi ý) / Không nhận khách những ngày này / Không phù hợp quy định của cơ sở.
+- **Đã nhận:** phòng · chờ cọc X đến HH:MM (kèm ngày nếu sang hôm sau) / hết hạn giữ chỗ / đã xác nhận / không cọc / đặt phòng đã huỷ. **Từ chối:** lý do · ngày đã gợi ý. **Hết hạn:** *Hết hạn sau 30 phút không trả lời*.
 
 Quyền: chủ và lễ tân. Yêu cầu của cơ sở khác → 404. Chưa có: Hoàn tác sau Nhận / Từ chối, gửi tin cho khách qua Zalo (#171).
 
