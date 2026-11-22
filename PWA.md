@@ -200,9 +200,9 @@ Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*.
 
 ## Yêu cầu đặt phòng (`/yeu-cau-dat-phong`)
 
-| Chờ trả lời | Nhận | Từ chối |
-|---|---|---|
-| ![Yêu cầu đặt phòng](images/pwa-requests-phone.png) | ![Nhận](images/pwa-requests-accept-phone.png) | ![Từ chối](images/pwa-requests-decline-phone.png) |
+| Chờ trả lời | Nhận | Hoàn tác | Từ chối |
+|---|---|---|---|
+| ![Yêu cầu đặt phòng](images/pwa-requests-phone.png) | ![Nhận](images/pwa-requests-accept-phone.png) | ![Hoàn tác](images/pwa-requests-undo-phone.png) | ![Từ chối](images/pwa-requests-decline-phone.png) |
 
 Khi cơ sở chọn *Tôi duyệt từng yêu cầu*, khách gửi yêu cầu từ hueni.me và cơ sở trả lời ở đây, rồi **tự gọi hoặc nhắn Zalo cho khách** (hueni không gửi tin cho khách; dòng dưới tiêu đề: *Khách đang chờ bạn gọi hoặc nhắn Zalo*). Mở từ thông báo / push *Yêu cầu đặt phòng từ hue-ni* (vào thẳng Chờ trả lời), **Thêm → Vận hành hằng ngày → Yêu cầu đặt phòng** (*N chờ trả lời*; hiện khi đang hiện trên hue-ni hoặc đã có yêu cầu), hoặc dòng Yêu cầu đặt phòng trên Hiển thị trên hue-ni. Nút ⚙ (chủ) mở Hiển thị trên hue-ni.
 
