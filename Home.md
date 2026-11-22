@@ -36,7 +36,7 @@ Trang đặt phòng của từng homestay nằm trên hueni.me; hueni-api chỉ 
 - `approve` = *Tôi duyệt từng yêu cầu* (mặc định cho cơ sở mới): khách gửi **yêu cầu**, chủ hoặc nhân viên bấm Nhận / Từ chối trên trang *Yêu cầu đặt phòng* của PWA (#284, xem [[PWA]]) trong `reply_minutes` phút (15 / 30 / 120), quá hạn thì yêu cầu hết hạn. Nhận mới tạo đặt phòng (có cọc thì giữ chờ cọc như dưới). Yêu cầu mới → Thông báo *Yêu cầu đặt phòng từ hue-ni* + Web Push cho chủ và nhân viên (khẩn, hết hạn cùng thời hạn trả lời).
 - `auto` = *Tự nhận khi còn phòng*: đặt ngay như trước (cơ sở đã mở trước #282 giữ cách này).
 
-Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu chờ giữ phòng khách đã chọn (#290), hoặc một phòng bất kỳ của loại đó, trong `left` / `rooms[].free` và trong việc nhận yêu cầu / đặt mới, nhưng lịch PMS, `/v1/vacancy` và đồng bộ OTA vẫn thấy phòng trống. Lúc Nhận, phòng được kiểm tra lại (OTA hay khách vãng lai có thể đã lấy): trùng → không nhận, báo lý do.
+Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu chờ giữ phòng khách đã chọn (#290) — nếu phòng đó đã bị OTA lấy hoặc đổi loại thì giữ một phòng khác cùng loại — hoặc một phòng bất kỳ của loại đó đủ chỗ cho số khách, trong `left` / `rooms[].free` và trong việc nhận yêu cầu / đặt mới, nhưng lịch PMS, `/v1/vacancy` và đồng bộ OTA vẫn thấy phòng trống. Lúc Nhận, phòng được kiểm tra lại (OTA hay khách vãng lai có thể đã lấy): trùng → không nhận, báo lý do.
 
 **Bật trang cần đủ** (`Place#site_missing`): ảnh cho mỗi loại phòng đang hiện, vị trí trên bản đồ (lat/lng từ hueni), giờ nhận / trả phòng và quy định, tài khoản chuyển khoản. Thiếu → không bật được, lỗi ở `site_open`.
 
