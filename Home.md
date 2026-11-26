@@ -38,7 +38,7 @@ Trang đặt phòng của từng homestay nằm trên hueni.me; hueni-api chỉ 
 
 Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu chờ giữ phòng khách đã chọn (#290) — nếu phòng đó đã bị OTA lấy hoặc đổi loại thì giữ một phòng khác cùng loại — hoặc một phòng bất kỳ của loại đó đủ chỗ cho số khách, trong `left` / `rooms[].free` và trong việc nhận yêu cầu / đặt mới, nhưng lịch PMS, `/v1/vacancy` và đồng bộ OTA vẫn thấy phòng trống. Lúc Nhận, phòng được kiểm tra lại (OTA hay khách vãng lai có thể đã lấy): trùng → không nhận, báo lý do.
 
-**Bật trang cần đủ** (`Place#site_missing`): ảnh cho mỗi loại phòng đang hiện, vị trí trên bản đồ (lat/lng từ hueni), giờ nhận / trả phòng và quy định, tài khoản chuyển khoản. Thiếu → không bật được, lỗi ở `site_open`.
+**Bật trang cần đủ** (`Place#site_missing`): ảnh cho mỗi loại phòng đang hiện, vị trí trên bản đồ (lat/lng từ hueni), giờ nhận / trả phòng (quy định không bắt buộc), tài khoản chuyển khoản chỉ khi Cọc > 0. Thiếu → không bật được, lỗi ở `site_open`.
 
 **`GET /v1/places/:slug/booking_site?from=2026-11-20&to=2026-11-22`**: tối đa 60 request / phút.
 

@@ -435,7 +435,7 @@ PATCH /api/v1/places/:id/booking_site
 
 | Tên | Kiểu | | Mô tả |
 |---|---|---|---|
-| `open` | boolean | | Đang nhận đặt phòng online. Bật cần ít nhất một loại phòng hiện và đủ mục *Thông tin cần có* (#282: ảnh mỗi loại phòng, vị trí bản đồ, giờ nhận / trả và quy định, tài khoản chuyển khoản) |
+| `open` | boolean | | Đang nhận đặt phòng online. Bật cần ít nhất một loại phòng hiện và đủ mục *Thông tin cần có* (#282: ảnh mỗi loại phòng, vị trí bản đồ, giờ nhận / trả phòng, tài khoản chuyển khoản chỉ khi Cọc > 0; quy định không bắt buộc; #304) |
 | `deposit_percent` | integer | | `0` (trả khi nhận phòng, không giữ), `30`, `50`, `100` |
 | `hidden_room_types` | array | | Loại phòng không nhận đặt online (`double`, `family`…). Phòng chưa có loại không bao giờ hiện |
 | `hold_minutes` | integer | | Giữ phòng chờ cọc: `15`, `30`, `120` |
