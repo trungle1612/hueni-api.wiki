@@ -51,6 +51,7 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 
 - Đang tạm ngưng: chỉ `{ "name", "open": false }`. Slug sai: `404`.
 - `left` / `total` (tiền phòng rẻ nhất cho cả kỳ, giá mùa đã tính) chỉ có khi `from` / `to` hợp lệ (1–30 đêm), ngược lại `null`. `left` đã trừ yêu cầu đang chờ.
+- `transfer` (#306): `{ "available": true, "airport": "Sân bay Phú Bài", "price": 200000 }` chỉ khi cơ sở là đối tác đưa đón (`places.transfer_partner`); ngược lại `null`. `price` mỗi chặng, khách trả tiền mặt cho tài xế.
 - `rooms` (#290): từng phòng đang mở của các loại đang hiện, để khách đặt đúng phòng đã xem; `free` (còn nhận trên hue-ni, đã trừ yêu cầu đang chờ) / `total` chỉ có khi có ngày, ngược lại `null`.
 
 **`POST /v1/places/:slug/bookings`**: tối đa 5 request / 10 phút mỗi IP.
@@ -61,6 +62,7 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 ```
 
 - `room_id` (#290, tuỳ chọn) thay cho `room_type`: đặt đúng phòng đó (`id` từ `rooms` ở trên hoặc từ `GET /v1/places/:slug/photos`); loại phòng lấy theo phòng. Phòng của cơ sở khác, đang tắt, loại phòng ẩn → *Phòng này không nhận đặt online*; quá sức chứa → `errors.guests` *nhiều hơn sức chứa của phòng này*; đã có khách hoặc đang giữ cho yêu cầu khác → *Phòng này đã có khách trong những ngày đã chọn*.
+- `transfer` (#306, tuỳ chọn): `{ "arrival": { "time": "14:30", "flight": "VJ123" }, "departure": true }` — đón sân bay ngày nhận phòng (cần `time` dạng `HH:MM`, `flight` ≤ 20 ký tự, tuỳ chọn) và/hoặc tiễn sân bay ngày trả phòng. Cơ sở không phải đối tác → `422` *Cơ sở này chưa có dịch vụ đưa đón sân bay*; `transfer` không phải object → `422`. Lỗi là câu tiếng Việt đầy đủ trong `message`. Không gửi `transfer` thì như cũ.
 - `website` là bẫy spam: để trống (ẩn trên form); có giá trị → `422`.
 - `auto`: lấy phòng đã chọn, hoặc phòng trống đầu tiên của loại đó (theo tên). Có cọc → giữ `hold_minutes` phút.
 - `approve`: tạo yêu cầu (`status: "pending"`, `reply_by`, `code` dạng `YC-0012`), chưa có đặt phòng. Khách chọn phòng → cơ sở thấy *Khách chọn phòng 203*, Nhận chọn sẵn phòng đó (vẫn xếp được phòng khác cùng loại).
@@ -81,6 +83,7 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 - `phone` = số của homestay, chỉ khi đã đặt / đã nhận và chủ bật *Báo khách số điện thoại* (`site_show_phone`), ngược lại `null`.
 - `status`: `held` (chờ cọc, có `bank` để hiện VietQR với số tiền `deposit` và nội dung `content`), `confirmed`, `cancelled` (hết hạn giữ hoặc chủ huỷ).
 - `deposit` = `deposit_percent` % tổng tiền, làm tròn lên 1.000 ₫. Chủ / nhân viên xác nhận bằng tay khi thấy tiền về (ghi thanh toán Chuyển khoản), chưa nối webhook ngân hàng.
+- `transfers[]` (#306, cả yêu cầu lẫn đặt phòng): `{ kind: "arrival" | "departure", date, time, flight, price, status }`, `status` = `pending` / `done` / `cancelled`; không có thông tin tài xế. Từ chối / hết hạn yêu cầu và huỷ đặt phòng → `cancelled` (Khôi phục → `pending`). Đổi ngày trả phòng → chặng tiễn đổi theo; đổi ngày nhận phòng (kể cả nhận phòng sớm) → chặng đón bị huỷ, cơ sở đặt lại bằng tay. Số điện thoại tài xế (`places.driver_phone`) chỉ chủ / admin thấy, chưa có màn hình sửa (#307).
 - Chưa có tin nhắn cho khách (chờ #171): khách xem trạng thái qua link này.
 
 Mã nguồn: [`app/controllers/v1/booking_site_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/v1/booking_site_controller.rb), `Place#book_online`, `Booking.expire_holds`, `BookingRequest` (`#accept`, `#decline`, `.expire` mỗi phút).
