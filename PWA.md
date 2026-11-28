@@ -171,13 +171,14 @@ Quyền: chủ và nhân viên.
 
 ## Cài đặt cơ sở (`/cai-dat`)
 
-| Cài đặt cơ sở | Sửa dịch vụ |
-|---|---|
-| ![Cài đặt cơ sở](images/pwa-settings-phone.png) | ![Sửa dịch vụ](images/pwa-service-sheet-phone.png) |
+| Cài đặt cơ sở | Sửa dịch vụ | Đưa đón sân bay |
+|---|---|---|
+| ![Cài đặt cơ sở](images/pwa-settings-phone.png) | ![Sửa dịch vụ](images/pwa-service-sheet-phone.png) | ![Đưa đón sân bay](images/pwa-settings-transfer-phone.png) |
 
 Mở từ **Thêm → Thiết lập · chủ cơ sở → Cài đặt cơ sở**, cho cơ sở đang chọn.
 
 - **Tài khoản chuyển khoản:** Ngân hàng, Số tài khoản (tối đa 30 ký tự), Chủ tài khoản → **Lưu tài khoản**. Hiện cho lễ tân ở **Thu tiền** khi khách chuyển khoản (nội dung = mã đặt phòng, ví dụ DP0142).
+- **Đưa đón sân bay** (#307): **Nhận đặt xe đón, đưa sân bay Phú Bài** (bật thì khách chọn được khi gửi yêu cầu trên hue-ni), **Giá mỗi chuyến** (mặc định 200.000đ, gõ 250k được; chuyến đã đặt giữ giá cũ), **Số tài xế đối tác** (10 số, hiện cho lễ tân với Gọi / Nhắn Zalo ở yêu cầu và đặt phòng có đưa đón) → **Lưu đưa đón**. Khách trả tiền mặt cho tài xế, không tính vào tiền phòng.
 - **Dịch vụ:** danh sách tên · giá / đơn vị. **+ Thêm dịch vụ** hoặc bấm một dòng → bảng Tên dịch vụ, Giá (gõ 30000 hiện 30.000, hoặc 30k), Đơn vị (để trống nếu tính một lần); **Xoá dịch vụ** trong bảng sửa. Tên trùng (không phân biệt hoa thường) bị từ chối. Đổi giá hoặc xoá không làm đổi đặt phòng đã có dịch vụ đó.
 
 Quyền: chỉ chủ. Nhân viên mở → *Bạn chưa có quyền*; dịch vụ của cơ sở khác → 404. Khi làm phân hệ Loại phòng và giá, phần Dịch vụ chuyển sang đó.
@@ -212,7 +213,7 @@ Khi cơ sở chọn *Tôi duyệt từng yêu cầu*, khách gửi yêu cầu t�
 - **Nhận:** chọn phòng (phòng đã có khách hoặc đang *Giữ cho yêu cầu khác* trên hue-ni bị khoá; chọn sẵn phòng khách chọn, phòng đó không còn trống thì báo đỏ *báo khách khi xếp phòng khác*), **Cọc** Không cọc / 30% / 50% / 100% (bắt buộc chọn; mặc định theo cài đặt; chưa có tài khoản chuyển khoản thì chỉ Không cọc), **Tin nhắn soạn sẵn · dán vào Zalo khi nhắn khách** với nút **Sao chép** (link zalo.me không điền sẵn tin được), nhắc *Sau khi nhận, hãy gọi hoặc nhắn Zalo cho khách ngay: khách được báo là homestay sẽ liên hệ trong N phút* (N = thời hạn trả lời) → **Nhận yêu cầu** = tạo đặt phòng online (có cọc thì giữ phòng chờ cọc), chuyển sang Đã nhận với **Xem đặt phòng**. Phòng vừa bị đặt mất (OTA, khách vãng lai) → báo lỗi, yêu cầu vẫn chờ.
 - **Từ chối:** bắt buộc chọn lý do — Hết phòng loại này (khi loại phòng đã kín: kèm ngày gần nhất trong 14 ngày sau, cùng số đêm, mà hue-ni còn nhận — trừ phòng đang giữ cho yêu cầu khác và sau giờ chốt; khách thấy gợi ý) / Không nhận khách những ngày này / Không phù hợp quy định của cơ sở. Trang yêu cầu của khách hiện lý do đã chọn; nên gọi hoặc nhắn khách một câu để họ kịp tìm nơi khác.
 - **Hoàn tác** (trong thông báo *Đã nhận, đã tạo đặt phòng. Gọi hoặc nhắn … ngay* / *Đã từ chối và báo khách*, 10 phút, trước hạn trả lời): yêu cầu về lại Chờ trả lời, khách lại thấy *đang chờ*. Sau Nhận: đặt phòng vừa tạo bị xoá hẳn (không ghi Nhật ký, không tính huỷ trong Báo cáo, không thông báo Đặt phòng bị huỷ); không hoàn tác được khi đã yêu cầu cọc (khách đã thấy số tài khoản) hoặc đặt phòng đã có gì trong Lịch sử (sửa, thu tiền kể cả đã xoá, dịch vụ, nhận phòng, huỷ).
-- **Đưa đón sân bay** (#307, cơ sở đối tác): khi khách đặt xe trên hue-ni, thẻ và trang Chi tiết đặt phòng có khối *Đưa đón sân bay*: **Đón ở sân bay Phú Bài** (ngày · giờ máy bay đến · chuyến bay) và/hoặc **Đưa ra sân bay Phú Bài** (ngày trả phòng), giá *200.000đ khách trả tiền mặt* (trả thẳng cho tài xế, không tính vào tiền phòng), trạng thái *Chờ đón / Chờ đưa / Đã đón / Đã đưa / Đã huỷ*, và **Tài xế đối tác** với **Gọi** / **Nhắn Zalo** khi còn chuyến chờ. Cơ sở tự báo tài xế (tài xế không có tài khoản). Sau Nhận, chủ hoặc lễ tân bấm **Đã đón · đã thu tiền mặt** / **Đã đưa · đã thu tiền mặt** trên Chi tiết đặt phòng. Từ chối / hết hạn / huỷ đặt phòng → *Đã huỷ*; đổi ngày đến huỷ chuyến đón (đặt lại bằng tay), đổi ngày đi thì chuyến đưa theo ngày mới. Cơ sở đối tác và số tài xế do quản trị viên cài.
+- **Đưa đón sân bay** (#307, cơ sở đối tác): khi khách đặt xe trên hue-ni, thẻ và trang Chi tiết đặt phòng có khối *Đưa đón sân bay*: **Đón ở sân bay Phú Bài** (ngày · giờ máy bay đến · chuyến bay) và/hoặc **Đưa ra sân bay Phú Bài** (ngày trả phòng), giá *200.000đ khách trả tiền mặt* (trả thẳng cho tài xế, không tính vào tiền phòng), trạng thái *Chờ đón / Chờ đưa / Đã đón / Đã đưa / Đã huỷ*, và **Tài xế đối tác** với **Gọi** / **Nhắn Zalo** khi còn chuyến chờ. Cơ sở tự báo tài xế (tài xế không có tài khoản). Sau Nhận, chủ hoặc lễ tân bấm **Đã đón · đã thu tiền mặt** / **Đã đưa · đã thu tiền mặt** trên Chi tiết đặt phòng. Từ chối / hết hạn / huỷ đặt phòng → *Đã huỷ*; đổi ngày đến huỷ chuyến đón (đặt lại bằng tay), đổi ngày đi thì chuyến đưa theo ngày mới. Bật đưa đón, giá và số tài xế: chủ cơ sở ở Cài đặt cơ sở.
 
   | Thẻ yêu cầu | Chi tiết đặt phòng |
   |---|---|
