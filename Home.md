@@ -1,6 +1,6 @@
 **hueni-api** là backend Rails cho [hueni.me](https://hueni.me) — trang du lịch Huế. Gồm 3 phần:
 
-1. **API công khai** `GET /v1/vacancy` — số phòng trống hôm nay của từng homestay, cho tab **Phòng trống** trên hueni.me; và API cho trang đặt phòng riêng (#172).
+1. **API công khai** `GET /v1/vacancy` — số phòng trống theo ngày ở và số khách của từng homestay, cho tab **Phòng trống** trên hueni.me; và API cho trang đặt phòng riêng (#172).
 2. **Trang quản trị** `/admin` — chủ homestay và nhân viên quản lý phòng, lịch, đặt phòng, nhận / trả phòng; quản trị viên quản lý tài khoản.
 3. **Đồng bộ iCal** — lấy lịch đặt phòng từ Airbnb / Booking.com mỗi giờ.
 4. **Ứng dụng PMS (PWA)** — app trên điện thoại cho chủ và nhân viên, đang làm (#227), xem [[PWA]].
@@ -15,14 +15,29 @@
 
 ## API công khai: `GET /v1/vacancy`
 
-Không cần đăng nhập. Trả về JSON, khoá là `slug` của homestay (= `Place.id` trên hueni.me):
+Không cần đăng nhập. Tham số (tuỳ chọn, #311): `from`, `to` (YYYY-MM-DD, `to` là ngày trả phòng, tối đa 30 đêm), `guests` (số khách). Không có / sai / ngày đã qua → tối nay → mai, 1 khách. Khoá trong `places` là `slug` của homestay (= `Place.id` trên hueni.me):
 
-```json
-{ "tomo-homestay": { "left": 1, "max_guests": 3 } }
+```text
+GET /v1/vacancy?from=2026-11-29&to=2026-12-01&guests=2
 ```
 
-- `left`: số phòng đang mở còn trống **hôm nay** (giờ Huế); `max_guests`: số khách tối đa lớn nhất trong các phòng còn trống.
-- Cache 5 phút trên server, xoá ngay khi phòng / đặt phòng / kênh OTA thay đổi; trình duyệt cache 1 phút. Tối đa 60 request / phút mỗi IP.
+```json
+{
+  "date": "2026-11-29", "from": "2026-11-29", "to": "2026-12-01", "guests": 2,
+  "updated_at": "2026-11-29T11:00:00.000+07:00",
+  "places": {
+    "tomo-homestay": { "left": 1, "max_guests": 3, "online": false },
+    "hiuhill-homestay": { "left": 2, "max_guests": 4, "online": true, "price_from": 451000, "reply_minutes": 15, "transfer": true }
+  },
+  "next": { "date": "2026-12-02", "count": 3 }
+}
+```
+
+- `left`: số phòng đang mở, không bảo trì, còn trống **mọi đêm** từ `from` đến trước `to` (giờ Huế) và đủ chỗ cho `guests`; `max_guests`: số khách tối đa lớn nhất trong các phòng đó. `date` = `from`.
+- `online`: trang đặt phòng đang mở và còn nhận ở này (đặt tối nay sau giờ chốt của homestay → `false`). Khi `online`, `left` chỉ đếm phòng hiện trên hue-ni, đúng như trang đặt phòng (yêu cầu đang chờ cũng giữ phòng), kèm `price_from` (tổng tiền phòng rẻ nhất ÷ số đêm, làm tròn 1.000 ₫; không có khi phòng chưa có giá), `reply_minutes` và `transfer: true` nếu có xe đón sân bay.
+- `updated_at`: lần đồng bộ OTA cũ nhất trong các homestay trả về (không có kênh → không có).
+- `next`: chỉ khi mọi homestay đều `left = 0`: ngày nhận phòng đầu tiên trong 7 ngày sau `from`, cùng số đêm và số khách, có homestay còn phòng; `count` = số homestay còn phòng. Không có thì bỏ.
+- Truy vấn mặc định (tối nay, 1 khách) cache 5 phút trên server, xoá ngay khi phòng / đặt phòng / kênh OTA thay đổi; truy vấn theo ngày không cache trên server; trình duyệt cache 1 phút. Tối đa 60 request / phút mỗi IP.
 - CORS chỉ cho `https://hueni.me` và `http://localhost:5173`.
 - **Không bao giờ** trả về thông tin khách, link iCal hay `uid` của OTA (có test kiểm tra).
 
@@ -36,7 +51,7 @@ Trang đặt phòng của từng homestay nằm trên hueni.me; hueni-api chỉ 
 - `approve` = *Tôi duyệt từng yêu cầu* (mặc định cho cơ sở mới): khách gửi **yêu cầu**, chủ hoặc nhân viên bấm Nhận / Từ chối trên trang *Yêu cầu đặt phòng* của PWA (#284, xem [[PWA]]) trong `reply_minutes` phút (15 / 30 / 120), quá hạn thì yêu cầu hết hạn. Nhận mới tạo đặt phòng (có cọc thì giữ chờ cọc như dưới). Yêu cầu mới → Thông báo *Yêu cầu đặt phòng từ hue-ni* + Web Push cho chủ và nhân viên (khẩn, hết hạn cùng thời hạn trả lời).
 - `auto` = *Tự nhận khi còn phòng*: đặt ngay như trước (cơ sở đã mở trước #282 giữ cách này).
 
-Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu chờ giữ phòng khách đã chọn (#290) — nếu phòng đó đã bị OTA lấy hoặc đổi loại thì giữ một phòng khác cùng loại — hoặc một phòng bất kỳ của loại đó đủ chỗ cho số khách, trong `left` / `rooms[].free` và trong việc nhận yêu cầu / đặt mới, nhưng lịch PMS, `/v1/vacancy` và đồng bộ OTA vẫn thấy phòng trống. Lúc Nhận, phòng được kiểm tra lại (OTA hay khách vãng lai có thể đã lấy): trùng → không nhận, báo lý do.
+Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu chờ giữ phòng khách đã chọn (#290) — nếu phòng đó đã bị OTA lấy hoặc đổi loại thì giữ một phòng khác cùng loại — hoặc một phòng bất kỳ của loại đó đủ chỗ cho số khách, trong `left` / `rooms[].free` và trong việc nhận yêu cầu / đặt mới, nhưng lịch PMS và đồng bộ OTA vẫn thấy phòng trống (`/v1/vacancy` đếm như trang đặt phòng, #311). Lúc Nhận, phòng được kiểm tra lại (OTA hay khách vãng lai có thể đã lấy): trùng → không nhận, báo lý do.
 
 **Bật trang cần đủ** (`Place#site_missing`): ảnh cho mỗi loại phòng đang hiện, vị trí trên bản đồ (lat/lng từ hueni), giờ nhận / trả phòng (quy định không bắt buộc), tài khoản chuyển khoản chỉ khi Cọc > 0. Thiếu → không bật được, lỗi ở `site_open`.
 
