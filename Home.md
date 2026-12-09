@@ -108,7 +108,7 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 - `phase` (giờ Huế): `before`; `during` từ ngày nhận (hoặc lúc nhận phòng sớm) đến giờ trả phòng (chưa đặt giờ = 12:00) hoặc lúc trả phòng; `after`; `closed` từ ngày `closes_on`, khi đó chỉ còn `homestay`, `start_date`, `end_date`, `phase`.
 - `changes`: `[{ field: "room" | "dates", from, to, at }]` trong 48 giờ gần nhất; `room` là tên phòng, `dates` là `{ start_date, end_date }`.
 - Không bao giờ có tên, số điện thoại khách, Wi‑Fi hay mã cửa.
-- Hiện link vẫn trả `total`, `deposit`, `paid`, `transfers[].price`; sẽ bỏ khỏi `confirmed` / `cancelled` ở #330, sau khi hue-ni không cần nữa.
+- Tiền (`total`, `deposit`, `paid`, `transfers[].price`) chỉ có khi `held` (#330). `confirmed` / `cancelled` không có các trường này: xem trong `private` sau khi mở khoá. `201` của `POST /v1/places/:slug/bookings` vẫn trả số tiền. Yêu cầu chưa nhận (`pending` / `declined` / `expired`) vẫn có `transfers[].price` = giá đưa đón công khai của cơ sở.
 
 **Mở khoá bằng 4 số cuối** (#326): `POST /v1/bookings/:token/unlock` với `{ "last4": "1333" }`.
 
