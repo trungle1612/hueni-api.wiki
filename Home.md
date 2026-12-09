@@ -103,7 +103,7 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 
 **Trang đặt phòng của khách** (#325): cùng `GET /v1/bookings/:token`, cho mọi đặt phòng trực tiếp (không iCal) có số điện thoại khách.
 
-- Token mới không hết hạn theo ngày; *Tạo link mới* (màn hình ở #327) làm mọi link cũ trả `404`. Link cũ của hueni.me vẫn mở được đến lúc đó, và câu trả lời có thêm `portal_token` để hue-ni lưu thay.
+- Token = 24 ký tự ngẫu nhiên lưu trong DB (#335), ví dụ `https://hueni.me/dat-phong/AiGP4hhi9urG931s4AHMsosv`; không chứa mã đặt phòng. Không hết hạn theo ngày; *Tạo link mới* (màn hình ở #327) cấp token mới và làm mọi link cũ trả `404`. Link cũ (link dài trước #335, link cũ của hueni.me) vẫn mở được đến lúc đó, và câu trả lời có thêm `portal_token` để hue-ni lưu thay.
 - Thêm vào trạng thái đặt phòng (`held` / `confirmed` / `cancelled`): `slug`, `phase`, `closes_on` (= ngày trả + 14), `check_in`, `check_out`, `rules`, `arrival_note`, `cancelled_at`, `cancel_reason` (lý do gõ tay trả về *Khác*), `cancel_policy`, `changes`, `door_code_available`.
 - `phase` (giờ Huế): `before`; `during` từ ngày nhận (hoặc lúc nhận phòng sớm) đến giờ trả phòng (chưa đặt giờ = 12:00) hoặc lúc trả phòng; `after`; `closed` từ ngày `closes_on`, khi đó chỉ còn `homestay`, `start_date`, `end_date`, `phase`.
 - `changes`: `[{ field: "room" | "dates", from, to, at }]` trong 48 giờ gần nhất; `room` là tên phòng, `dates` là `{ start_date, end_date }`.
