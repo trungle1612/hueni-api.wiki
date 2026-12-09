@@ -117,4 +117,12 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 - `private`: `guest_name`, `total`, `paid`, `due`, `bank` (chỉ khi còn thiếu và cơ sở có tài khoản), `transfers` (có `price`). Đặt phòng đã huỷ: `due` và `bank` là `null`.
 - `wifi: { name, password }` và `door_code` chỉ có khi đặt phòng `confirmed` (không đang giữ chỗ) và `phase` = `during`.
 
+**Nơi đã lưu** (#338): danh sách id địa điểm hue-ni khách lưu trên đặt phòng, để mọi thiết bị mở link đều thấy. Chỉ cần token, không cần mở khoá (id địa điểm không phải dữ liệu cá nhân).
+
+- `GET /v1/bookings/:token` có thêm `places: [{ id, added_at }]` (cũ nhất trước) khi `phase` = `before` / `during` / `after`; không có khi `closed` hoặc đặt phòng đã huỷ.
+- `POST /v1/bookings/:token/places` với `{ "place_id": "heritage_chua_thien_mu" }` → `200 { places }`; lưu lại id đã có không thêm dòng mới.
+- `DELETE /v1/bookings/:token/places/:place_id` → `200 { places }`; xoá id không có vẫn `200`.
+- Lỗi: `404` (token sai / đã thay bằng *Tạo link mới*), `422 { error: "invalid_place" }` (id không khớp `[A-Za-z0-9_-]{1,120}`), `422 { error: "too_many" }` (quá 50), `422 { error: "not_editable" }` (`phase` `after` / `closed`, đã huỷ, hoặc token của yêu cầu chưa nhận), `429 { error: "rate_limited" }` (30 lần thêm / xoá mỗi 10 phút mỗi IP).
+- *Tạo link mới* chỉ đổi token, danh sách giữ nguyên. hueni-api không kiểm id với danh mục của hue-ni; hue-ni bỏ qua id không biết.
+
 Mã nguồn: [`app/controllers/v1/booking_site_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/v1/booking_site_controller.rb), `Place#book_online`, `Booking.expire_holds`, `BookingRequest` (`#accept`, `#decline`, `.expire` mỗi phút).
