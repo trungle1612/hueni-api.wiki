@@ -101,4 +101,12 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 - `transfers[]` (#306, cả yêu cầu lẫn đặt phòng): `{ kind: "arrival" | "departure", date, time, flight, price, status }`, `status` = `pending` / `done` / `cancelled`; không có thông tin tài xế. Từ chối / hết hạn yêu cầu và huỷ đặt phòng → `cancelled` (Khôi phục → `pending`). Đổi ngày trả phòng → chặng tiễn đổi theo; đổi ngày nhận phòng (kể cả nhận phòng sớm) → chặng đón bị huỷ, cơ sở đặt lại bằng tay. Số điện thoại tài xế (`places.driver_phone`) chỉ chủ / admin thấy, chưa có màn hình sửa (#307).
 - Chưa có tin nhắn cho khách (chờ #171): khách xem trạng thái qua link này.
 
+**Trang đặt phòng của khách** (#325): cùng `GET /v1/bookings/:token`, cho mọi đặt phòng trực tiếp (không iCal) có số điện thoại khách.
+
+- Token mới không hết hạn theo ngày; *Tạo link mới* (màn hình ở #327) làm mọi link cũ trả `404`. Link cũ của hueni.me vẫn mở được đến lúc đó, và câu trả lời có thêm `portal_token` để hue-ni lưu thay.
+- Thêm vào trạng thái đặt phòng (`held` / `confirmed` / `cancelled`): `slug`, `phase`, `closes_on` (= ngày trả + 14), `check_in`, `check_out`, `rules`, `arrival_note`, `cancelled_at`, `cancel_reason` (lý do gõ tay trả về *Khác*), `cancel_policy`, `changes`, `door_code_available`.
+- `phase` (giờ Huế): `before`; `during` từ ngày nhận (hoặc lúc nhận phòng sớm) đến giờ trả phòng (chưa đặt giờ = 12:00) hoặc lúc trả phòng; `after`; `closed` từ ngày `closes_on`, khi đó chỉ còn `homestay`, `start_date`, `end_date`, `phase`.
+- `changes`: `[{ field: "room" | "dates", from, to, at }]` trong 48 giờ gần nhất; `room` là tên phòng, `dates` là `{ start_date, end_date }`.
+- Không bao giờ có tên, số điện thoại khách, Wi‑Fi hay mã cửa.
+
 Mã nguồn: [`app/controllers/v1/booking_site_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/v1/booking_site_controller.rb), `Place#book_online`, `Booking.expire_holds`, `BookingRequest` (`#accept`, `#decline`, `.expire` mỗi phút).
