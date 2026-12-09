@@ -108,12 +108,12 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 - `phase` (giờ Huế): `before`; `during` từ ngày nhận (hoặc lúc nhận phòng sớm) đến giờ trả phòng (chưa đặt giờ = 12:00) hoặc lúc trả phòng; `after`; `closed` từ ngày `closes_on`, khi đó chỉ còn `homestay`, `start_date`, `end_date`, `phase`.
 - `changes`: `[{ field: "room" | "dates", from, to, at }]` trong 48 giờ gần nhất; `room` là tên phòng, `dates` là `{ start_date, end_date }`.
 - Không bao giờ có tên, số điện thoại khách, Wi‑Fi hay mã cửa.
-- Từ #326: đặt phòng `confirmed` / `cancelled` không còn `total`, `deposit`, `paid` và `transfers[].price` (`held` giữ nguyên; câu trả lời `201` lúc đặt cũng giữ nguyên).
+- Hiện link vẫn trả `total`, `deposit`, `paid`, `transfers[].price`; sẽ bỏ khỏi `confirmed` / `cancelled` ở #330, sau khi hue-ni không cần nữa.
 
 **Mở khoá bằng 4 số cuối** (#326): `POST /v1/bookings/:token/unlock` với `{ "last4": "1333" }`.
 
-- Đúng → `200 { unlock, expires_at, private }`. Sai → `422 { error: "wrong_pin", left }`. Sai 5 lần → khoá 15 phút, `429 { error: "locked", until }`; mỗi IP tối đa 20 lần / 10 phút (`429 { error: "rate_limited" }`).
-- `GET /v1/bookings/:token` kèm header `X-Booking-Unlock: <unlock>` trả thêm `private`. `unlock` hết hạn ở `closes_on` và hỏng khi *Tạo link mới*.
+- Đúng → `200 { unlock, expires_at, private }`. Không phải 4 chữ số → `422 { error: "invalid", message }`, không tính là một lần thử. Sai → `422 { error: "wrong_pin", left }`. Mỗi 5 lần sai thì khoá, lần đầu 15 phút, mỗi lần sau gấp đôi, `429 { error: "locked", until }`; mỗi IP tối đa 20 lần / 10 phút (`429 { error: "rate_limited" }`).
+- `GET /v1/bookings/:token` kèm header `X-Booking-Unlock: <unlock>` trả thêm `private`. `unlock` hết hạn ở `closes_on`, hỏng khi *Tạo link mới* hoặc đổi số điện thoại khách. Cả hai trả `Cache-Control: no-store`.
 - `private`: `guest_name`, `total`, `paid`, `due`, `bank` (chỉ khi còn thiếu và cơ sở có tài khoản), `transfers` (có `price`). Đặt phòng đã huỷ: `due` và `bank` là `null`.
 - `wifi: { name, password }` và `door_code` chỉ có khi đặt phòng `confirmed` (không đang giữ chỗ) và `phase` = `during`.
 
