@@ -126,3 +126,18 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 - *Tạo link mới* chỉ đổi token, danh sách giữ nguyên. hueni-api không kiểm id với danh mục của hue-ni; hue-ni nên `DELETE` id không còn biết: id đó vẫn tính vào giới hạn 50. `DELETE` nhận mọi id đã lưu. Link cũ (trước #335) cũng sửa được danh sách, như mở khoá.
 
 Mã nguồn: [`app/controllers/v1/booking_site_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/v1/booking_site_controller.rb), `Place#book_online`, `Booking.expire_holds`, `BookingRequest` (`#accept`, `#decline`, `.expire` mỗi phút).
+
+## API công khai: khách du lịch đăng nhập bằng Zalo (#350)
+
+Khách trên hueni.me đăng nhập bằng Zalo để Hành trình và đặt phòng đã lưu theo họ sang máy khác (HUENI-FEAT-018). Tài khoản khách (`Traveler`) **không phải** tài khoản PMS: bảng riêng, token riêng; đăng nhập ở hueni.me không bao giờ mở phiên PMS, kể cả khi Zalo đó là của chủ homestay, và đăng nhập PMS không tạo tài khoản khách. Chỉ lưu Zalo id, tên Zalo, lần cuối dùng.
+
+**`POST /v1/me/session`** với `{ "code": "…", "code_verifier": "…" }`: tối đa 10 request / 10 phút mỗi IP.
+- hue-ni tự chạy bước xin quyền Zalo OAuth v4 (PKCE, `state`) trong trình duyệt, `redirect_uri` = `https://hueni.me/dang-nhap`, rồi gửi `code` lên đây. hueni-api đổi code ở `https://oauth.zaloapp.com/v4/access_token` (cần app secret, nên không chạy được ở trình duyệt), đọc `graph.zalo.me/v2.0/me`, tạo khách lần đầu hoặc dùng lại.
+- `200 { "token": "…", "name": "Hoa" }`: token riêng cho thiết bị này, không hết hạn, chỉ dùng được cho `/v1/me*` (`Authorization: Bearer <token>`). Token Zalo không được giữ.
+- `401 zalo_refused`: code sai, đã dùng hoặc hết hạn. `502 zalo_unavailable`: Zalo không trả lời hoặc hồ sơ không có id. Không tạo gì.
+
+**`DELETE /v1/me/session`** → `204`: đăng xuất thiết bị này (chỉ token này). **`DELETE /v1/me`** → `204`: xoá tài khoản khách và mọi token. Không có token / token đã thu hồi → `401 unauthorized`.
+
+`code`, `code_verifier` không ghi vào log. Zalo app: cùng app với đăng nhập PMS; cần thêm `https://hueni.me/dang-nhap` và `http://localhost:5173/dang-nhap` làm callback trong Zalo console.
+
+Mã nguồn: [`app/controllers/v1/me_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/v1/me_controller.rb), `ZaloIdentity.access_token`, `Traveler`, `TravelerToken`.
