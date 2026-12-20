@@ -266,7 +266,7 @@ POST /api/v1/zalo/webhook
 
 Zalo gọi địa chỉ này (Webhook URL trong mini.zalo.me/developers → Open APIs → Quản lý APIs), không phải Mini App. Không có token: Zalo ký mỗi sự kiện bằng header `x-zevent-signature` = SHA-256 hex của các giá trị trong payload (khoá xếp A→Z, nối liền, object ghi dạng JSON) + API Key của Mini App (`ZALO_API_KEY`).
 
-Sự kiện `user.revoke.consent` (người dùng rút lại đồng ý cho Mini App trong Zalo) **xoá tài khoản** có Zalo id = `userId`, giống hệt [Xoá tài khoản](#xoá-tài-khoản), và xoá yêu cầu đăng ký chủ nhà của Zalo đó.
+Sự kiện `user.revoke.consent` (người dùng rút lại đồng ý cho Mini App trong Zalo) **xoá tài khoản** có Zalo id = `userId`, giống hệt [Xoá tài khoản](#xoá-tài-khoản), xoá yêu cầu đăng ký chủ nhà của Zalo đó, và xoá tài khoản khách du lịch trên hueni.me cùng Zalo id với mọi token (#350, cùng Zalo app). *Xoá tài khoản* PMS không xoá tài khoản khách du lịch, và ngược lại.
 
 **Tham số** (JSON)
 

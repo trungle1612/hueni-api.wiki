@@ -136,7 +136,7 @@ Khách trên hueni.me đăng nhập bằng Zalo để Hành trình và đặt ph
 - `200 { "token": "…", "name": "Hoa" }`: token riêng cho thiết bị này, hết hạn 30 ngày sau lần dùng cuối, chỉ dùng được cho `/v1/me*` (`Authorization: Bearer <token>`). Token Zalo không được giữ.
 - `401 zalo_refused`: code sai, đã dùng hoặc hết hạn. `502 zalo_unavailable`: Zalo không trả lời hoặc hồ sơ không có id. Không tạo gì.
 
-**`DELETE /v1/me/session`** → `204`: đăng xuất thiết bị này (chỉ token này). **`DELETE /v1/me`** → `204`: xoá tài khoản khách và mọi token. Không có token / token đã thu hồi → `401 unauthorized`.
+**`DELETE /v1/me/session`** → `204`: đăng xuất thiết bị này (chỉ token này). **`DELETE /v1/me`** → `204`: xoá tài khoản khách và mọi token. Khách rút lại đồng ý cho Zalo app (webhook `user.revoke.consent`, xem [[Mini-App-API]]) cũng xoá tài khoản khách và mọi token. Xoá tài khoản PMS không đụng tài khoản khách, và ngược lại. Không có token / token đã thu hồi → `401 unauthorized`.
 
 `code`, `code_verifier` không ghi vào log. Zalo app: cùng app với đăng nhập PMS; cần thêm `https://hueni.me/dang-nhap` và `http://localhost:5173/dang-nhap` làm callback trong Zalo console.
 
