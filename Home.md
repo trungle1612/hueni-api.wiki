@@ -133,7 +133,7 @@ Khách trên hueni.me đăng nhập bằng Zalo để Hành trình và đặt ph
 
 **`POST /v1/me/session`** với `{ "code": "…", "code_verifier": "…" }`: tối đa 10 request / 10 phút mỗi IP.
 - hue-ni tự chạy bước xin quyền Zalo OAuth v4 (PKCE, `state`) trong trình duyệt, `redirect_uri` = `https://hueni.me/dang-nhap`, rồi gửi `code` lên đây. hueni-api đổi code ở `https://oauth.zaloapp.com/v4/access_token` (cần app secret, nên không chạy được ở trình duyệt), đọc `graph.zalo.me/v2.0/me`, tạo khách lần đầu hoặc dùng lại.
-- `200 { "token": "…", "name": "Hoa" }`: token riêng cho thiết bị này, không hết hạn, chỉ dùng được cho `/v1/me*` (`Authorization: Bearer <token>`). Token Zalo không được giữ.
+- `200 { "token": "…", "name": "Hoa" }`: token riêng cho thiết bị này, hết hạn 30 ngày sau lần dùng cuối, chỉ dùng được cho `/v1/me*` (`Authorization: Bearer <token>`). Token Zalo không được giữ.
 - `401 zalo_refused`: code sai, đã dùng hoặc hết hạn. `502 zalo_unavailable`: Zalo không trả lời hoặc hồ sơ không có id. Không tạo gì.
 
 **`DELETE /v1/me/session`** → `204`: đăng xuất thiết bị này (chỉ token này). **`DELETE /v1/me`** → `204`: xoá tài khoản khách và mọi token. Không có token / token đã thu hồi → `401 unauthorized`.
