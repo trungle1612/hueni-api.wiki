@@ -127,7 +127,7 @@ Yêu cầu đang chờ **chỉ giữ phòng trên hue-ni**: mỗi yêu cầu ch�
 
 Mã nguồn: [`app/controllers/v1/booking_site_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/v1/booking_site_controller.rb), `Place#book_online`, `Booking.expire_holds`, `BookingRequest` (`#accept`, `#decline`, `.expire` mỗi phút).
 
-## API công khai: khách du lịch đăng nhập bằng Zalo (#350)
+## API công khai: khách du lịch đăng nhập bằng Zalo (#350, #351)
 
 Khách trên hueni.me đăng nhập bằng Zalo để Hành trình và đặt phòng đã lưu theo họ sang máy khác (HUENI-FEAT-018). Tài khoản khách (`Traveler`) **không phải** tài khoản PMS: bảng riêng, token riêng; đăng nhập ở hueni.me không bao giờ mở phiên PMS, kể cả khi Zalo đó là của chủ homestay, và đăng nhập PMS không tạo tài khoản khách. Chỉ lưu Zalo id, tên Zalo, lần cuối dùng.
 
@@ -136,8 +136,12 @@ Khách trên hueni.me đăng nhập bằng Zalo để Hành trình và đặt ph
 - `200 { "token": "…", "name": "Hoa" }`: token riêng cho thiết bị này, hết hạn 30 ngày sau lần dùng cuối, chỉ dùng được cho `/v1/me*` (`Authorization: Bearer <token>`). Token Zalo không được giữ.
 - `401 zalo_refused`: code sai, đã dùng hoặc hết hạn. `502 zalo_unavailable`: Zalo không trả lời hoặc hồ sơ không có id. Không tạo gì.
 
-**`DELETE /v1/me/session`** → `204`: đăng xuất thiết bị này (chỉ token này). **`DELETE /v1/me`** → `204`: xoá tài khoản khách và mọi token. Khách rút lại đồng ý cho Zalo app (webhook `user.revoke.consent`, xem [[Mini-App-API]]) cũng xoá tài khoản khách và mọi token. Xoá tài khoản PMS không đụng tài khoản khách, và ngược lại. Không có token / token đã thu hồi → `401 unauthorized`.
+**Dữ liệu đã lưu (#351):** mỗi khách một tài liệu JSON (Hành trình, link đặt phòng, trải nghiệm đã lưu, định dạng do hue-ni quyết định), lưu nguyên như gửi, hueni-api không đọc nội dung.
+- **`GET /v1/me`** → `200 { "name": "Hoa", "data": {…} | null, "version": 3 }` (`Cache-Control: no-store`). Chưa ghi lần nào: `data` = `null`, `version` = `0`.
+- **`PUT /v1/me/data`** với `{ "data": {…}, "version": 3 }` (`version` = bản đã đọc) → `200 { "version": 4 }`. Máy khác đã ghi trước → `409 { "error": "stale", "data": {…}, "version": 4 }` (bản hiện tại; hue-ni gộp rồi gửi lại). Body trên 64 KB → `413 too_large`; `data` không phải object hoặc `version` không phải số nguyên → `422 invalid`; không lưu gì. Tối đa 120 lần ghi / 10 phút mỗi khách → `429 rate_limited`.
 
-`code`, `code_verifier` không ghi vào log. Zalo app: cùng app với đăng nhập PMS; cần thêm `https://hueni.me/dang-nhap` và `http://localhost:5173/dang-nhap` làm callback trong Zalo console.
+**`DELETE /v1/me/session`** → `204`: đăng xuất thiết bị này (chỉ token này). **`DELETE /v1/me`** → `204`: xoá tài khoản khách, mọi token và dữ liệu đã lưu. Khách rút lại đồng ý cho Zalo app (webhook `user.revoke.consent`, xem [[Mini-App-API]]) cũng xoá tài khoản khách, mọi token và dữ liệu. Xoá tài khoản PMS không đụng tài khoản khách, và ngược lại. Không có token / token đã thu hồi → `401 unauthorized`.
+
+`code`, `code_verifier` và `data` (chứa token trang khách) không ghi vào log, `data` không gửi lên Rollbar. Zalo app: cùng app với đăng nhập PMS; cần thêm `https://hueni.me/dang-nhap` và `http://localhost:5173/dang-nhap` làm callback trong Zalo console.
 
 Mã nguồn: [`app/controllers/v1/me_controller.rb`](https://github.com/trungle1612/hueni-api/blob/main/app/controllers/v1/me_controller.rb), `ZaloIdentity.access_token`, `Traveler`, `TravelerToken`.
