@@ -1,6 +1,6 @@
 # Trang quản trị (Admin)
 
-Trang quản trị (`/admin`) chỉ dành cho **quản trị viên**: tài khoản, yêu cầu đăng ký, mã mời, thông báo hệ thống, lịch sử đồng bộ. **Chủ homestay** và **nhân viên** dùng [[ứng dụng PMS|PWA]]; từ [#247](https://github.com/trungle1612/hueni-api/issues/247) họ không mở được `/admin` nữa (xem [mục 6b](#6b-chủ-nhà-và-nhân-viên-ứng-dụng-pms)). Trang này dùng trên điện thoại là chính.
+Trang quản trị (`/admin`) chỉ dành cho **quản trị viên**: tài khoản, yêu cầu đăng ký, mã mời, thông báo hệ thống, lịch sử đồng bộ, khách hueni.me. **Chủ homestay** và **nhân viên** dùng [[ứng dụng PMS|PWA]]; từ [#247](https://github.com/trungle1612/hueni-api/issues/247) họ không mở được `/admin` nữa (xem [mục 6b](#6b-chủ-nhà-và-nhân-viên-ứng-dụng-pms)). Trang này dùng trên điện thoại là chính.
 
 > Trạng thái: **mọi trang quản trị đã xong** — danh sách issue ở [mục 7](#7-lộ-trình). Đăng nhập bằng Zalo ([#97](https://github.com/trungle1612/hueni-api/issues/97)) đã chạy; tự liên kết theo số điện thoại ([#98](https://github.com/trungle1612/hueni-api/issues/98)) đã có, hoạt động khi Zalo duyệt quyền `phone`. Chủ homestay tự đăng ký ([#103](https://github.com/trungle1612/hueni-api/issues/103)) đã chạy.
 
@@ -131,6 +131,7 @@ Chỉ quản trị viên thấy menu này.
 | Đồng bộ | Lịch sử từng lần đồng bộ iCal (xem [mục 6j](#6j-lịch-sử-đồng-bộ)) |
 | Mã mời | Tạo mã mời cho mọi homestay (vai trò, số lần, số ngày), thu hồi (xem [Mã mời](#mã-mời)) |
 | Thông báo | Thông báo hệ thống gửi tới mọi người dùng ứng dụng |
+| Khách hueni.me | Khách đăng nhập hueni.me bằng Zalo: số đếm, danh sách, xoá tài khoản khi khách yêu cầu (xem [mục 6k](#6k-khách-huenime)). Trên thanh tab điện thoại là **Khách** |
 
 | Tổng quan (quản trị viên) |
 |---|
@@ -236,6 +237,17 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 
 Đây là trang vận hành cho quản trị viên nên **có tên phòng** (ngoại lệ nhỏ của mục 4), nhưng **không** có khách, ngày đặt phòng hay link iCal.
 
+## 6k. Khách hueni.me
+
+![Khách hueni.me](images/travelers-phone.png)
+
+Menu **Khách hueni.me** (`/admin/khach`, chỉ **quản trị viên**; chủ và nhân viên mở link → chuyển sang ứng dụng PMS). Khách du lịch đăng nhập hueni.me bằng Zalo ([#350](https://github.com/trungle1612/hueni-api/issues/350)) để lưu chuyến đi, link đặt phòng, trải nghiệm. Đây **không** phải tài khoản ứng dụng PMS.
+
+- **Số đếm:** Tổng · Mới 7 ngày · Hoạt động 7 ngày · Hoạt động 30 ngày (lần dùng gần nhất) · Đã lưu dữ liệu. Tổng quan cũng có ô **Khách hueni.me N · M hoạt động 7 ngày** mở trang này.
+- **Danh sách:** mới nhất ở trên, **Tìm theo tên** (không dấu cũng được). Mỗi dòng: tên (hoặc *Chưa có tên*), ngày đăng nhập lần đầu, lần dùng gần nhất, số thiết bị còn đăng nhập, nhãn **Đã lưu** khi khách đã lưu dữ liệu.
+- **Xoá** (có hỏi lại, ghi tên khách): khi khách yêu cầu xoá tài khoản (chính sách quyền riêng tư, Nghị định 13). Xoá khách, dữ liệu đã lưu và mọi thiết bị đăng nhập — giống khách tự xoá trên hueni.me. Không khôi phục được.
+- **Không hiện** dữ liệu đã lưu (có link trang đặt phòng của khách), id Zalo hay token.
+
 ## 7. Lộ trình
 
 | Issue | Nội dung |
@@ -289,6 +301,7 @@ Lọc theo **homestay** và **Chỉ lỗi**. Giữ **30 ngày** (tự xoá dòng
 | #121 | **Bảo trì** phòng: lý do + ngày dự kiến xong, khoá phòng trên lịch và hueni.me, nhân viên cũng báo được; chủ chọn được ở Sửa phòng cạnh Tạm ngưng ✅ |
 | #127 | Bỏ **Giữ chỗ** (giống app Zalo): mọi đặt phòng là chắc chắn; lịch tô vàng **! Chưa cọc**; nút **Khôi phục đặt phòng** cho đặt phòng đã huỷ ✅ |
 | #120 | Đặt phòng giữ giá đã chốt (đổi giá phòng chỉ áp dụng cho đặt phòng mới); giá thứ 6, thứ 7; báo cáo tính theo giá đã chốt; ô **Đã cọc** ✅ |
+| #359 | **Khách hueni.me**: số đếm, danh sách, tìm theo tên, xoá tài khoản khi khách yêu cầu ✅ (sau khi merge) |
 | #247 | `/admin` chỉ còn cho quản trị viên; chủ nhà và nhân viên dùng [[ứng dụng PMS|PWA]], link `/admin` cũ mở màn hình mới ✅ |
 
 ## 8. Bảo mật
